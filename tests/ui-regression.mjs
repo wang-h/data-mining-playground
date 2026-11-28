@@ -207,7 +207,7 @@ try{
 
   await jump(chapterPage,30);await chapterPage.getByRole("button",{name:"4 · 验证新内积",exact:true}).click();assert((await chapterPage.locator(".ann-feedback").innerText()).includes("0.5"),"weight update dot-product identity not rendered");
   await jump(chapterPage,31);await chapterPage.getByRole("button",{name:"第6轮结束",exact:true}).click();assert(await chapterPage.locator(".ann-three-tables table").count()===3,"original three training tables missing");assert((await chapterPage.locator(".ann-three-tables").innerText()).includes("-0.6"),"sixth epoch weight missing");
-  await jump(chapterPage,31);await chapterPage.getByRole("button",{name:"下一样本",exact:true}).click();
+  await jump(chapterPage,31);await chapterPage.getByRole("button",{name:"从头训练",exact:true}).click();await chapterPage.getByRole("button",{name:"下一样本",exact:true}).click();
   assert(await chapterPage.getByRole("slider",{name:"已处理样本",exact:true}).inputValue()==="1","sample-by-sample training skipped an example");
   await chapterPage.getByRole("button",{name:"▶ 连续训练",exact:true}).click();
   await chapterPage.waitForFunction(()=>Number(document.querySelector('input[aria-label="已处理样本"]').value)>=2);

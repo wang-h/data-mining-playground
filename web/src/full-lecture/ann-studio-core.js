@@ -1,0 +1,38 @@
+import {E,buttonExt,rangeExt,chooseExt,checkboxExt,stepsExt,svgExt,txtExt,lineExt,circleExt,rectExt,motionLineExt,plotFrameExt,curveExt,tableExt,fmtExt,formulaExt,mathExt as M,paletteExt as C,seededExt,svgPointExt} from "./core.js";
+export {E,buttonExt,rangeExt,chooseExt,checkboxExt,stepsExt,svgExt,txtExt,lineExt,circleExt,rectExt,motionLineExt,plotFrameExt,curveExt,tableExt,fmtExt,formulaExt,M,C,seededExt,svgPointExt};
+export const f=fmtExt;
+export const sig=z=>1/(1+Math.exp(-z));
+export const relu=z=>Math.max(0,z);
+export const sign=z=>z>=-1e-10?1:-1;
+export const dot=(a,b)=>a.reduce((s,x,j)=>s+x*b[j],0);
+export const X=[[1,0,0],[1,0,1],[1,1,0],[1,1,1],[0,0,1],[0,1,0],[0,1,1],[0,0,0]],Y=X.map(x=>x.reduce((a,b)=>a+b,0)>=2?1:-1);
+export function scene(host,title,layout="split"){
+ const section=E("section","ann-scene ann-"+layout),heading=E("h2","ann-scene-title",title),grid=E("div","ann-scene-grid"),graphic=E("div","ext-graphic ann-graphic"),side=E("div","ann-inspector"),controls=E("div","ext-controls ann-controls"),feedback=E("div","ext-feedback ann-feedback"),steps=E("div","ann-steps"),formula=E("div","ann-formulas");
+ side.append(formula,controls,feedback);grid.append(graphic,side);section.append(heading,grid,steps);host.append(section);
+ return {section,graphic,side,controls,feedback,steps,formula};
+}
+export function info(s,caption,pairs=[]){
+ s.feedback.replaceChildren();
+ if(pairs.length){const grid=E("div","ann-values");for(const [label,val,kind] of pairs){const item=E("div","ann-value "+(kind||""));item.append(E("small","",label),E("strong","",String(val)));grid.append(item)}s.feedback.append(grid)}
+ if(caption)s.feedback.append(E("p","ann-insight",caption));
+}
+export function eq(s,label,markup){return formulaExt(s.formula,label,markup)}
+export function row(host,label,content,kind=""){const box=E("div","ann-detail "+kind);box.append(E("b","",label),E("span","",content));host.append(box);return box}
+export function card(host,title,content){const el=E("section","ann-card");el.append(E("h3","",title),E("p","",content));host.append(el);return el}
+export function formulaHTML(s,label,html){return eq(s,label,'<mrow>'+html+'</mrow>')}
+export function plainFormula(s,label,text){return eq(s,label,M.t(text))}
+export const W='<mi mathvariant="bold">w</mi>',xx='<mi mathvariant="bold">x</mi>',yh='<mover><mi>y</mi><mo>ˆ</mo></mover>',eta='<mi>λ</mi>';
+export function setGraph(s,art,label,view="0 0 620 300"){s.graphic.innerHTML=svgExt(art,view,label)}
+export function codeButton(host){buttonExt(host,"< > Python 代码 ↗",()=>document.querySelector(".workbench")?.dispatchEvent(new CustomEvent("lesson:open-code",{detail:{variant:"supplement"}})),"ext-code-link")}
+export function track(host,prefix,values,labels,colors){const div=E("div","ann-track-list");values.forEach((v,j)=>{const line=E("div","ann-track");line.append(E("span","",labels[j]));const bg=E("div","ann-track-bg"),fill=E("i");fill.style.width=Math.max(0,Math.min(100,v*100))+"%";fill.style.background=colors?.[j]||C.green;bg.append(fill);line.append(bg,E("b","",prefix+f(v,4)));div.append(line)});host.append(div)}
+export function stepControl(s,labels,draw){return stepsExt(s.steps,labels,draw)}
+export function neuronArt(x,y,label,value,color=C.blue,r=24){return circleExt(x,y,r,color,'stroke="white" stroke-width="2"')+txtExt(x,y-4,label,'fill="white" font-weight="700" font-size="14"')+txtExt(x,y+13,value,'fill="white" font-size="12"')}
+export function arrow(x,y,u,v,color=C.green,delay=0){
+ const a=Math.atan2(v-y,u-x),p=[u-8*Math.cos(a-.55),v-8*Math.sin(a-.55)],q=[u-8*Math.cos(a+.55),v-8*Math.sin(a+.55)];
+ return motionLineExt(x,y,u,v,color,delay)+'<path d="M'+p.join(" ")+'L'+u+' '+v+'L'+q.join(" ")+'" stroke="'+color+'" fill="none" stroke-width="2"/>';
+}
+export function wrapLesson(root,page,render){
+ root.replaceChildren();root.dataset.lab="ann-studio";
+ const body=E("div","lab-body course-source integrated-lesson extended-lesson ann-studio");body.dataset.sourcePage=String(page);body.dataset.status="interactive";body.dataset.studioPage=String(page);root.append(body);
+ const cleanup=render(body,page);return typeof cleanup==="function"?cleanup:()=>{};
+}

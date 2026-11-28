@@ -1,4 +1,4 @@
-# H!NT Data Mining Playground
+# Data Mining and Knowledge Processing · H!NT Classroom Playground
 
 面向《数据挖掘与知识处理》的交互式教材。V0.5 将前30页改造为 IDE 式授课工作台：课程目录、Slide 画布、底部问题/结论/教师备注 Dock、投影模式。
 

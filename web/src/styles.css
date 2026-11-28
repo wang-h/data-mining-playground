@@ -102,3 +102,40 @@
 .projector .slidewrap{padding:12px 24px;place-items:center}
 .projector .slide{width:min(100%,calc(100cqh * 16 / 9),1600px)}
 @media(max-width:800px){.projector .slidewrap{padding:8px;display:block}.projector .slide{width:100%;min-width:0}.projector .editorbar .filetab{max-width:45%}.projection-actions button{padding:3px 5px}.projection-actions .exit-label{display:none}}
+
+/* V0.4 — teaching controls are shared by desktop and projection workspaces. */
+.workbench.sidebar-closed>.shell{grid-template-columns:minmax(0,1fr)}
+.workbench.sidebar-closed .sidebar{display:none}
+.workspace{grid-template-rows:auto minmax(0,1fr) auto;position:relative}
+.editorbar{min-height:40px;height:auto;gap:8px;padding:4px 10px;flex-wrap:wrap}
+.editorbar .filetab{height:30px;flex:1;min-width:110px;max-width:100%;border-bottom:0;gap:5px;font-size:12px}
+.editorbar .filetab>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lesson-tools{display:flex;align-items:center;gap:5px;min-width:0;max-width:100%;overflow-x:auto;scrollbar-width:thin;padding:1px 0}
+.toolgroup{display:flex;align-items:center;gap:2px;flex-shrink:0}
+.toolgroup+.toolgroup{border-left:1px solid #dde2e8;padding-left:5px;margin-left:2px}
+.lesson-tools .toolbtn{width:29px;height:29px;display:inline-flex;align-items:center;justify-content:center;gap:4px;flex-shrink:0;border:1px solid transparent;border-radius:5px;background:transparent;color:#485364;padding:0;font-size:15px;font-weight:500}
+.lesson-tools .toolbtn:hover{background:#e7edf0;border-color:#dde4ea;color:#087f74}
+.lesson-tools .toolbtn:disabled{opacity:.32}
+.lesson-tools .toolbtn[aria-pressed="true"]{background:#dceee9;color:#087f74;border-color:#cfe6df}
+.lesson-tools .toolbtn svg{width:16px;height:16px;flex-basis:16px}
+.lesson-tools .toolbtn.textbtn{width:auto;padding:0 8px;font-size:12px}
+.lesson-tools select{height:29px;min-width:58px;padding:3px 5px;border:1px solid #dce3eb;background:#fff;border-radius:5px;font-size:12px;color:#344054}
+.lesson-tools .page-total{font-size:11px;color:#758192;white-space:nowrap;padding-right:3px}
+.lesson-tools .zoom-value{min-width:46px;text-align:center;font-size:11px;font-variant-numeric:tabular-nums;color:#485364}
+.projector .workspace{grid-template-rows:auto minmax(0,1fr) auto}
+.projector .lesson-tools .sidebar-toggle{display:none}
+.projector .slidewrap{place-items:start center}
+.slidewrap.is-zoomed{display:block;overflow:auto}
+.slidewrap.is-zoomed .slide{zoom:var(--slide-zoom,1);margin-inline:auto}
+.lesson-overlay{position:absolute;inset:0;z-index:30;background:#17203380;display:grid;place-items:center;padding:20px}
+.help-card{width:min(440px,100%);max-height:100%;overflow:auto;background:#fff;border:1px solid #dce3eb;border-radius:9px;padding:20px;box-shadow:0 18px 60px #17203344}
+.help-card h2{font-size:20px;line-height:1.35;margin:0 0 10px;font-weight:700}
+.help-card p{font-size:13px;color:#667085;margin:0 0 12px}
+.help-list{display:grid;grid-template-columns:1fr auto;gap:7px 15px;font-size:13px;align-items:center}
+.help-list kbd{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;background:#f5f6f8;border:1px solid #dce3eb;border-bottom-width:2px;padding:2px 6px;border-radius:4px;text-align:center;color:#344054}
+.help-card .close-help{margin-top:16px;display:block;margin-left:auto;background:#087f74;color:white;border-radius:5px;border:0;padding:6px 14px;font-size:13px}
+.lesson-blackout{position:absolute;inset:0;background:#000;color:#b8c0ca;z-index:40;display:grid;place-items:center}
+.lesson-blackout button{background:#171717;color:#ddd;border:1px solid #393939;border-radius:6px;padding:10px 18px;font-size:13px}
+.lesson-blackout button:hover{background:#242424}
+@media(max-width:1100px){.editorbar .filetab{flex-basis:100%;height:24px}.lesson-tools{width:100%}}
+@media(max-width:800px){.workbench:not(.projector):not(.sidebar-closed) .shell{grid-template-columns:minmax(0,1fr)}.workbench:not(.projector):not(.sidebar-closed) .sidebar{display:flex;position:absolute;top:46px;bottom:24px;left:0;width:min(236px,85vw);z-index:20;box-shadow:6px 0 22px #17203322}.editorbar{padding:3px 7px;gap:3px}.lesson-tools{gap:3px}.toolgroup+.toolgroup{padding-left:3px;margin-left:0}.lesson-tools .toolbtn{width:27px;height:27px}.lesson-tools .toolbtn.textbtn{width:auto;padding:0 5px}.lesson-tools .page-total{display:none}}

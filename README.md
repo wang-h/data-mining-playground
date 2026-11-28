@@ -1,6 +1,6 @@
 # H!NT Data Mining Playground
 
-面向《数据挖掘与知识处理》的交互式教材。V0.3 将前30页改造为 IDE 式授课工作台：课程目录、Slide 画布、底部问题/结论/教师备注 Dock、投影模式。
+面向《数据挖掘与知识处理》的交互式教材。V0.4 将前30页改造为 IDE 式授课工作台：课程目录、Slide 画布、底部问题/结论/教师备注 Dock、投影模式。
 
 ## 开发（Vite + React + TypeScript + Tailwind + shadcn/ui Button）
 
@@ -16,3 +16,7 @@ Vite 项目入口在 web/index.html，源代码在 web/src，编译产物在 dis
 GitHub Pages 的正式 React 构建可通过 Actions 发布 dist/；若仍使用 main 根目录发布，默认看到静态兼容版。
 
 键盘：← → 翻页；F 投影；R 揭示答案。实验数据为教学模拟，索引图为原理示意。
+
+### 授课工具栏
+
+首页、上一页、跳页、下一页、末页；重置当前实验；缩放 75–150% 与适应画布；目录、底部面板、投影、黑屏和快捷键帮助。工具栏在投影状态下仍可用。

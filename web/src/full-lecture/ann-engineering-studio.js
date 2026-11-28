@@ -46,7 +46,7 @@ function properties(host){
  setup();draw();
 }
 function deep(host){
- const s=scene(host,"深度的意义：复合表示，而不是依次点亮层");let depth=3,focus=1,task="image";
+ const s=scene(host,"深度的意义：不同抽象层次如何复用表示");let depth=3,focus=1,task="image";
  chooseExt(s.controls,"任务",[[ "image","图像"],["language","语言"]],task,v=>{task=v;draw()});
  rangeExt(s.controls,"隐藏层数",1,5,1,depth,v=>{depth=v;draw()});
  chooseExt(s.controls,"观察哪种表示",[[0,"输入"],[1,"低层"],[2,"高层"],[3,"输出"]],focus,v=>{focus=v;draw()});
@@ -83,10 +83,11 @@ function reuse(host){
  const counter=rangeExt(s.controls,"微调步数",0,12,1,steps,v=>{steps=v;draw()});
  buttonExt(s.controls,"微调一步",()=>{steps=Math.min(12,steps+1);counter.set(steps,false);draw()});
  buttonExt(s.controls,"重新初始化",()=>{steps=0;counter.set(0,false);draw()});
- rangeExt(s.controls,"Dropout 概率 p",0,.8,.1,p,v=>{p=v;draw()});checkboxExt(s.controls,"训练模式",training,v=>{training=v;draw()});buttonExt(s.controls,"重新采样掩码",()=>{if(training){seed++;draw()}});
+ rangeExt(s.controls,"Dropout 概率 p",0,.8,.1,p,v=>{p=v;draw()});checkboxExt(s.controls,"训练模式",training,v=>{training=v;draw()});const resample=buttonExt(s.controls,"重新采样掩码",()=>{if(training){seed++;draw()}});
  const target=1.1,source=1,random=-.6,update=(w,n)=>{for(let j=0;j<n;j++)w-=rate*2*(w-target);return w};
  plainFormula(s,"迁移初始化","w₀ ← w_source，再用目标数据优化");plainFormula(s,"训练时 Inverted Dropout","h′ = m·h / (1−p)，m ~ Bernoulli(1−p)");
  function draw(){
+  resample.disabled=!training;
   const a=update(source,steps),b=update(random,steps),rng=seededExt(seed),mask=Array.from({length:10},()=>training&&rng()<p?0:1),factor=training?1/(1-p):1;
   // Both states are always visible. The controls affect independent real calculations.
   let art=txtExt(158,19,"迁移学习：同一目标，不同初值",'font-weight="700"')+txtExt(465,19,"Dropout：一个随机掩码",'font-weight="700"');

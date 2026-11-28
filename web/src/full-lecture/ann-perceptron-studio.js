@@ -39,7 +39,7 @@ function traceLesson(host){
  const advance=buttonExt(s.controls,"下一样本",()=>{stop();step=Math.min(48,step+1);draw()});
  const play=buttonExt(s.controls,"▶ 连续训练",()=>{
   if(timer){stop();return}
-  if(step===48)step=0;
+  if(step===48){step=0;draw()}
   play.textContent="Ⅱ 暂停训练";
   timer=setInterval(()=>{if(!s.section.isConnected||step>=48){stop();return}step++;draw();if(step===48)stop()},650)
  });

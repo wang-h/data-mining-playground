@@ -38,7 +38,7 @@ export function stepsExt(host,labels,onStep,delay=1250,{autoplay=true}={}){
     if(timer){stop();return}if(current===labels.length-1)go(0);
     play.textContent="Ⅱ 暂停";
     timer=setInterval(()=>{if(!box.isConnected||current===labels.length-1){stop();return}go(current+1,false);if(current===labels.length-1)stop()},delay)
-  }),reset=buttonExt(actions,"↺ 重播",()=>go(0));
+  }),reset=buttonExt(actions,autoplay?"↺ 重播":"↺ 回到起点",()=>go(0));
   if(!autoplay)play.remove();
   const count=E("span","ext-step-count");actions.append(count);
   function stop(){if(timer)clearInterval(timer);timer=null;play.textContent="▶ 播放"}

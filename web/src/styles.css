@@ -849,3 +849,14 @@ a{color:var(--green);text-decoration:underline;text-underline-offset:3px}
  .ann-studio .ann-scene-header{align-items:flex-start}
  .ann-studio .ann-three-tables .ext-table td,.ann-studio .ann-three-tables .ext-table th{font-size:11px;padding:2px 3px}
 }
+
+/* Semantic motion: snapshot navigation is separate from actual sample-by-sample execution. */
+.ann-training-presets{display:flex;gap:6px;align-items:center;flex-wrap:wrap;border-top:1px solid #dce6ee;padding-top:6px}
+.ann-training-presets::before{content:"训练快照";color:#617587;font-size:13px;font-weight:650;margin-right:3px}
+.ann-studio .ann-training-presets button{font-size:13px;min-height:29px;padding:4px 9px}
+.ann-studio .ann-training-presets button[aria-pressed="true"]{background:#e0f0ea;color:#087f74;border-color:#a9cec3}
+.ann-studio[data-studio-page="36"] .ann-graphic svg{cursor:crosshair;touch-action:manipulation}
+.ann-studio[data-studio-page="36"] .ann-graphic{min-height:225px;justify-content:center}
+.ann-studio[data-studio-page="48"] .ann-flow-card small{line-height:1.4}
+.ann-studio .ann-graphic [data-semantic-motion]{pointer-events:none}
+@media(prefers-reduced-motion:reduce){.ann-studio .ann-graphic [data-semantic-motion]{display:none}}

@@ -56,7 +56,7 @@ for(const version of ["static","react"]){
         }
         assert(await page.locator(".course-source.integrated-lesson:not([hidden])").getAttribute("data-source-page")===String(n),"integrated lecture missing");
         assert(await page.locator(".experiment > .lab-body").count()===1,"separate lesson bodies remain");
-        if(n>=30&&n<=50){assert(await page.locator(".ann-studio[data-studio-page=\""+n+"\"]").count()===1,"ANN studio not rendered");assert(await page.locator(".ext-knowledge,.ext-original-text,.chapter-source-scroll").count()===0,"raw PPT column remains");assert(await page.locator(".ann-graphic").count()===1,"missing ANN visual narrative");}if(n>30){assert(await page.locator(".extended-lesson[data-status=interactive]").count()===1,"extended page is not interactive");assert(await page.locator(".ext-graphic").count()===1,"missing visual scene");assert(await page.locator(".ext-controls button,.ext-controls input").count()>0,"missing teaching controls");assert(await page.locator(".chapter-preview").count()===0,"placeholder still present");}
+        if(n>=30){assert(await page.locator(".ann-studio[data-studio-page=\""+n+"\"]").count()===1,"ANN studio not rendered");assert(await page.locator(".ext-knowledge,.ext-original-text,.chapter-source-scroll").count()===0,"raw PPT column remains");assert(await page.locator(".ann-graphic").count()===1,"missing ANN visual narrative");}if(n>30){assert(await page.locator(".extended-lesson[data-status=interactive]").count()===1,"extended page is not interactive");assert(await page.locator(".ext-graphic").count()===1,"missing visual scene");assert(await page.locator(".ext-controls button,.ext-controls input").count()>0,"missing teaching controls");assert(await page.locator(".chapter-preview").count()===0,"placeholder still present");}
         if(size.width===1440)await page.screenshot({path:"test-results/"+version+"-integrated-"+String(n).padStart(2,"0")+".png"});
         checks++;
       }catch(e){failures.push(version+" "+size.width+"x"+size.height+" slide "+n+": "+e.message)}
@@ -235,6 +235,24 @@ try{
   assert(await chapterPage.locator(".ann-values .ann-value").first().innerText()!==transferBefore,"fine-tuning loss did not change");
   await chapterPage.getByRole("checkbox",{name:"训练模式",exact:true}).uncheck();
   assert((await chapterPage.locator(".ann-feedback").innerText()).includes("10/10"),"inference dropout should preserve every unit");
+
+  await jump(chapterPage,56);assert(await chapterPage.locator(".ann-graphic table").count()===1,"boundary comparison missing");
+  await jump(chapterPage,59);assert((await chapterPage.locator(".ext-feedback").innerText()).includes("最小函数间隔为1"),"distance normalization explanation missing");
+  await jump(chapterPage,70);assert((await chapterPage.locator(".ann-graphic").innerText()).includes("显式内积"),"kernel identity missing");
+  await jump(chapterPage,73);await chapterPage.getByRole("button",{name:"反内积（反例）",exact:true}).click();assert((await chapterPage.locator(".ext-feedback").innerText()).includes("-4"),"non-PSD kernel counterexample missing");
+  await jump(chapterPage,92);assert(await chapterPage.locator("math").count()>=3,"three probability estimators missing");
+  await jump(chapterPage,100);await chapterPage.getByRole("button",{name:"CP",exact:true}).click();assert((await chapterPage.locator(".ann-graphic").innerText()).includes("0.4"),"original CPT row missing");
+  await jump(chapterPage,109);assert(await chapterPage.locator("[data-semantic-motion]").count()===0,"bootstrap initially animates");
+  await chapterPage.getByRole("button",{name:"抽下一次",exact:true}).click();
+  assert(await chapterPage.locator('[data-semantic-motion="bootstrap-draw"]').count()===1,"bootstrap does not move exactly the newly drawn item");
+  await jump(chapterPage,110);await chapterPage.getByRole("button",{name:"训练下一袋",exact:true}).click();assert((await chapterPage.locator(".ann-graphic").innerText()).includes("袋内错分"),"bagging did not train a stump");
+  await jump(chapterPage,117);assert(await chapterPage.locator(".ann-graphic table tbody tr").count()===12,"full original vote matrix missing");
+  await jump(chapterPage,119);await chapterPage.getByRole("button",{name:"Round 3",exact:true}).click();assert((await chapterPage.locator(".ext-feedback").innerText()).includes("第4号出现"),"original difficult sample frequencies missing");
+  await jump(chapterPage,125);assert((await chapterPage.locator(".ann-graphic").innerText()).includes("5.1599"),"original weighted votes incorrect");
+  await jump(chapterPage,135);assert((await chapterPage.locator(".ext-feedback").innerText()).includes("3.85%"),"prevalence example wrong");
+  await jump(chapterPage,142);assert((await chapterPage.locator(".ann-graphic").innerText()).includes("1168"),"original threshold counts lost");
+  await jump(chapterPage,146);assert(await chapterPage.locator(".chapter-table-block table tbody tr").count()===6,"complete ROC count table missing");
+  await jump(chapterPage,151);assert(await chapterPage.locator(".ann-graphic table tbody tr").count()===6,"six classifier engineering comparison rows missing");
   await jump(chapterPage,57);await chapterPage.getByRole("button",{name:"寻找最大间隔",exact:true}).click();assert((await chapterPage.locator(".ext-feedback").innerText()).includes("单侧最小间隔"),"margin not computed");
   await jump(chapterPage,88);assert((await chapterPage.locator(".ext-feedback").innerText()).includes("No"),"loan prediction missing");
   await jump(chapterPage,91);assert((await chapterPage.locator(".ext-feedback").innerText()).includes("未定义"),"zero probability failure not represented");

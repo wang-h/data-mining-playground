@@ -857,3 +857,75 @@ a{color:var(--green);text-decoration:underline;text-underline-offset:3px}
 .ann-studio[data-studio-page="48"] .ann-flow-card small{line-height:1.4}
 .ann-studio .ann-graphic [data-semantic-motion]{pointer-events:none}
 @media(prefers-reduced-motion:reduce){.ann-studio .ann-graphic [data-semantic-motion]{display:none}}
+
+/* V0.13: chapter-specific visual narratives share the ANN artboard and teaching controls. */
+.chapter-studio .ann-scene-grid{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:17px}
+.chapter-studio .ann-wide .ann-scene-grid{grid-template-columns:minmax(0,2.4fr) minmax(0,1fr);gap:14px}
+.chapter-studio .ann-graphic{padding:9px;gap:7px}
+.chapter-studio .ann-graphic>.ext-svg{max-height:280px}
+.chapter-studio .ann-graphic .ext-svg{max-width:100%}
+.chapter-studio .ext-table{font-size:13px!important;table-layout:auto}
+.chapter-studio .ext-table td,.chapter-studio .ext-table th{font-size:13px;white-space:normal;padding:4px 6px;overflow-wrap:anywhere}
+.chapter-studio .ext-small-scroll{max-height:205px}
+.chapter-studio .ext-fact strong{font-size:20px}
+.chapter-studio .ext-fact small{font-size:12px}
+.chapter-studio .ext-feedback-text{font-size:15px!important;background:#f0f5f8;border-left:3px solid #8aafbf;padding:7px 9px;color:#355467;border-radius:4px}
+.chapter-studio .ext-controls .ext-stepper{gap:5px}
+.chapter-studio .ann-math-wide .ext-formula{flex:1 1 300px}
+.chapter-studio .ext-formula math{font-size:21px}
+.chapter-studio .ext-formula .ext-formula-math{overflow-x:auto}
+.chapter-studio .ann-math-wide math{font-size:21px}
+.chapter-studio .ext-reveal,.chapter-studio .ext-bar-grow,.chapter-studio .motion-edge{animation:none!important;stroke-dashoffset:0}
+.chapter-studio .ext-prob-track i{transition:none}
+.chapter-studio .chapter-table-block{min-width:0;max-width:100%}
+.chapter-studio .chapter-table-block h3{font-size:15px;font-weight:700;line-height:1.3;margin:0 0 5px;color:#2b5067}
+.chapter-studio .chapter-note{font-size:15px;line-height:1.4;padding:6px 9px;background:#eef5f2;border-radius:5px;color:#285948}
+.chapter-studio .chapter-selected-col{background:#dcefe7!important;color:#075f50;font-weight:750}
+.chapter-studio .chapter-opening{padding:8px;display:flex;flex-direction:column;gap:13px}
+.chapter-studio .chapter-opening-kicker{font-size:14px;font-weight:700;letter-spacing:.12em;color:#087f74}
+.chapter-studio .chapter-opening h3{font-size:36px;font-weight:750;color:#1c3447;line-height:1.2;margin:0}
+.chapter-studio .chapter-opening-topics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.chapter-topic{padding:12px;border:1px solid #d9e4ec;border-radius:7px;background:white;display:flex;flex-direction:column;gap:4px}
+.chapter-topic small{font-size:12px;color:#728798;font-variant-numeric:tabular-nums}
+.chapter-topic b{font-size:20px;color:#24465a}
+.chapter-topic span{font-size:15px;color:#587085}
+.chapter-property-grid,.chapter-recap-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.chapter-property{display:flex;flex-direction:column;gap:5px;padding:11px;border:1px solid #dce5ed;border-radius:7px;background:#fff;color:#28465a;min-width:0}
+.chapter-property.active{border-color:#82baac;background:#eaf6f1}
+.chapter-property b{font-size:18px;color:#234a5b}
+.chapter-property p{font-size:14px;line-height:1.45;color:#51687c;margin:0}
+.chapter-property small{font-size:12px;font-weight:700;color:#087f74}
+.chapter-property button{font-size:13px;align-self:flex-start;margin-top:3px}
+.chapter-mini-plot .ext-svg{max-height:135px}
+.chapter-studio[data-studio-page="88"] .ext-loan-grid,.chapter-studio[data-studio-page="90"] .ext-loan-grid,.chapter-studio[data-studio-page="91"] .ext-loan-grid{grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr)}
+.chapter-studio[data-studio-page="88"] .ext-table td,.chapter-studio[data-studio-page="88"] .ext-table th,.chapter-studio[data-studio-page="91"] .ext-table td,.chapter-studio[data-studio-page="91"] .ext-table th{font-size:12px;padding:2px 4px}
+.chapter-studio[data-studio-page="88"] .chapter-table-block,.chapter-studio[data-studio-page="90"] .chapter-table-block,.chapter-studio[data-studio-page="91"] .chapter-table-block{display:flex;flex-direction:column;gap:2px}
+.chapter-studio[data-studio-page="93"] .ext-animal-grid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.chapter-studio[data-studio-page="93"] .ext-small-scroll{max-height:360px}
+.chapter-studio[data-studio-page="93"] .ext-animal-result .ext-table{font-size:11px!important}
+.chapter-studio[data-studio-page="93"] .ext-animal-result .ext-table td,.chapter-studio[data-studio-page="93"] .ext-animal-result .ext-table th{font-size:10px;padding:3px 2px}
+.chapter-studio[data-studio-page="100"] .ann-graphic>.ext-svg{max-height:230px}
+.chapter-studio[data-studio-page="104"] .ann-graphic>.ext-svg,.chapter-studio[data-studio-page="105"] .ann-graphic>.ext-svg{max-height:150px}
+.chapter-studio[data-studio-page="109"] .ann-graphic>.ext-svg{max-height:250px}
+.chapter-studio[data-studio-page="117"] .ann-scene-grid,.chapter-studio[data-studio-page="125"] .ann-scene-grid,.chapter-studio[data-studio-page="124"] .ann-scene-grid,.chapter-studio[data-studio-page="146"] .ann-scene-grid,.chapter-studio[data-studio-page="151"] .ann-scene-grid{grid-template-columns:minmax(0,3.05fr) minmax(0,1fr);gap:12px}
+.chapter-studio[data-studio-page="117"] .ext-table td,.chapter-studio[data-studio-page="117"] .ext-table th,.chapter-studio[data-studio-page="125"] .ext-table td,.chapter-studio[data-studio-page="125"] .ext-table th,.chapter-studio[data-studio-page="124"] .ext-table td,.chapter-studio[data-studio-page="124"] .ext-table th,.chapter-studio[data-studio-page="146"] .ext-table td,.chapter-studio[data-studio-page="146"] .ext-table th{padding:3px 3px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.chapter-studio[data-studio-page="146"] .ann-graphic>.ext-svg{max-height:200px}
+.chapter-studio[data-studio-page="145"] .ann-graphic>.ext-svg{max-height:185px}
+.chapter-studio[data-studio-page="149"] .chapter-table-block .ext-confusion-matrix{grid-template-columns:90px repeat(2,minmax(0,1fr))}
+.chapter-studio[data-studio-page="149"] .chapter-table-block .ext-matrix-cell{min-height:34px}
+.chapter-studio[data-studio-page="149"] .chapter-table-block .ext-matrix-cell strong{font-size:18px}
+.chapter-studio[data-studio-page="151"] .ext-table th,.chapter-studio[data-studio-page="151"] .ext-table td{text-align:left;font-size:14px;line-height:1.4;padding:6px}
+.chapter-studio[data-studio-page="152"] .chapter-recap-grid .chapter-property{min-height:120px}
+@media(max-width:800px){
+ .chapter-studio .ann-scene-grid,.chapter-studio .ann-wide .ann-scene-grid,.chapter-studio[data-studio-page="117"] .ann-scene-grid,.chapter-studio[data-studio-page="125"] .ann-scene-grid,.chapter-studio[data-studio-page="124"] .ann-scene-grid,.chapter-studio[data-studio-page="146"] .ann-scene-grid,.chapter-studio[data-studio-page="151"] .ann-scene-grid{grid-template-columns:minmax(0,1fr);gap:10px}
+ .chapter-studio .ann-graphic{overflow-x:auto;max-width:100%}
+ .chapter-studio .ann-graphic>.ext-svg{max-height:none}
+ .chapter-studio .ext-loan-grid,.chapter-studio .ext-animal-grid,.chapter-studio[data-studio-page="88"] .ext-loan-grid,.chapter-studio[data-studio-page="90"] .ext-loan-grid,.chapter-studio[data-studio-page="91"] .ext-loan-grid,.chapter-studio[data-studio-page="93"] .ext-animal-grid{grid-template-columns:minmax(0,1fr)}
+ .chapter-studio .chapter-opening h3{font-size:26px}
+ .chapter-studio .chapter-opening-topics,.chapter-property-grid,.chapter-recap-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .chapter-topic{padding:8px}.chapter-topic b{font-size:16px}.chapter-topic span{font-size:12px}
+ .chapter-studio .ext-formula math,.chapter-studio .ann-math-wide math{font-size:17px}
+ .chapter-studio .ext-table th,.chapter-studio .ext-table td{font-size:11px;line-height:1.35}
+ .chapter-studio[data-studio-page="151"] .ext-table th,.chapter-studio[data-studio-page="151"] .ext-table td{font-size:11px;padding:4px}
+ .chapter-property b{font-size:15px}.chapter-property p{font-size:12px}
+}

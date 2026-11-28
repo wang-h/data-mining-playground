@@ -1,5 +1,5 @@
-import {transcript} from "./svm-source.js";
 import {renderSvm} from "../full-lecture/svm-scenes.js";
-import {mountExtended,mountExtendedCode} from "../full-lecture/render-extended.js";
-export function renderPage(root,page){return mountExtended(root,page,transcript[page],renderSvm)}
+import {mountChapterStudio} from "../full-lecture/chapter-studio-core.js";
+import {mountExtendedCode} from "../full-lecture/render-extended.js";
+export function renderPage(root,page){return mountChapterStudio(root,page,renderSvm)}
 export const mountCode=mountExtendedCode;

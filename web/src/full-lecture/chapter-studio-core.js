@@ -1,7 +1,7 @@
 // Shared presentation primitives for the 51–152 chapter redesign.
 // Original source transcripts remain review material; they never become a right-hand text dump.
 export * from "./core.js";
-import {E,buttonExt,formulaExt as baseFormula,stepsExt as baseSteps,lineExt as baseLine} from "./core.js";
+import {E,buttonExt,formulaExt as baseFormula,stepsExt as baseSteps} from "./core.js";
 import {scene,txtExt,lineExt,arrow,signalArrow,movingPoint,neuronArt} from "./ann-studio-core.js";
 import {extendedPlan} from "./page-plan.js";
 import {sampleFor} from "./code-examples.js";

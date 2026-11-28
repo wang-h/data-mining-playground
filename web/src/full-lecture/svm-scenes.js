@@ -34,7 +34,7 @@ function marginFormula(host,page){
  else formula(host,"线性分类",'<mrow><mi>f</mi><mo>(</mo>'+x+'<mo>)</mo>'+eq+'<mi>sign</mi><mo>(</mo>'+wx+'<mo>)</mo></mrow>');
 }
 function geometry(host,page){
- const soft=page>=65&&page<=67,compare=page===75,sc=stageExt(host,({52:"尝试分开两类样本",53:"B1：一条可行直线",54:"B2：另一条可行直线",55:"多条可行超平面",56:"B1 与 B2：比较间隔",57:"最大间隔与支持向量",58:"点到超平面的几何距离",59:"标准化函数间隔",60:"两条支持面的总间隔",61:"检查优化约束",62:"紧约束与 KKT",64:"增加远处样本，检验边界",65:"异常点与不可分",66:"松弛变量",67:"C 的取舍",75:"同数据的感知机与最大间隔"})[page]||"分类边界");let pts=base.map(p=>p.slice()),a=page===54?83:45,off=page===54?.48:page===53?-.2:0,c=.3,scale=1,show=page!==52,selected=5,fitted=null;
+ const soft=page>=65&&page<=67,compare=page===75,sc=stageExt(host,({52:"尝试分开两类样本",53:"B1：一条可行直线",54:"B2：另一条可行直线",55:"多条可行超平面",56:"B1 与 B2：比较间隔",57:"最大间隔与支持向量",58:"点到超平面的几何距离",59:"标准化函数间隔",60:"两条支持面的总间隔",61:"检查优化约束",62:"紧约束与 KKT",64:"增加远处样本，检验边界",65:"异常点与不可分",66:"松弛变量",67:"C 的取舍",75:"同数据的感知机与最大间隔"})[page]||"分类边界");let pts=base.map(p=>p.slice()),a=page===54?65:45,off=page===54?.48:page===53?-.2:0,c=.3,scale=1,show=page!==52,selected=5,fitted=null;
  if(soft){pts.push([1.05,1.05,-1],[-1.1,-1.15,1]);fitted=fitSoft(pts,c)}
  const optimal=()=>{if(soft){fitted=fitSoft(pts,c);show=true;draw();return}const v=fitHard(pts);a=v.angle;off=v.offset;angle.set(a,false);bias.set(off,false);show=true;draw()};
  const angle=rangeExt(sc.controls,"法向量方向",0,360,1,a,v=>{a=v;fitted=null;show=true;draw()});
@@ -42,7 +42,7 @@ function geometry(host,page){
  if([58,59,60,61,62].includes(page))rangeExt(sc.controls,"函数尺度",.25,4,.25,scale,v=>{scale=v;draw()});
  if(soft)rangeExt(sc.controls,"惩罚系数 C",.05,3,.05,c,v=>{c=v;fitted=fitSoft(pts,c);draw()});
  buttonExt(sc.controls,soft?"重新优化软间隔":"寻找最大间隔",optimal);
- if([53,54,55,56,63,75].includes(page)){buttonExt(sc.controls,"边界 B1",()=>{a=45;off=-.2;angle.set(a,false);bias.set(off,false);fitted=null;show=true;draw()});buttonExt(sc.controls,"边界 B2",()=>{a=83;off=.48;angle.set(a,false);bias.set(off,false);fitted=null;show=true;draw()})}
+ if([53,54,55,56,63,75].includes(page)){buttonExt(sc.controls,"边界 B1",()=>{a=45;off=-.2;angle.set(a,false);bias.set(off,false);fitted=null;show=true;draw()});buttonExt(sc.controls,"边界 B2",()=>{a=65;off=.48;angle.set(a,false);bias.set(off,false);fitted=null;show=true;draw()})}
  if(page===64)buttonExt(sc.controls,"添加远处样本",()=>{pts.push([-2.85,-2.8,-1]);optimal()});
  if(soft)buttonExt(sc.controls,"添加错侧点",()=>{pts.push([1.8,-.3,-1]);optimal()});
  buttonExt(sc.controls,"重置",()=>{pts=base.map(p=>p.slice());if(soft)pts.push([1.05,1.05,-1],[-1.1,-1.15,1]);a=45;off=0;angle.set(a,false);bias.set(off,false);fitted=soft?fitSoft(pts,c):null;show=page!==52;draw()});
@@ -98,7 +98,7 @@ function kernelScene(host,page){
 function boundaryCompare(host,page){
  const s=stageExt(host,page===56?"B1 与 B2 放在同一组数据上比较":"感知机与 SVM：同一数据的不同训练目标","wide");let reversed=false;
  buttonExt(s.controls,page===56?"交换两条边界":"反转训练样本顺序",()=>{reversed=!reversed;draw()});
- function draw(){const best=fitHard(base),a=best.angle*Math.PI/180,b1={w:[Math.SQRT1_2,Math.SQRT1_2],b:.2},b2={w:[Math.cos(83*Math.PI/180),Math.sin(83*Math.PI/180)],b:-.48},models=page===56?(reversed?[b2,b1]:[b1,b2]):[perceptronFit(reversed?base.slice().reverse():base),{w:[Math.cos(a),Math.sin(a)],b:-best.offset}],labels=page===56?(reversed?["B2","B1"]:["B1","B2"]):["感知机","SVM"];let art="",rows=[];
+ function draw(){const best=fitHard(base),a=best.angle*Math.PI/180,b1={w:[Math.SQRT1_2,Math.SQRT1_2],b:.2},b2={w:[Math.cos(65*Math.PI/180),Math.sin(65*Math.PI/180)],b:-.48},models=page===56?(reversed?[b2,b1]:[b1,b2]):[perceptronFit(reversed?base.slice().reverse():base),{w:[Math.cos(a),Math.sin(a)],b:-best.offset}],labels=page===56?(reversed?["B2","B1"]:["B1","B2"]):["感知机","SVM"];let art="",rows=[];
  models.forEach(({w,b},j)=>{const m=plotFrameExt({left:45+j*300,top:28,width:230,height:180,xMin:-3,xMax:3,yMin:-3,yMax:3,xlabel:"x₁",ylabel:"x₂",grid:3}),v=base.map(p=>p[2]*score(p,w,b)),d=Math.min(...v)/(Math.hypot(...w)||1);art+=m.s+txtExt(160+j*300,15,labels[j],'font-weight="700"')+clippedLine(m,w,b,0,C.ink,'stroke-width="3"');if(d>0)art+=clippedLine(m,w,b,d*Math.hypot(...w),C.green,'stroke-dasharray="4 3"')+clippedLine(m,w,b,-d*Math.hypot(...w),C.green,'stroke-dasharray="4 3"');base.forEach(p=>art+=circleExt(m.px(p[0]),m.py(p[1]),5,p[2]>0?C.blue:C.orange));rows.push([labels[j],v.filter(x=>x>0).length+"/"+base.length,fmtExt(d)])});
  s.graphic.innerHTML=svgExt(art,"0 0 620 255","两条边界的几何对照");s.graphic.append(tableExt(["模型","正确分类","最小有符号距离"],rows));
  if(page===75)visualTable(s.graphic,"工程选型",tableExt(["维度","感知机","SVM"],[["目标","任意可行超平面","最大几何间隔"],["训练","在线误分类更新","凸目标、KKT"],["非线性","MLP 扩展","软间隔与核"],["开销","每轮 O(Nd)","核 SVM 较高"],["场景","神经网络基础","中小、高维稀疏数据"]]));

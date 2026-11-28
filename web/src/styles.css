@@ -236,3 +236,69 @@ a{color:var(--green);text-decoration:underline;text-underline-offset:3px}
   .ui-select-menu{font-size:14px}
 }
 @media print{.resize-handle,.control-portal{display:none}.dockbody{height:auto}}
+
+/* V0.7 — mathematical typesetting and shared classroom code editor. */
+.formula-panel{border:1px solid #cfe5df;border-left:4px solid #087f74;border-radius:7px;background:#f1f8f6;padding:10px 16px 12px;margin:0 0 5px;min-width:0}
+.formula-heading{font-size:12px;font-weight:750;letter-spacing:.10em;color:#087f74;margin-bottom:6px}
+.formula-grid{display:flex;align-items:stretch;gap:16px;flex-wrap:wrap}
+.formula-cell{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:3px}
+.formula-cell+.formula-cell{border-left:1px solid #cfe5df;padding-left:16px}
+.formula-label{color:#526879;font-size:14px;font-weight:600}
+.formula-expression{display:flex;align-items:center;justify-content:center;min-height:48px;max-width:100%;overflow-x:auto}
+.formula-expression math{font-size:27px;color:#18394a;max-width:100%;margin:1px 0}
+.experiment[data-lab="update"] .formula-expression math{font-size:23px}
+.experiment[data-lab="update"] .formula-panel{padding-block:8px}
+.experiment[data-lab="update"] .formula-grid{gap:10px}
+.experiment[data-lab="update"] .formula-cell+.formula-cell{padding-left:10px}
+.code-preview,.code-editor{--code-bg:#172333;--code-text:#e5edf6;--code-muted:#8394a9;--code-keyword:#c6a7fa;--code-string:#a8dc92;--code-number:#ffc984;--code-function:#80d6f2;--code-operator:#b9d2e9;--code-comment:#90a6bb;--code-font:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace}
+.code-preview{background:var(--code-bg);border:1px solid #26364a;border-radius:8px;overflow:hidden;color:var(--code-text);min-width:0}
+.code-preview-header{min-height:37px;background:#233247;color:#c5d3e4;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 14px;font:14px/1.4 var(--code-font)}
+.experiment .code-preview .code-action{border:1px solid #51677b;color:#cbece6;background:#2e4654;font:600 13px/1.2 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;padding:5px 9px;min-height:26px;white-space:nowrap}
+.experiment .code-preview .code-action:hover{background:#385b62}
+.code-preview-body{padding:10px 0;font:19px/1.5 var(--code-font);font-variant-ligatures:none;overflow:auto}
+.code-line{display:grid;grid-template-columns:43px minmax(0,1fr);gap:12px;padding:0 15px 0 5px;min-height:1.5em;white-space:pre}
+.code-line .code-num{text-align:right;color:var(--code-muted);font-size:.85em;user-select:none}
+.code-line code{font:inherit;white-space:pre;min-width:0}
+.code-line.line-focus{background:#254653;box-shadow:inset 3px 0 #56cdb5}
+.syn-keyword{color:var(--code-keyword)}.syn-string{color:var(--code-string)}.syn-number{color:var(--code-number)}.syn-function,.syn-builtin{color:var(--code-function)}.syn-operator{color:var(--code-operator)}.syn-comment{color:var(--code-comment)}.syn-identifier{color:var(--code-text)}
+.experiment .code-lesson-link{display:flex;justify-content:flex-end;margin-top:0}
+.experiment .code-open{background:#f3f7fa;border-color:#d8e3ea;color:#36566b;font-size:13px;min-height:28px;padding:4px 9px}
+.experiment[data-lab="code"] .flow{margin:5px 0}
+.experiment[data-lab="code"] .flow b{padding:9px 18px;font-size:16px}
+.dockbar .code-tab{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.dockbody.code-dock{padding:0;overflow:hidden;display:flex;flex-direction:column}
+.code-panel-host{height:100%;min-height:0;min-width:0}
+.code-editor{height:100%;min-height:0;display:flex;flex-direction:column;background:var(--code-bg);color:var(--code-text);overflow:hidden}
+.code-editor-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:5px 9px;background:#233247;border-bottom:1px solid #34445a}
+.code-editor-file{font:12px/1.35 var(--code-font);font-weight:600;white-space:nowrap}
+.code-editor-status{flex:1;min-width:60px;color:#9fb2c5;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.code-editor-actions{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.code-editor .editor-button,.code-editor .editor-run{margin:0;min-height:25px;padding:3px 8px;line-height:1.25;font-size:11px;background:#2d3b50;border-color:#4d6076;color:#d7e4f1}
+.code-editor .editor-run{background:#087f74;border-color:#15978a;color:white}
+.code-editor .editor-button:hover:not(:disabled){background:#3b5067;color:white}
+.code-editor .editor-run:hover:not(:disabled){background:#0b9485}
+.code-editor button:disabled{opacity:.45}
+.code-editor-area{position:relative;display:flex;flex:1;min-height:45px;min-width:0;overflow:hidden;font:15px/1.6 var(--code-font);font-variant-ligatures:none;tab-size:4}
+.editor-gutter{position:relative;flex:0 0 43px;overflow:hidden;background:#1d2b3d;color:#8498ac;user-select:none;border-right:1px solid #2c3b4f}
+.editor-line-numbers{white-space:pre;position:absolute;top:0;right:0;width:100%;padding:9px 9px 9px 0;text-align:right;font:inherit}
+.editor-surface{position:relative;flex:1;min-width:0;min-height:0;overflow:hidden}
+.editor-paint,.editor-input{position:absolute;inset:0;margin:0;border:0;border-radius:0;background:transparent;padding:9px 12px;font:inherit;line-height:inherit;letter-spacing:normal;tab-size:4;white-space:pre;word-break:normal;overflow-wrap:normal;box-shadow:none}
+.editor-paint{width:max-content;min-width:100%;height:max-content;min-height:100%;pointer-events:none;color:var(--code-text);overflow:visible}
+.editor-input{width:100%;height:100%;resize:none;color:transparent;caret-color:#f5f9ff;-webkit-text-fill-color:transparent;overflow:auto;outline:0!important}
+.editor-input::selection{color:transparent;-webkit-text-fill-color:transparent;background:#6e94be55}
+.editor-input:focus-visible{outline:none!important;box-shadow:inset 0 0 0 1px #439e97}
+.editor-input::-webkit-scrollbar{width:9px;height:9px}.editor-input::-webkit-scrollbar-thumb{background:#465c73;border-radius:5px}
+.code-editor-hint{padding:5px 10px;color:#b6c8d9;background:#1d2a3a;border-top:1px solid #34445a;font-size:11px;line-height:1.4}
+.code-output{min-height:44px;max-height:38%;display:flex;flex-direction:column;overflow:hidden;background:#111d2c;border-top:1px solid #405168}
+.code-output-heading{font:10px/1.4 var(--code-font);letter-spacing:.10em;color:#a8c1d8;padding:4px 10px}
+.code-output-text{margin:0;padding:0 10px 6px;overflow:auto;font:12px/1.5 var(--code-font);color:#dceaf6;white-space:pre-wrap;overflow-wrap:anywhere}
+.code-empty{padding:16px;color:#667085;font-size:14px}
+@media(max-width:800px){
+  .formula-panel{padding:9px 10px}.formula-grid{flex-direction:column;gap:6px}.formula-cell+.formula-cell{border-left:0;padding-left:0;border-top:1px solid #cfe5df;padding-top:7px}
+  .formula-expression math,.experiment[data-lab="update"] .formula-expression math{font-size:18px}.formula-label{font-size:12px}.formula-expression{min-height:32px}.formula-heading{font-size:10px}
+  .code-preview-body{font-size:12px}.code-line{grid-template-columns:25px minmax(0,1fr);gap:6px;padding-right:8px}
+  .code-preview-header{font-size:10px;padding-inline:7px}.experiment .code-preview .code-action{font-size:11px;padding:3px 6px}
+  .dockbar{overflow-x:auto}.dockbar .docktab{padding-inline:7px}.code-editor-area{font-size:13px}.code-editor-toolbar{gap:4px}
+  .code-editor-file{font-size:10px}.code-editor-status{font-size:10px}.code-editor .editor-button,.code-editor .editor-run{padding:3px 5px;font-size:10px}
+}
+@media(forced-colors:active){.editor-input{color:CanvasText;-webkit-text-fill-color:CanvasText;background:Canvas}.editor-paint{display:none}}

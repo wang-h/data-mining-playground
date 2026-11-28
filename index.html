@@ -233,7 +233,496 @@ a{color:var(--green);text-decoration:underline;text-underline-offset:3px}
   .ui-select-menu{font-size:14px}
 }
 @media print{.resize-handle,.control-portal{display:none}.dockbody{height:auto}}
-</style></head><body><div class="workbench" id="workbench"><header class="topbar"><div class="brand"><span class="brandmark">H!</span> H!NT Classroom <span class="breadcrumb">/ Data Mining and Knowledge Processing</span></div><div class="topactions"><button id="present">投影模式 ⛶</button><button id="prev">←</button><button id="next">→</button></div></header><div class="shell"><aside class="sidebar"><div class="sidehead"><small>EXPLORER / 课程目录</small><h2>Lecture 3.3 分类器</h2><input class="searchbox" id="filter" placeholder="搜索标题或页码…"></div><nav class="navigation" id="nav"></nav><div class="sidefoot">30 slides · v0.6</div><div class="resize-handle vertical" data-resize="sidebar" role="separator" aria-label="调整左侧目录宽度" aria-orientation="vertical" tabindex="0" title="拖动调整，双击恢复默认"></div></aside><section class="workspace" id="workspace"><div class="editorbar"><div class="filetab">▤ Slide <span id="chapter"></span></div><div class="lesson-tools" role="toolbar" aria-label="授课工具栏"><div class="toolgroup"><button type="button" id="toolSidebar" class="toolbtn sidebar-toggle" title="显示 / 隐藏课程目录 (S)" aria-label="显示 / 隐藏课程目录 (S)">▥</button></div><div class="toolgroup"><button type="button" id="toolFirst" class="toolbtn " title="首页 (Home)" aria-label="首页 (Home)">⇤</button><button type="button" id="projectPrev" class="toolbtn " title="上一页 (←)" aria-label="上一页 (←)">‹</button><span class="ui-select-host"><select id="jump" data-wide="true" aria-label="跳转页码"></select></span><span class="page-total">/ 30</span><button type="button" id="projectNext" class="toolbtn " title="下一页 (→)" aria-label="下一页 (→)">›</button><button type="button" id="toolLast" class="toolbtn " title="末页 (End)" aria-label="末页 (End)">⇥</button></div><div class="toolgroup"><button type="button" id="toolReset" class="toolbtn " title="重置当前实验 (Shift+R)" aria-label="重置当前实验 (Shift+R)">↻</button><button type="button" id="toolMinus" class="toolbtn " title="缩小 (−)" aria-label="缩小 (−)">−</button><span class="zoom-value" id="zoomValue">100%</span><button type="button" id="toolPlus" class="toolbtn " title="放大 (+)" aria-label="放大 (+)">+</button><button type="button" id="toolFit" class="toolbtn " title="适应画布 (0)" aria-label="适应画布 (0)">⊡</button></div><div class="toolgroup"><button type="button" id="toolDock" class="toolbtn " title="显示 / 隐藏底部面板 (D)" aria-label="显示 / 隐藏底部面板 (D)">▤</button><button type="button" id="toolBlack" class="toolbtn " title="黑屏 / 恢复 (B)" aria-label="黑屏 / 恢复 (B)">■</button><button type="button" id="toolHelp" class="toolbtn " title="快捷键帮助 (?)" aria-label="快捷键帮助 (?)">?</button><button type="button" id="projectExit" class="toolbtn " title="投影模式 (F)" aria-label="投影模式 (F)">⛶</button></div><span hidden id="position"></span><span hidden id="progress"></span></div></div><div class="slidewrap" id="stage" data-zoom="100"><div class="slide-frame"><article class="slide"><div class="slide-meta"><b>Data Mining and Knowledge Processing / LECTURE 3.3</b><span id="slideNo"></span></div><h1 id="title"></h1><p class="lead" id="lead"></p><div class="slide-rule"></div><div class="experiment" id="experiment"></div><div class="slidefoot"><span>H!NT Lab · Interactive Textbook</span><span id="footNo"></span></div></article></div></div><section class="dock"><div class="resize-handle horizontal" data-resize="dock" role="separator" aria-label="调整底部面板高度" aria-orientation="horizontal" tabindex="0" title="拖动调整，双击恢复默认"></div><div class="dockbar" role="tablist"><button class="docktab active" id="tabq">课堂问题</button><button class="docktab" id="taba">核心结论</button><button class="docktab" id="tabn">教师备注</button><button class="dockhide" id="toggleDock">折叠 / 展开</button></div><div class="dockbody" id="dockbody"><p class="question" id="question"></p><p class="answer" id="key" hidden></p><p id="notes" hidden></p><button class="fallback-reveal" id="reveal">揭示核心结论</button></div></section><div class="lesson-overlay" id="lessonHelp" hidden><div class="help-card" role="dialog" aria-modal="true" aria-label="授课快捷键"><h2>授课快捷键</h2><p>普通模式和投影模式都可使用；输入框和滑块操作不受影响。</p><div class="help-list"><span>上一页 / 下一页</span><kbd>← / →</kbd><span>首页 / 末页</span><kbd>Home / End</kbd><span>投影 / 退出</span><kbd>F / Esc</kbd><span>显示 / 隐藏目录</span><kbd>S</kbd><span>显示 / 隐藏底部面板</span><kbd>D</kbd><span>揭示 / 隐藏答案</span><kbd>R</kbd><span>重置当前实验</span><kbd>Shift + R</kbd><span>缩小 / 放大</span><kbd>− / +</kbd><span>适应画布</span><kbd>0</kbd><span>黑屏 / 恢复</span><kbd>B</kbd><span>快捷键帮助</span><kbd>?</kbd></div><button id="helpClose" class="close-help">关闭</button></div></div><div class="lesson-blackout" id="lessonBlack" hidden><button id="blackClose">恢复课堂投影 · B / Esc</button></div><div class="control-portal"></div></section></div><footer class="statusbar"><span><b>●</b> Lecture 3.3 · Interactive Textbook</span><span>← → 翻页 · F 投影 · R 揭示结论</span></footer></div><script>// Shared accessible controls. Popup is outside the scaled/clipped artboard, inside fullscreen.
+
+/* V0.7 — mathematical typesetting and shared classroom code editor. */
+.formula-panel{border:1px solid #cfe5df;border-left:4px solid #087f74;border-radius:7px;background:#f1f8f6;padding:10px 16px 12px;margin:0 0 5px;min-width:0}
+.formula-heading{font-size:12px;font-weight:750;letter-spacing:.10em;color:#087f74;margin-bottom:6px}
+.formula-grid{display:flex;align-items:stretch;gap:16px;flex-wrap:wrap}
+.formula-cell{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:3px}
+.formula-cell+.formula-cell{border-left:1px solid #cfe5df;padding-left:16px}
+.formula-label{color:#526879;font-size:14px;font-weight:600}
+.formula-expression{display:flex;align-items:center;justify-content:center;min-height:48px;max-width:100%;overflow-x:auto}
+.formula-expression math{font-size:27px;color:#18394a;max-width:100%;margin:1px 0}
+.experiment[data-lab="update"] .formula-expression math{font-size:23px}
+.experiment[data-lab="update"] .formula-panel{padding-block:8px}
+.experiment[data-lab="update"] .formula-grid{gap:10px}
+.experiment[data-lab="update"] .formula-cell+.formula-cell{padding-left:10px}
+.code-preview,.code-editor{--code-bg:#172333;--code-text:#e5edf6;--code-muted:#8394a9;--code-keyword:#c6a7fa;--code-string:#a8dc92;--code-number:#ffc984;--code-function:#80d6f2;--code-operator:#b9d2e9;--code-comment:#90a6bb;--code-font:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace}
+.code-preview{background:var(--code-bg);border:1px solid #26364a;border-radius:8px;overflow:hidden;color:var(--code-text);min-width:0}
+.code-preview-header{min-height:37px;background:#233247;color:#c5d3e4;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 14px;font:14px/1.4 var(--code-font)}
+.experiment .code-preview .code-action{border:1px solid #51677b;color:#cbece6;background:#2e4654;font:600 13px/1.2 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;padding:5px 9px;min-height:26px;white-space:nowrap}
+.experiment .code-preview .code-action:hover{background:#385b62}
+.code-preview-body{padding:10px 0;font:19px/1.5 var(--code-font);font-variant-ligatures:none;overflow:auto}
+.code-line{display:grid;grid-template-columns:43px minmax(0,1fr);gap:12px;padding:0 15px 0 5px;min-height:1.5em;white-space:pre}
+.code-line .code-num{text-align:right;color:var(--code-muted);font-size:.85em;user-select:none}
+.code-line code{font:inherit;white-space:pre;min-width:0}
+.code-line.line-focus{background:#254653;box-shadow:inset 3px 0 #56cdb5}
+.syn-keyword{color:var(--code-keyword)}.syn-string{color:var(--code-string)}.syn-number{color:var(--code-number)}.syn-function,.syn-builtin{color:var(--code-function)}.syn-operator{color:var(--code-operator)}.syn-comment{color:var(--code-comment)}.syn-identifier{color:var(--code-text)}
+.experiment .code-lesson-link{display:flex;justify-content:flex-end;margin-top:0}
+.experiment .code-open{background:#f3f7fa;border-color:#d8e3ea;color:#36566b;font-size:13px;min-height:28px;padding:4px 9px}
+.experiment[data-lab="code"] .flow{margin:5px 0}
+.experiment[data-lab="code"] .flow b{padding:9px 18px;font-size:16px}
+.dockbar .code-tab{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.dockbody.code-dock{padding:0;overflow:hidden;display:flex;flex-direction:column}
+.code-panel-host{height:100%;min-height:0;min-width:0}
+.code-editor{height:100%;min-height:0;display:flex;flex-direction:column;background:var(--code-bg);color:var(--code-text);overflow:hidden}
+.code-editor-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:5px 9px;background:#233247;border-bottom:1px solid #34445a}
+.code-editor-file{font:12px/1.35 var(--code-font);font-weight:600;white-space:nowrap}
+.code-editor-status{flex:1;min-width:60px;color:#9fb2c5;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.code-editor-actions{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.code-editor .editor-button,.code-editor .editor-run{margin:0;min-height:25px;padding:3px 8px;line-height:1.25;font-size:11px;background:#2d3b50;border-color:#4d6076;color:#d7e4f1}
+.code-editor .editor-run{background:#087f74;border-color:#15978a;color:white}
+.code-editor .editor-button:hover:not(:disabled){background:#3b5067;color:white}
+.code-editor .editor-run:hover:not(:disabled){background:#0b9485}
+.code-editor button:disabled{opacity:.45}
+.code-editor-area{position:relative;display:flex;flex:1;min-height:45px;min-width:0;overflow:hidden;font:15px/1.6 var(--code-font);font-variant-ligatures:none;tab-size:4}
+.editor-gutter{position:relative;flex:0 0 43px;overflow:hidden;background:#1d2b3d;color:#8498ac;user-select:none;border-right:1px solid #2c3b4f}
+.editor-line-numbers{white-space:pre;position:absolute;top:0;right:0;width:100%;padding:9px 9px 9px 0;text-align:right;font:inherit}
+.editor-surface{position:relative;flex:1;min-width:0;min-height:0;overflow:hidden}
+.editor-paint,.editor-input{position:absolute;inset:0;margin:0;border:0;border-radius:0;background:transparent;padding:9px 12px;font:inherit;line-height:inherit;letter-spacing:normal;tab-size:4;white-space:pre;word-break:normal;overflow-wrap:normal;box-shadow:none}
+.editor-paint{width:max-content;min-width:100%;height:max-content;min-height:100%;pointer-events:none;color:var(--code-text);overflow:visible}
+.editor-input{width:100%;height:100%;resize:none;color:transparent;caret-color:#f5f9ff;-webkit-text-fill-color:transparent;overflow:auto;outline:0!important}
+.editor-input::selection{color:transparent;-webkit-text-fill-color:transparent;background:#6e94be55}
+.editor-input:focus-visible{outline:none!important;box-shadow:inset 0 0 0 1px #439e97}
+.editor-input::-webkit-scrollbar{width:9px;height:9px}.editor-input::-webkit-scrollbar-thumb{background:#465c73;border-radius:5px}
+.code-editor-hint{padding:5px 10px;color:#b6c8d9;background:#1d2a3a;border-top:1px solid #34445a;font-size:11px;line-height:1.4}
+.code-output{min-height:44px;max-height:38%;display:flex;flex-direction:column;overflow:hidden;background:#111d2c;border-top:1px solid #405168}
+.code-output-heading{font:10px/1.4 var(--code-font);letter-spacing:.10em;color:#a8c1d8;padding:4px 10px}
+.code-output-text{margin:0;padding:0 10px 6px;overflow:auto;font:12px/1.5 var(--code-font);color:#dceaf6;white-space:pre-wrap;overflow-wrap:anywhere}
+.code-empty{padding:16px;color:#667085;font-size:14px}
+@media(max-width:800px){
+  .formula-panel{padding:9px 10px}.formula-grid{flex-direction:column;gap:6px}.formula-cell+.formula-cell{border-left:0;padding-left:0;border-top:1px solid #cfe5df;padding-top:7px}
+  .formula-expression math,.experiment[data-lab="update"] .formula-expression math{font-size:18px}.formula-label{font-size:12px}.formula-expression{min-height:32px}.formula-heading{font-size:10px}
+  .code-preview-body{font-size:12px}.code-line{grid-template-columns:25px minmax(0,1fr);gap:6px;padding-right:8px}
+  .code-preview-header{font-size:10px;padding-inline:7px}.experiment .code-preview .code-action{font-size:11px;padding:3px 6px}
+  .dockbar{overflow-x:auto}.dockbar .docktab{padding-inline:7px}.code-editor-area{font-size:13px}.code-editor-toolbar{gap:4px}
+  .code-editor-file{font-size:10px}.code-editor-status{font-size:10px}.code-editor .editor-button,.code-editor .editor-run{padding:3px 5px;font-size:10px}
+}
+@media(forced-colors:active){.editor-input{color:CanvasText;-webkit-text-fill-color:CanvasText;background:Canvas}.editor-paint{display:none}}
+</style></head><body><div class="workbench" id="workbench"><header class="topbar"><div class="brand"><span class="brandmark">H!</span> H!NT Classroom <span class="breadcrumb">/ Data Mining and Knowledge Processing</span></div><div class="topactions"><button id="present">投影模式 ⛶</button><button id="prev">←</button><button id="next">→</button></div></header><div class="shell"><aside class="sidebar"><div class="sidehead"><small>EXPLORER / 课程目录</small><h2>Lecture 3.3 分类器</h2><input class="searchbox" id="filter" placeholder="搜索标题或页码…"></div><nav class="navigation" id="nav"></nav><div class="sidefoot">30 slides · v0.7</div><div class="resize-handle vertical" data-resize="sidebar" role="separator" aria-label="调整左侧目录宽度" aria-orientation="vertical" tabindex="0" title="拖动调整，双击恢复默认"></div></aside><section class="workspace" id="workspace"><div class="editorbar"><div class="filetab">▤ Slide <span id="chapter"></span></div><div class="lesson-tools" role="toolbar" aria-label="授课工具栏"><div class="toolgroup"><button type="button" id="toolSidebar" class="toolbtn sidebar-toggle" title="显示 / 隐藏课程目录 (S)" aria-label="显示 / 隐藏课程目录 (S)">▥</button></div><div class="toolgroup"><button type="button" id="toolFirst" class="toolbtn " title="首页 (Home)" aria-label="首页 (Home)">⇤</button><button type="button" id="projectPrev" class="toolbtn " title="上一页 (←)" aria-label="上一页 (←)">‹</button><span class="ui-select-host"><select id="jump" data-wide="true" aria-label="跳转页码"></select></span><span class="page-total">/ 30</span><button type="button" id="projectNext" class="toolbtn " title="下一页 (→)" aria-label="下一页 (→)">›</button><button type="button" id="toolLast" class="toolbtn " title="末页 (End)" aria-label="末页 (End)">⇥</button></div><div class="toolgroup"><button type="button" id="toolReset" class="toolbtn " title="重置当前实验 (Shift+R)" aria-label="重置当前实验 (Shift+R)">↻</button><button type="button" id="toolMinus" class="toolbtn " title="缩小 (−)" aria-label="缩小 (−)">−</button><span class="zoom-value" id="zoomValue">100%</span><button type="button" id="toolPlus" class="toolbtn " title="放大 (+)" aria-label="放大 (+)">+</button><button type="button" id="toolFit" class="toolbtn " title="适应画布 (0)" aria-label="适应画布 (0)">⊡</button></div><div class="toolgroup"><button type="button" id="toolDock" class="toolbtn " title="显示 / 隐藏底部面板 (D)" aria-label="显示 / 隐藏底部面板 (D)">▤</button><button type="button" id="toolBlack" class="toolbtn " title="黑屏 / 恢复 (B)" aria-label="黑屏 / 恢复 (B)">■</button><button type="button" id="toolHelp" class="toolbtn " title="快捷键帮助 (?)" aria-label="快捷键帮助 (?)">?</button><button type="button" id="projectExit" class="toolbtn " title="投影模式 (F)" aria-label="投影模式 (F)">⛶</button></div><span hidden id="position"></span><span hidden id="progress"></span></div></div><div class="slidewrap" id="stage" data-zoom="100"><div class="slide-frame"><article class="slide"><div class="slide-meta"><b>Data Mining and Knowledge Processing / LECTURE 3.3</b><span id="slideNo"></span></div><h1 id="title"></h1><p class="lead" id="lead"></p><div class="slide-rule"></div><div class="experiment" id="experiment"></div><div class="slidefoot"><span>H!NT Lab · Interactive Textbook</span><span id="footNo"></span></div></article></div></div><section class="dock"><div class="resize-handle horizontal" data-resize="dock" role="separator" aria-label="调整底部面板高度" aria-orientation="horizontal" tabindex="0" title="拖动调整，双击恢复默认"></div><div class="dockbar" role="tablist"><button class="docktab active" id="tabq">课堂问题</button><button class="docktab" id="taba">核心结论</button><button class="docktab" id="tabn">教师备注</button><button class="docktab code-tab" id="tabc">Code / 代码</button><button class="dockhide" id="toggleDock">折叠 / 展开</button></div><div class="dockbody" id="dockbody"><p class="question" id="question"></p><p class="answer" id="key" hidden></p><p id="notes" hidden></p><div id="codePanel" class="code-panel-host" hidden></div><button class="fallback-reveal" id="reveal">揭示核心结论</button></div></section><div class="lesson-overlay" id="lessonHelp" hidden><div class="help-card" role="dialog" aria-modal="true" aria-label="授课快捷键"><h2>授课快捷键</h2><p>普通模式和投影模式都可使用；输入框和滑块操作不受影响。</p><div class="help-list"><span>上一页 / 下一页</span><kbd>← / →</kbd><span>首页 / 末页</span><kbd>Home / End</kbd><span>投影 / 退出</span><kbd>F / Esc</kbd><span>显示 / 隐藏目录</span><kbd>S</kbd><span>显示 / 隐藏底部面板</span><kbd>D</kbd><span>揭示 / 隐藏答案</span><kbd>R</kbd><span>重置当前实验</span><kbd>Shift + R</kbd><span>缩小 / 放大</span><kbd>− / +</kbd><span>适应画布</span><kbd>0</kbd><span>黑屏 / 恢复</span><kbd>B</kbd><span>快捷键帮助</span><kbd>?</kbd></div><button id="helpClose" class="close-help">关闭</button></div></div><div class="lesson-blackout" id="lessonBlack" hidden><button id="blackClose">恢复课堂投影 · B / Esc</button></div><div class="control-portal"></div></section></div><footer class="statusbar"><span><b>●</b> Lecture 3.3 · Interactive Textbook</span><span>← → 翻页 · F 投影 · R 揭示结论</span></footer></div><script>const lessonFormulas={
+  "7": [
+    [
+      "距离计算",
+      "<mrow><msub><mi>d</mi><mn>2</mn></msub><mrow><mo>(</mo><mrow><mi mathvariant=\"bold\">x</mi><mo>,</mo><mi mathvariant=\"bold\">y</mi></mrow><mo>)</mo></mrow><mo>=</mo><msqrt><mrow><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>d</mi></munderover><msup><mrow><mo>(</mo><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><msub><mi>y</mi><mi>i</mi></msub></mrow><mo>)</mo></mrow><mn>2</mn></msup></mrow></msqrt></mrow>"
+    ],
+    [
+      "多数投票",
+      "<mrow><mover accent=\"true\"><mi>y</mi><mo>ˆ</mo></mover><mo>=</mo><munder><mi>argmax</mi><mi>c</mi></munder><munder><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><msub><mi>N</mi><mi>k</mi></msub><mo>(</mo><mi>x</mi><mo>)</mo></mrow></munder><mn>1</mn><mrow><mo>(</mo><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>=</mo><mi>c</mi></mrow><mo>)</mo></mrow></mrow>"
+    ]
+  ],
+  "9": [
+    [
+      "多数投票",
+      "<mrow><mover accent=\"true\"><mi>y</mi><mo>ˆ</mo></mover><mo>=</mo><munder><mi>argmax</mi><mi>c</mi></munder><munder><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><msub><mi>N</mi><mi>k</mi></msub><mo>(</mo><mi>x</mi><mo>)</mo></mrow></munder><mn>1</mn><mrow><mo>(</mo><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>=</mo><mi>c</mi></mrow><mo>)</mo></mrow></mrow>"
+    ]
+  ],
+  "10": [
+    [
+      "邻居投票",
+      "<mrow><mover accent=\"true\"><mi>y</mi><mo>ˆ</mo></mover><mo>=</mo><munder><mi>argmax</mi><mi>c</mi></munder><munder><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><msub><mi>N</mi><mi>k</mi></msub><mo>(</mo><mi>x</mi><mo>)</mo></mrow></munder><mn>1</mn><mrow><mo>(</mo><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>=</mo><mi>c</mi></mrow><mo>)</mo></mrow></mrow>"
+    ]
+  ],
+  "11": [
+    [
+      "欧氏距离 L2",
+      "<mrow><msub><mi>d</mi><mn>2</mn></msub><mrow><mo>(</mo><mrow><mi mathvariant=\"bold\">x</mi><mo>,</mo><mi mathvariant=\"bold\">y</mi></mrow><mo>)</mo></mrow><mo>=</mo><msqrt><mrow><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>d</mi></munderover><msup><mrow><mo>(</mo><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><msub><mi>y</mi><mi>i</mi></msub></mrow><mo>)</mo></mrow><mn>2</mn></msup></mrow></msqrt></mrow>"
+    ],
+    [
+      "曼哈顿距离 L1",
+      "<mrow><msub><mi>d</mi><mn>1</mn></msub><mrow><mo>(</mo><mrow><mi mathvariant=\"bold\">x</mi><mo>,</mo><mi mathvariant=\"bold\">y</mi></mrow><mo>)</mo></mrow><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>d</mi></munderover><mo>|</mo><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><msub><mi>y</mi><mi>i</mi></msub></mrow><mo>|</mo></mrow>"
+    ]
+  ],
+  "12": [
+    [
+      "余弦相似度",
+      "<mrow><mi>cos</mi><mrow><mo>(</mo><mi>θ</mi><mo>)</mo></mrow><mo>=</mo><mfrac><mrow><mi mathvariant=\"bold\">x</mi><mo>·</mo><mi mathvariant=\"bold\">y</mi></mrow><mrow><mrow><mo>‖</mo><mi mathvariant=\"bold\">x</mi><mo>‖</mo></mrow><mrow><mo>‖</mo><mi mathvariant=\"bold\">y</mi><mo>‖</mo></mrow></mrow></mfrac></mrow>"
+    ]
+  ],
+  "13": [
+    [
+      "局部邻居投票",
+      "<mrow><mover accent=\"true\"><mi>y</mi><mo>ˆ</mo></mover><mo>=</mo><munder><mi>argmax</mi><mi>c</mi></munder><munder><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><msub><mi>N</mi><mi>k</mi></msub><mo>(</mo><mi>x</mi><mo>)</mo></mrow></munder><mn>1</mn><mrow><mo>(</mo><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>=</mo><mi>c</mi></mrow><mo>)</mo></mrow></mrow>"
+    ]
+  ],
+  "15": [
+    [
+      "Z-score 标准化",
+      "<mrow><mi>z</mi><mo>=</mo><mfrac><mrow><mi>x</mi><mo>−</mo><mi>μ</mi></mrow><mi>σ</mi></mfrac></mrow>"
+    ],
+    [
+      "Min–Max 归一化",
+      "<mrow><msup><mi>x</mi><mo>′</mo></msup><mo>=</mo><mfrac><mrow><mi>x</mi><mo>−</mo><msub><mi>x</mi><mi>min</mi></msub></mrow><mrow><msub><mi>x</mi><mi>max</mi></msub><mo>−</mo><msub><mi>x</mi><mi>min</mi></msub></mrow></mfrac></mrow>"
+    ]
+  ],
+  "16": [
+    [
+      "Voronoi 单元",
+      "<mrow><msub><mi>V</mi><mi>i</mi></msub><mo>=</mo><mo>{</mo><mi mathvariant=\"bold\">x</mi><mo>:</mo><mi>d</mi><mrow><mo>(</mo><mrow><mi mathvariant=\"bold\">x</mi><mo>,</mo><msub><mi mathvariant=\"bold\">p</mi><mi>i</mi></msub></mrow><mo>)</mo></mrow><mo>≤</mo><mi>d</mi><mrow><mo>(</mo><mrow><mi mathvariant=\"bold\">x</mi><mo>,</mo><msub><mi mathvariant=\"bold\">p</mi><mi>j</mi></msub></mrow><mo>)</mo></mrow><mo>∀</mo><mi>j</mi><mo>≠</mo><mi>i</mi><mo>}</mo></mrow>"
+    ]
+  ],
+  "17": [
+    [
+      "共同观测特征集合 I",
+      "<mrow><mi>d</mi><mrow><mo>(</mo><mrow><mi mathvariant=\"bold\">x</mi><mo>,</mo><mi mathvariant=\"bold\">y</mi></mrow><mo>)</mo></mrow><mo>=</mo><msqrt><mrow><munder><mo>∑</mo><mrow><mi>i</mi><mo>∈</mo><mi>I</mi></mrow></munder><msup><mrow><mo>(</mo><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><msub><mi>y</mi><mi>i</mi></msub></mrow><mo>)</mo></mrow><mn>2</mn></msup></mrow></msqrt></mrow>"
+    ]
+  ],
+  "18": [
+    [
+      "加权距离",
+      "<mrow><mi>d</mi><mo>=</mo><msqrt><mrow><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>d</mi></munderover><msub><mi>w</mi><mi>i</mi></msub><msup><mrow><mo>(</mo><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>−</mo><msub><mi>y</mi><mi>i</mi></msub></mrow><mo>)</mo></mrow><mn>2</mn></msup></mrow></msqrt></mrow>"
+    ],
+    [
+      "高维局部体积",
+      "<mrow><msup><mi>r</mi><mi>d</mi></msup><mo>=</mo><mn>0.1</mn><mo>⇒</mo><mi>r</mi><mo>=</mo><msup><mn>0.1</mn><mfrac><mn>1</mn><mi>d</mi></mfrac></msup></mrow>"
+    ]
+  ],
+  "19": [
+    [
+      "暴力搜索",
+      "<mrow><mi>O</mi><mrow><mo>(</mo><mrow><mi>N</mi><mo>·</mo><mi>d</mi></mrow><mo>)</mo></mrow></mrow>"
+    ],
+    [
+      "Float32 原始向量存储",
+      "<mrow><mn>4</mn><mi>N</mi><mi>d</mi><mtext> bytes</mtext></mrow>"
+    ]
+  ],
+  "22": [
+    [
+      "神经元",
+      "<mrow><mover accent=\"true\"><mi>y</mi><mo>ˆ</mo></mover><mo>=</mo><mi>sign</mi><mrow><mo>(</mo><mrow><mn>0.3</mn><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><mn>0.3</mn><msub><mi>x</mi><mn>2</mn></msub><mo>+</mo><mn>0.3</mn><msub><mi>x</mi><mn>3</mn></msub><mo>−</mo><mn>0.4</mn></mrow><mo>)</mo></mrow></mrow>"
+    ]
+  ],
+  "23": [
+    [
+      "线性得分",
+      "<mrow><mi>z</mi><mo>=</mo><msup><mi mathvariant=\"bold\">w</mi><mi>T</mi></msup><mi mathvariant=\"bold\">x</mi><mo>+</mo><mi>b</mi></mrow>"
+    ],
+    [
+      "偏置与阈值",
+      "<mrow><mi>b</mi><mo>=</mo><mo>−</mo><mi>τ</mi></mrow>"
+    ]
+  ],
+  "24": [
+    [
+      "硬阈值分类",
+      "<mrow><mover accent=\"true\"><mi>y</mi><mo>ˆ</mo></mover><mo>=</mo><mo>{</mo><mtable columnalign=\"left left\"><mtr><mtd><mrow><mo>+</mo><mn>1</mn></mrow></mtd><mtd><mrow><mi>z</mi><mo>≥</mo><mn>0</mn></mrow></mtd></mtr><mtr><mtd><mrow><mo>−</mo><mn>1</mn></mrow></mtd><mtd><mrow><mi>z</mi><mo>&lt;</mo><mn>0</mn></mrow></mtd></mtr></mtable></mrow>"
+    ]
+  ],
+  "25": [
+    [
+      "增广向量点积",
+      "<mrow><msup><mi mathvariant=\"bold\">w</mi><mi>T</mi></msup><mi mathvariant=\"bold\">x</mi><mo>+</mo><mi>b</mi><mo>=</mo><mo>[</mo><mi>b</mi><mo>,</mo><msup><mi mathvariant=\"bold\">w</mi><mi>T</mi></msup><mo>]</mo><mo>[</mo><mn>1</mn><mo>;</mo><mi mathvariant=\"bold\">x</mi><mo>]</mo></mrow>"
+    ]
+  ],
+  "26": [
+    [
+      "前向传播",
+      "<mrow><mi>z</mi><mo>=</mo><msup><mi mathvariant=\"bold\">w</mi><mi>T</mi></msup><mi mathvariant=\"bold\">x</mi><mo>+</mo><mi>b</mi></mrow>"
+    ],
+    [
+      "代入课件示例",
+      "<mrow><mn>0.3</mn><mo>×</mo><mn>1</mn><mo>+</mo><mn>0.3</mn><mo>×</mo><mn>0</mn><mo>+</mo><mn>0.3</mn><mo>×</mo><mn>1</mn><mo>−</mo><mn>0.4</mn><mo>=</mo><mn>0.2</mn></mrow>"
+    ]
+  ],
+  "27": [
+    [
+      "nn.Linear 的数学意义",
+      "<mrow><mi>z</mi><mo>=</mo><msup><mi mathvariant=\"bold\">w</mi><mi>T</mi></msup><mi mathvariant=\"bold\">x</mi><mo>+</mo><mi>b</mi></mrow>"
+    ]
+  ],
+  "28": [
+    [
+      "预测误差",
+      "<mrow><mi>e</mi><mo>=</mo><mrow><mi>y</mi><mo>−</mo><mover accent=\"true\"><mi>y</mi><mo>ˆ</mo></mover></mrow></mrow>"
+    ],
+    [
+      "权重更新",
+      "<mrow><msup><mi mathvariant=\"bold\">w</mi><mo>′</mo></msup><mo>=</mo><mi mathvariant=\"bold\">w</mi><mo>+</mo><mi>η</mi><mrow><mo>(</mo><mrow><mi>y</mi><mo>−</mo><mover accent=\"true\"><mi>y</mi><mo>ˆ</mo></mover></mrow><mo>)</mo></mrow><mi mathvariant=\"bold\">x</mi></mrow>"
+    ]
+  ],
+  "29": [
+    [
+      "线性得分",
+      "<mrow><mi>z</mi><mo>=</mo><msup><mi mathvariant=\"bold\">w</mi><mi>T</mi></msup><mi mathvariant=\"bold\">x</mi><mo>+</mo><mi>b</mi></mrow>"
+    ],
+    [
+      "误分类驱动学习",
+      "<mrow><msup><mi mathvariant=\"bold\">w</mi><mo>′</mo></msup><mo>=</mo><mi mathvariant=\"bold\">w</mi><mo>+</mo><mi>η</mi><mrow><mo>(</mo><mrow><mi>y</mi><mo>−</mo><mover accent=\"true\"><mi>y</mi><mo>ˆ</mo></mover></mrow><mo>)</mo></mrow><mi mathvariant=\"bold\">x</mi></mrow>"
+    ]
+  ],
+  "30": [
+    [
+      "权重更新",
+      "<mrow><msup><mi mathvariant=\"bold\">w</mi><mo>′</mo></msup><mo>=</mo><mi mathvariant=\"bold\">w</mi><mo>+</mo><mi>η</mi><mrow><mo>(</mo><mrow><mi>y</mi><mo>−</mo><mover accent=\"true\"><mi>y</mi><mo>ˆ</mo></mover></mrow><mo>)</mo></mrow><mi mathvariant=\"bold\">x</mi></mrow>"
+    ],
+    [
+      "偏置更新",
+      "<mrow><msup><mi>b</mi><mo>′</mo></msup><mo>=</mo><mi>b</mi><mo>+</mo><mi>η</mi><mrow><mo>(</mo><mrow><mi>y</mi><mo>−</mo><mover accent=\"true\"><mi>y</mi><mo>ˆ</mo></mover></mrow><mo>)</mo></mrow></mrow>"
+    ],
+    [
+      "当前样本得分变化",
+      "<mrow><msup><mi>z</mi><mo>′</mo></msup><mo>=</mo><mi>z</mi><mo>+</mo><mi>η</mi><mi>e</mi><mrow><mo>(</mo><mrow><msup><mrow><mo>‖</mo><mi mathvariant=\"bold\">x</mi><mo>‖</mo></mrow><mn>2</mn></msup><mo>+</mo><mn>1</mn></mrow><mo>)</mo></mrow></mrow>"
+    ]
+  ]
+};
+const lessonCode={
+  "5": {
+    "file": "recommendation.py",
+    "code": "# 模拟商品共购次数\npurchases = [[1, 1, 1, 0], [1, 1, 0, 0],\n             [1, 1, 1, 0], [0, 0, 0, 1], [0, 0, 1, 1]]\nnames = [\"手机\", \"手机壳\", \"耳机\", \"显示器\"]\nitem = 0\nfor i, name in enumerate(names):\n    if i != item:\n        print(name, sum(r[item] and r[i] for r in purchases))\n",
+    "challenge": "把 item 改为 3，观察共购推荐。"
+  },
+  "7": {
+    "file": "knn.py",
+    "code": "import numpy as np\nfrom collections import Counter\n\ndef knn(X, y, x, k=3):\n    distances = np.linalg.norm(X - x, axis=1)\n    neighbors = np.argsort(distances)[:k]\n    return Counter(y[neighbors]).most_common(1)[0][0]\n\nX = np.array([[0, 0], [1, 1], [2, 1], [5, 5], [6, 5]])\ny = np.array([\"A\", \"A\", \"A\", \"B\", \"B\"])\nprint(knn(X, y, np.array([4, 4]), k=3))\n",
+    "focus": [
+      5,
+      6,
+      7
+    ],
+    "preview": 7,
+    "challenge": "修改 k 或查询点，比较分类结果。运行需加载 NumPy。"
+  },
+  "11": {
+    "file": "distance.py",
+    "code": "from math import dist\nx = (0, 0)\na, b = (3, 3), (5, 0)\n\ndef manhattan(x, y):\n    return sum(abs(i - j) for i, j in zip(x, y))\n\nfor name, point in [(\"A\", a), (\"B\", b)]:\n    print(name, dist(x, point), manhattan(x, point))\n",
+    "focus": [
+      6
+    ],
+    "challenge": "修改 A、B 的坐标，寻找距离排序逆转。"
+  },
+  "12": {
+    "file": "cosine.py",
+    "code": "from math import sqrt\n\ndef cosine(x, y):\n    dot = sum(a * b for a, b in zip(x, y))\n    nx = sqrt(sum(a * a for a in x))\n    ny = sqrt(sum(b * b for b in y))\n    return dot / (nx * ny) if nx and ny else None\n\nprint(cosine([1, 2, 3], [3, 6, 9]))\n",
+    "challenge": "改变第二个向量的方向或长度。"
+  },
+  "15": {
+    "file": "feature_scaling.py",
+    "code": "from math import hypot\nx = (1.70, 65)\na, b = (1.71, 75), (1.85, 66)\n\nfor factor in (1, 100):\n    da = hypot((a[0] - x[0]) * factor, a[1] - x[1])\n    db = hypot((b[0] - x[0]) * factor, b[1] - x[1])\n    print(factor, round(da, 3), round(db, 3))\n",
+    "challenge": "改变特征尺度，观察最近邻。"
+  },
+  "18": {
+    "file": "redundant_features.py",
+    "code": "from math import sqrt\nfor copies in range(6):\n    a = sqrt(10 + copies)\n    b = sqrt(9 + 9 * copies)\n    print(copies, \"A\" if a < b else \"B\")\n\nfor d in (1, 2, 10, 100, 1000):\n    print(d, 0.1 ** (1 / d))\n",
+    "challenge": "改变重复特征数量，观察分类结果。"
+  },
+  "19": {
+    "file": "vector_cost.py",
+    "code": "n = 100_000_000\nd = 1024\ncomparisons = n * d\nstorage_gb = n * d * 4 / 1e9\n\nprint(\"Components:\", comparisons)\nprint(\"Float32 GB:\", storage_gb)\n",
+    "challenge": "将向量维度改为1536，重新估算。"
+  },
+  "22": {
+    "file": "neuron.py",
+    "code": "def neuron(x, w, b):\n    z = sum(i * j for i, j in zip(x, w)) + b\n    return 1 if z >= 0 else -1\n\nx = [1, 0, 1]\nw = [0.3, 0.3, 0.3]\nb = -0.4\nprint(neuron(x, w, b))\n",
+    "focus": [
+      2,
+      3
+    ],
+    "challenge": "改变输入和权重，寻找判断逆转。"
+  },
+  "23": {
+    "file": "perceptron_inference.py",
+    "code": "def neuron(x, w, b):\n    z = sum(i * j for i, j in zip(x, w)) + b\n    return 1 if z >= 0 else -1\n\nx = [1, 0, 1]\nw = [0.3, 0.3, 0.3]\nb = -0.4\nprint(neuron(x, w, b))\n",
+    "focus": [
+      2,
+      3
+    ],
+    "challenge": "改变输入和权重，寻找判断逆转。"
+  },
+  "24": {
+    "file": "activation.py",
+    "code": "def hard_threshold(score, threshold=60):\n    return 1 if score >= threshold else -1\n\nfor score in [59, 60, 61]:\n    print(score, hard_threshold(score))\n",
+    "challenge": "修改阈值，观察硬决策。"
+  },
+  "25": {
+    "file": "bias.py",
+    "code": "x = [1, 0, 1]\nw = [0.3, 0.3, 0.3]\nb = -0.4\nz1 = sum(i * j for i, j in zip(x, w)) + b\nz2 = sum(i * j for i, j in zip([1] + x, [b] + w))\nprint(z1, z2)\n",
+    "challenge": "修改 w、x、b，验证两种计算形式。"
+  },
+  "26": {
+    "file": "forward.py",
+    "code": "x = [1, 0, 1]\nw = [0.3, 0.3, 0.3]\nb = -0.4\ncontributions = [i * j for i, j in zip(x, w)]\nz = sum(contributions) + b\ny = 1 if z >= 0 else -1\nprint(contributions, z, y)\n",
+    "challenge": "改变一个输入，观察前向传播。"
+  },
+  "27": {
+    "file": "linear.py",
+    "runtime": "local",
+    "code": "import torch\nfrom torch import nn\n\nlayer = nn.Linear(3, 1)\nx = torch.tensor([1., 0., 1.])\nz = layer(x)\ny = torch.where(z >= 0, 1, -1)\nprint(layer.weight, layer.bias)\nprint(z, y)\n",
+    "focus": [
+      4,
+      6,
+      7
+    ],
+    "preview": 9,
+    "challenge": "PyTorch 示例支持编辑、复制，需要在本地 PyTorch 环境运行。"
+  },
+  "29": {
+    "file": "perceptron.py",
+    "code": "from itertools import product\n\nX = list(product([0, 1], repeat=3))\nlabels = [1 if sum(x) >= 2 else -1 for x in X]\nw = [0.0] * 3\nb, eta = 0.0, 0.1\n\nfor epoch in range(100):\n    mistakes = 0\n    for x, y in zip(X, labels):\n        z = sum(a * v for a, v in zip(w, x)) + b\n        pred = 1 if z >= -1e-10 else -1\n        e = y - pred\n        if e:\n            w = [a + eta * e * v for a, v in zip(w, x)]\n            b += eta * e\n            mistakes += 1\n    print(epoch + 1, mistakes, w, round(b, 3))\n    if mistakes == 0:\n        break\n",
+    "focus": [
+      13,
+      15,
+      16
+    ],
+    "challenge": "修改 eta 或样本顺序，观察收敛过程。"
+  },
+  "30": {
+    "file": "weight_update.py",
+    "code": "x = [1, 0, 1]\nw = [0.1, 0.1, 0.1]\nb, eta, y = -0.3, 0.1, 1\nz = sum(a * v for a, v in zip(w, x)) + b\npred = 1 if z >= 0 else -1\ne = y - pred\nw = [a + eta * e * v for a, v in zip(w, x)]\nb += eta * e\nnew_z = sum(a * v for a, v in zip(w, x)) + b\nprint(\"Before:\", z, \"After:\", new_z)\nprint(\"Weights:\", w, \"Bias:\", b)\n",
+    "focus": [
+      7,
+      8
+    ],
+    "challenge": "改动 eta，观察更新前后的得分。"
+  }
+};
+
+const workerSource="self.onmessage=async({data})=>{\n  try {\n    self.postMessage({kind:\"state\",text:\"正在加载 Python 运行时…\"});\n    importScripts(\"https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js\");\n    const py=await loadPyodide({indexURL:\"https://cdn.jsdelivr.net/pyodide/v0.27.7/full/\"});\n    py.setStdout({batched:text=>self.postMessage({kind:\"stdout\",text})});\n    py.setStderr({batched:text=>self.postMessage({kind:\"stderr\",text})});\n    self.postMessage({kind:\"state\",text:\"正在加载示例依赖…\"});\n    await py.loadPackagesFromImports(data.code);\n    self.postMessage({kind:\"state\",text:\"运行中…\"});\n    await py.runPythonAsync(data.code);\n    self.postMessage({kind:\"done\",text:\"运行结束\"});\n  } catch(error) {self.postMessage({kind:\"error\",text:String(error)})}\n};";
+
+// Shared by the React and standalone editions; no editor dependency is required.
+const escapeCode=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const keywords=new Set("False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield".split(" "));
+const builtins=new Set("abs all any bool dict enumerate float int len list max min print range round set sorted str sum tuple zip".split(" "));
+function highlightedLine(line){
+  const token=/(#.*$)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(\b\d[\d_]*(?:\.\d*)?(?:[eE][+-]?\d+)?\b)|([A-Za-z_]\w*)|([^\w\s])/g;
+  let output="",last=0,expectName=false;
+  for(const m of line.matchAll(token)){
+    output+=escapeCode(line.slice(last,m.index));
+    const t=m[0];
+    const kind=m[1]?"comment":m[2]?"string":m[3]?"number":m[4]?(keywords.has(t)?"keyword":expectName?"function":builtins.has(t)?"builtin":"identifier"):"operator";
+    if(m[4])expectName=t==="def"||t==="class";
+    output+='<span class="syn-'+kind+'">'+escapeCode(t)+'</span>';
+    last=m.index+t.length;
+  }
+  return output+escapeCode(line.slice(last));
+}
+function codeLines(code,focus=[]){
+  return code.replace(/\n$/,"").split("\n").map((line,i)=>'<div class="code-line'+(focus.includes(i+1)?' line-focus':'')+'"><span class="code-num" aria-hidden="true">'+(i+1)+'</span><code>'+highlightedLine(line)+'</code></div>').join("");
+}
+function highlightPlain(code){return code.split("\n").map(highlightedLine).join("\n")+"\n"}
+function requestEditor(){document.querySelector(".workbench")?.dispatchEvent(new CustomEvent("lesson:open-code"))}
+function htmlButton(label,cls,onClick){
+  const b=document.createElement("button");b.type="button";b.className=cls;b.textContent=label;b.addEventListener("click",onClick);return b;
+}
+function enhanceTeachingMaterials(root,page){
+  const body=root?.querySelector(".lab-body");if(!body)return;
+  const formulas=lessonFormulas[page],sample=lessonCode[page];
+  if(formulas?.length){
+    const panel=document.createElement("section");panel.className="formula-panel";panel.setAttribute("aria-label","核心公式");
+    const title=document.createElement("div");title.className="formula-heading";title.textContent="核心公式 / FORMULA";
+    const grid=document.createElement("div");grid.className="formula-grid";
+    for(const [label,expression] of formulas){
+      const cell=document.createElement("div");cell.className="formula-cell";
+      const name=document.createElement("span");name.className="formula-label";name.textContent=label;
+      const math=document.createElement("div");math.className="formula-expression";
+      math.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="'+escapeCode(label)+'">'+expression+'</math>';
+      cell.append(name,math);grid.append(cell);
+    }
+    panel.append(title,grid);body.prepend(panel);
+    if([25,27].includes(page))root.querySelector(".math")?.remove();
+  }
+  if(sample&&[7,27].includes(page)){
+    const old=root.querySelector("pre");
+    if(old){
+      const box=document.createElement("section");box.className="code-preview";box.setAttribute("aria-label","Python 代码示例");
+      const header=document.createElement("div");header.className="code-preview-header";
+      const file=document.createElement("span");file.textContent=sample.file+" · Python";
+      header.append(file,htmlButton("编辑完整代码 ↗","code-action",requestEditor));
+      const code=document.createElement("div");code.className="code-preview-body";
+      code.innerHTML=codeLines(sample.code.split("\n").slice(0,sample.preview||9).join("\n"),sample.focus);
+      box.append(header,code);old.replaceWith(box);
+    }
+    if(page===27){const caption=root.querySelector(".caption");if(caption)caption.textContent="可编辑代码；PyTorch 需在本地环境执行。"}
+  }else if(sample){
+    const link=document.createElement("div");link.className="code-lesson-link";
+    link.append(htmlButton("打开 Python 示例 · "+sample.file,"code-open",requestEditor));
+    body.append(link);
+  }
+}
+// Python is optional, initialized only on explicit Run; all editing is offline.
+function mountCodeEditor(root,page){
+  if(!root)return ()=>{};
+  root.replaceChildren();
+  const sample=lessonCode[page];
+  if(!sample){
+    const empty=document.createElement("div");empty.className="code-empty";empty.textContent="本页以概念或图解为主，暂未配置独立的 Python 示例。";
+    root.append(empty);return ()=>root.replaceChildren();
+  }
+  const storageKey="hint-code-draft-v1:"+page;
+  let draft=sample.code;
+  try{const value=localStorage.getItem(storageKey);if(value!==null)draft=value}catch{}
+  let worker=null,workerUrl=null,timer=0,disposed=false;
+  const editor=document.createElement("div");editor.className="code-editor";
+  const toolbar=document.createElement("div");toolbar.className="code-editor-toolbar";
+  const file=document.createElement("div");file.className="code-editor-file";file.textContent=sample.file+"  ·  Python";
+  const status=document.createElement("span");status.className="code-editor-status";status.setAttribute("aria-live","polite");
+  const commands=document.createElement("div");commands.className="code-editor-actions";
+  const area=document.createElement("div");area.className="code-editor-area";
+  const gutter=document.createElement("div");gutter.className="editor-gutter";gutter.setAttribute("aria-hidden","true");
+  const nums=document.createElement("div");nums.className="editor-line-numbers";gutter.append(nums);
+  const surface=document.createElement("div");surface.className="editor-surface";
+  const paint=document.createElement("pre");paint.className="editor-paint";paint.setAttribute("aria-hidden","true");
+  const input=document.createElement("textarea");input.className="editor-input";input.setAttribute("aria-label","Python 代码编辑器");input.spellcheck=false;input.autocapitalize="off";input.autocomplete="off";input.wrap="off";input.value=draft;
+  surface.append(paint,input);area.append(gutter,surface);
+  const output=document.createElement("div");output.className="code-output";output.hidden=true;
+  const outputHead=document.createElement("div");outputHead.className="code-output-heading";outputHead.textContent="OUTPUT";
+  const outputBody=document.createElement("pre");outputBody.className="code-output-text";outputBody.setAttribute("role","log");
+  output.append(outputHead,outputBody);
+  const hint=document.createElement("div");hint.className="code-editor-hint";hint.textContent=sample.challenge;
+  function syncScroll(){paint.style.transform="translate("+(-input.scrollLeft)+"px,"+(-input.scrollTop)+"px)";nums.style.transform="translateY("+(-input.scrollTop)+"px)"}
+  function redraw(){paint.innerHTML=highlightPlain(input.value);nums.textContent=input.value.split("\n").map((_,i)=>i+1).join("\n");syncScroll()}
+  function save(){try{localStorage.setItem(storageKey,input.value)}catch{}status.textContent=input.value===sample.code?"原始示例":"草稿已保存";redraw()}
+  function insert(str,start=input.selectionStart,end=input.selectionEnd){input.setRangeText(str,start,end,"end");save()}
+  input.addEventListener("input",save);input.addEventListener("scroll",syncScroll);
+  input.addEventListener("keydown",event=>{
+    if(event.key==="Tab"&&!event.shiftKey){event.preventDefault();event.stopPropagation();insert("    ")}
+    if(event.key==="Enter"&&!event.ctrlKey&&!event.metaKey){
+      const before=input.value.slice(0,input.selectionStart).split("\n").at(-1)||"";
+      const leading=before.match(/^\s*/)?.[0]||"";
+      event.preventDefault();event.stopPropagation();insert("\n"+leading+(before.trimEnd().endsWith(":")?"    ":""));
+    }
+    if((event.ctrlKey||event.metaKey)&&event.key==="Enter"&&sample.runtime!=="local"){event.preventDefault();event.stopPropagation();if(!worker)run()}
+  });
+  function appendOutput(text){
+    output.hidden=false;const next=outputBody.textContent+text+"\n";
+    outputBody.textContent=next.length>30000?next.slice(-30000):next;outputBody.scrollTop=outputBody.scrollHeight;
+  }
+  function stop(message){
+    if(worker){worker.terminate();worker=null}
+    if(workerUrl){URL.revokeObjectURL(workerUrl);workerUrl=null}
+    if(timer){clearTimeout(timer);timer=0}
+    if(!disposed){runButton.disabled=sample.runtime==="local";stopButton.disabled=true;if(message){status.textContent=message;appendOutput(message)}}
+  }
+  function run(){
+    if(worker||sample.runtime==="local")return;
+    output.hidden=false;outputBody.textContent="";status.textContent="正在初始化 Python…";runButton.disabled=true;stopButton.disabled=false;
+    try{
+      workerUrl=URL.createObjectURL(new Blob([workerSource],{type:"text/javascript"}));worker=new Worker(workerUrl);
+      worker.onmessage=event=>{
+        if(disposed)return;const {kind,text}=event.data;
+        if(kind==="state")status.textContent=text;
+        else if(kind==="stdout"||kind==="stderr")appendOutput(text);
+        else if(kind==="done"){status.textContent=text;stop()}
+        else if(kind==="error")stop("运行错误："+text);
+      };
+      worker.onerror=event=>stop("无法加载或执行 Python："+event.message);
+      timer=setTimeout(()=>stop("运行已超时，可以重新尝试。首次加载需要联网。"),120000);
+      worker.postMessage({code:input.value});
+    }catch(error){stop("无法启动 Python："+String(error))}
+  }
+  const runButton=htmlButton(sample.runtime==="local"?"本地 PyTorch":"运行 Python","editor-run",run);
+  runButton.disabled=sample.runtime==="local";
+  runButton.title=sample.runtime==="local"?"PyTorch 不在浏览器中执行":"首次运行需联网加载 Python；Ctrl/Cmd + Enter";
+  const stopButton=htmlButton("停止","editor-button",()=>stop("已停止"));stopButton.disabled=true;
+  const copy=htmlButton("复制","editor-button",async()=>{
+    try{await navigator.clipboard.writeText(input.value);status.textContent="已复制"}catch{input.focus();input.select();status.textContent="已选中，请使用 Ctrl/Cmd + C 复制"}
+  });
+  const reset=htmlButton("恢复原始代码","editor-button",()=>{stop();input.value=sample.code;input.scrollTop=0;input.scrollLeft=0;save();output.hidden=true;outputBody.textContent=""});
+  commands.append(runButton,stopButton,copy,reset);toolbar.append(file,status,commands);editor.append(toolbar,area,hint,output);root.append(editor);
+  status.textContent=draft===sample.code?"原始示例":"已恢复草稿";redraw();
+  return ()=>{disposed=true;stop();root.replaceChildren()};
+}
+
+// Shared accessible controls. Popup is outside the scaled/clipped artboard, inside fullscreen.
 const controllers=new WeakMap();let activeMenu=null,serial=0;
 function closeControlMenu(focus=false){activeMenu?.close(focus)}
 function syncSelect(select){controllers.get(select)?.sync()}
@@ -332,9 +821,10 @@ function initExperimentControls(root){
 function installPanelResize(root){
   if(!root)return ()=>{};
   const storageKey="hint-classroom-panels-v1";
-  const defaults={sidebar:238,dock:116};
+  const defaults={sidebar:238,dock:116,codeDock:310};
+  let mode="normal";const sizeKey=axis=>axis==="dock"&&mode==="code"?"codeDock":axis;
   let saved={...defaults};
-  try{const s=JSON.parse(localStorage.getItem(storageKey)||"{}");for(const k of ["sidebar","dock"])if(Number.isFinite(s[k]))saved[k]=s[k]}catch{}
+  try{const s=JSON.parse(localStorage.getItem(storageKey)||"{}");for(const k of ["sidebar","dock","codeDock"])if(Number.isFinite(s[k]))saved[k]=s[k]}catch{}
   let drag=null;
   const workspace=()=>root.querySelector(".workspace");
   const bounds=axis=>{
@@ -347,11 +837,13 @@ function installPanelResize(root){
     root.style.setProperty(axis==="sidebar"?"--sidebar-width":"--dock-height",v+"px");
     const handle=root.querySelector('[data-resize="'+axis+'"]');
     if(handle){handle.setAttribute("aria-valuemin",String(Math.round(min)));handle.setAttribute("aria-valuemax",String(Math.round(max)));handle.setAttribute("aria-valuenow",String(v));handle.setAttribute("aria-valuetext",v+" 像素")}
-    if(persist){saved[axis]=v;try{localStorage.setItem(storageKey,JSON.stringify(saved))}catch{}}
+    if(persist){saved[sizeKey(axis)]=v;try{localStorage.setItem(storageKey,JSON.stringify(saved))}catch{}}
     return v;
   }
   function read(axis){return parseFloat(root.style.getPropertyValue(axis==="sidebar"?"--sidebar-width":"--dock-height"))||defaults[axis]}
-  function refresh(){for(const k of ["sidebar","dock"])apply(k,saved[k])}
+  function refresh(){for(const k of ["sidebar","dock"])apply(k,saved[sizeKey(k)])}
+  function changeDockMode(e){mode=e.detail==="code"?"code":"normal";refresh()}
+  root.addEventListener("lesson:dock-mode",changeDockMode);
   function down(e){
     const h=e.target.closest?.("[data-resize]");if(!h||e.button!==0||h.closest(".dock.collapsed"))return;
     const axis=h.dataset.resize;drag={axis,h,id:e.pointerId,start:axis==="sidebar"?e.clientX:e.clientY,size:read(axis)};
@@ -372,11 +864,11 @@ function installPanelResize(root){
     else return;
     e.preventDefault();e.stopPropagation();apply(axis,v,true);
   }
-  function dbl(e){const h=e.target.closest?.("[data-resize]");if(h){e.preventDefault();apply(h.dataset.resize,defaults[h.dataset.resize],true)}}
+  function dbl(e){const h=e.target.closest?.("[data-resize]");if(h){e.preventDefault();apply(h.dataset.resize,defaults[sizeKey(h.dataset.resize)],true)}}
   root.addEventListener("pointerdown",down);root.addEventListener("pointermove",move);root.addEventListener("pointerup",end);root.addEventListener("pointercancel",end);root.addEventListener("keydown",key);root.addEventListener("dblclick",dbl);
   const ro=new ResizeObserver(()=>{if(!drag)refresh()});ro.observe(root);if(workspace())ro.observe(workspace());
   document.addEventListener("fullscreenchange",refresh);window.addEventListener("resize",refresh);refresh();
-  return ()=>{ro.disconnect();document.removeEventListener("fullscreenchange",refresh);window.removeEventListener("resize",refresh);root.removeEventListener("pointerdown",down);root.removeEventListener("pointermove",move);root.removeEventListener("pointerup",end);root.removeEventListener("pointercancel",end);root.removeEventListener("keydown",key);root.removeEventListener("dblclick",dbl)};
+  return ()=>{root.removeEventListener("lesson:dock-mode",changeDockMode);ro.disconnect();document.removeEventListener("fullscreenchange",refresh);window.removeEventListener("resize",refresh);root.removeEventListener("pointerdown",down);root.removeEventListener("pointermove",move);root.removeEventListener("pointerup",end);root.removeEventListener("pointercancel",end);root.removeEventListener("keydown",key);root.removeEventListener("dblclick",dbl)};
 }
 
 "use strict";
@@ -489,13 +981,14 @@ function arrangeExperiment(type){
   }
   el.appendChild(body);
 }
-function renderExperiment(type,arg,page){closeControlMenu(false);renderRawExperiment(type,arg,page);arrangeExperiment(type);initExperimentControls($("experiment"))}
-let tab="q",revealed=false,dockOpen=true;
+function renderExperiment(type,arg,page){closeControlMenu(false);renderRawExperiment(type,arg,page);arrangeExperiment(type);initExperimentControls($("experiment"));enhanceTeachingMaterials($("experiment"),page)}
+let tab="q",revealed=false,dockOpen=true,disposeEditor=null,editorPage=0;
 function choose(t){tab=t;dockOpen=true;drawDock()}
-function drawDock(){$("dockbody").hidden=!dockOpen;document.querySelector(".dock").classList.toggle("collapsed",!dockOpen);$("toolDock").setAttribute("aria-pressed",String(dockOpen));["q","a","n"].forEach(x=>$("tab"+x).classList.toggle("active",tab===x&&dockOpen));$("question").hidden=tab!=="q";$("key").hidden=tab!=="a"||!revealed;$("notes").hidden=tab!=="n";$("reveal").hidden=tab==="n";$("reveal").textContent=tab==="a"&&revealed?"隐藏结论":"揭示核心结论"}
+$("workbench").addEventListener("lesson:open-code",()=>choose("c"));
+function drawDock(){$("dockbody").hidden=!dockOpen;document.querySelector(".dock").classList.toggle("collapsed",!dockOpen);$("toolDock").setAttribute("aria-pressed",String(dockOpen));["q","a","n","c"].forEach(x=>$("tab"+x).classList.toggle("active",tab===x&&dockOpen));$("question").hidden=tab!=="q";$("key").hidden=tab!=="a"||!revealed;$("notes").hidden=tab!=="n";$("reveal").hidden=tab==="n"||tab==="c";$("codePanel").hidden=tab!=="c"||!dockOpen;$("dockbody").classList.toggle("code-dock",tab==="c"&&dockOpen);$("workbench").dispatchEvent(new CustomEvent("lesson:dock-mode",{detail:tab==="c"?"code":"normal"}));if(tab==="c"&&dockOpen){if(editorPage!==current||!disposeEditor){disposeEditor?.();disposeEditor=mountCodeEditor($("codePanel"),current);editorPage=current}}else if(disposeEditor){disposeEditor();disposeEditor=null;editorPage=0}$("reveal").textContent=tab==="a"&&revealed?"隐藏结论":"揭示核心结论"}
 function render(n){current=Math.min(30,Math.max(1,n));let p=P[current-1];$("chapter").textContent=String(current).padStart(2,"0")+" / "+p[0];$("title").textContent=p[0];$("lead").textContent=p[1];$("question").textContent=p[2];$("key").textContent=p[3];$("notes").textContent=p[4];$("slideNo").textContent="3.3 · "+String(current).padStart(2,"0");$("footNo").textContent=current+" / 30";$("position").textContent=current+" / 30";$("progress").style.width=current/30*100+"%";$("jump").value=current;syncSelect($("jump"));$("prev").disabled=current===1;$("next").disabled=current===30;$("projectPrev").disabled=current===1;$("projectNext").disabled=current===30;$("toolFirst").disabled=current===1;$("toolLast").disabled=current===30;document.querySelectorAll(".navitem").forEach((b,i)=>b.classList.toggle("active",i===current-1));tab="q";revealed=false;drawDock();renderExperiment(p[5],p[6],current);history.replaceState(null,"","#p"+current);$("stage").scrollTop=0;document.querySelector(".navitem.active")?.scrollIntoView({block:"nearest"})}
 P.forEach((p,i)=>{if([0,3,19].includes(i)){let h=document.createElement("div");h.className="group";h.textContent=i===0?"01 · 分类器导入":i===3?"02 · 最近邻分类器":"03 · 人工神经网络";$("nav").append(h)}let b=document.createElement("button");b.className="navitem";b.title=p[0];b.innerHTML='<span class="num">'+String(i+1).padStart(2,"0")+'</span><span>▤</span><span>'+p[0]+'</span>';b.onclick=()=>render(i+1);$("nav").append(b);let o=document.createElement("option");o.value=i+1;o.textContent=String(i+1).padStart(2,"0");o.dataset.menuLabel=String(i+1).padStart(2,"0")+" · "+p[0];$("jump").append(o)});
-click("prev",()=>render(current-1));click("next",()=>render(current+1));bind("jump",()=>render(val("jump")));mountSelect($("jump"));bind("filter",()=>{const q=$("filter").value.toLowerCase();document.querySelectorAll(".navitem").forEach((b,i)=>b.style.display=!q||P[i].slice(0,2).join(" ").toLowerCase().includes(q)||String(i+1)===q?"":"none")});["q","a","n"].forEach(x=>click("tab"+x,()=>choose(x)));click("toggleDock",()=>{dockOpen=!dockOpen;drawDock()});click("reveal",()=>{revealed=tab==="a"?!revealed:true;choose("a")});let projected=false;
+click("prev",()=>render(current-1));click("next",()=>render(current+1));bind("jump",()=>render(val("jump")));mountSelect($("jump"));bind("filter",()=>{const q=$("filter").value.toLowerCase();document.querySelectorAll(".navitem").forEach((b,i)=>b.style.display=!q||P[i].slice(0,2).join(" ").toLowerCase().includes(q)||String(i+1)===q?"":"none")});["q","a","n","c"].forEach(x=>click("tab"+x,()=>choose(x)));click("toggleDock",()=>{dockOpen=!dockOpen;drawDock()});click("reveal",()=>{revealed=tab==="a"?!revealed:true;choose("a")});let projected=false;
 function setProject(on){projected=on;$("workbench").classList.toggle("projector",on);$("present").textContent=on?"退出投影":"投影模式 ⛶";$("projectExit").textContent=on?"⊟":"⛶";$("projectExit").title=on?"退出投影 (Esc)":"投影模式 (F)";$("projectExit").setAttribute("aria-pressed",String(on))}
 function toggleProject(){closeControlMenu(false);const el=$("workspace");if(projected){setProject(false);if(document.fullscreenElement===el)document.exitFullscreen().catch(()=>{});return}setProject(true);if(el.requestFullscreen)el.requestFullscreen().catch(()=>{})}
 document.addEventListener("fullscreenchange",()=>{if(document.fullscreenElement===$("workspace"))setProject(true);else if(projected)setProject(false)});

@@ -86,6 +86,26 @@ for(const version of ["static","react"]){
         assert(await page.locator("#d").inputValue()==="1536","dimension not updated");
         const combo=page.getByRole("combobox",{name:"跳转页码",exact:true});
         await combo.focus();await combo.press("ArrowDown");await page.getByRole("listbox",{name:"跳转页码"}).waitFor();await combo.press("Home");await combo.press("Enter");await page.waitForFunction(()=>location.hash==="#p1");
+        // Formula, highlighting, editor, local draft, reset and separate dock heights.
+        await jump(page,7);
+        await page.locator(".formula-panel math").first().waitFor({state:"visible"});
+        assert(await page.locator(".code-preview .syn-keyword").count()>0,"syntax highlight missing");
+        await page.getByRole("button",{name:"编辑完整代码 ↗"}).click();
+        const editor=page.getByRole("textbox",{name:"Python 代码编辑器"});
+        await editor.waitFor({state:"visible"});
+        const original=await editor.inputValue();
+        await editor.fill(original+"\n# classroom draft\n");
+        assert((await page.locator(".editor-paint").textContent()).includes("classroom draft"),"live highlighting not updated");
+        await editor.press("End");await editor.press("Tab");
+        const edited=await editor.inputValue();assert(edited.includes("classroom draft"),"edit was lost");
+        await page.reload();await page.getByText("Code / 代码",{exact:true}).click();
+        await editor.waitFor();assert(await editor.inputValue()===edited,"code draft not restored");
+        await page.getByRole("button",{name:"恢复原始代码"}).click();assert(await editor.inputValue()===original,"reset code failed");
+        await page.getByText("课堂问题",{exact:true}).click();
+        await page.waitForFunction(()=>document.querySelector(".dockbody").clientHeight<200);
+        await jump(page,27);await page.getByText("Code / 代码",{exact:true}).click();
+        assert(await page.getByRole("button",{name:"本地 PyTorch"}).isDisabled(),"unsupported PyTorch browser execution enabled");
+        await jump(page,30);assert(await page.locator(".formula-panel math").count()===3,"weight update formulas missing");
         await jump(page,10);
         await page.waitForSelector("#k");await page.locator("#k").press("Home");await page.locator("#k").press("ArrowRight");await page.locator("#k").press("ArrowRight");
         await page.waitForFunction(()=>document.querySelector("#res .stat:last-child strong")?.textContent==="B");

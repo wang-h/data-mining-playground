@@ -1,3 +1,4 @@
+import {enhanceTeachingMaterials} from "./teaching-materials.js";
 import {closeControlMenu,initExperimentControls,syncRange,pressControl} from "./controls.js";
 const $=id=>document.getElementById(id), A="#1677bd",B="#e69a17",G="#087f74",R="#c94747", S=(n,d=2)=>Number(n).toFixed(d), fmt=n=>n.toLocaleString("zh-CN"), star=(x,y)=>Array.from({length:10},(_,i)=>{let a=(i*36-90)*Math.PI/180,r=i%2?5:12;return (x+r*Math.cos(a))+","+(y+r*Math.sin(a))}).join(" ");
 let current=1, cleanup=()=>{};
@@ -75,4 +76,4 @@ function arrangeExperiment(type){
   }
   el.appendChild(body);
 }
-export function renderExperiment(type,arg,page){closeControlMenu(false);renderRawExperiment(type,arg,page);arrangeExperiment(type);initExperimentControls($("experiment"))}
+export function renderExperiment(type,arg,page){closeControlMenu(false);renderRawExperiment(type,arg,page);arrangeExperiment(type);initExperimentControls($("experiment"));enhanceTeachingMaterials($("experiment"),page)}

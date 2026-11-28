@@ -1,4 +1,4 @@
-import {E,scene,info,eq,row,card,formulaHTML,plainFormula,setGraph,codeButton,stepControl,neuronArt,arrow,track,f,sig,relu,sign,dot,buttonExt,rangeExt,chooseExt,checkboxExt,stepsExt,svgExt,txtExt,lineExt,circleExt,rectExt,plotFrameExt,curveExt,tableExt,M,C,seededExt} from "./ann-studio-core.js";
+import {E,scene,info,eq,row,card,formulaHTML,plainFormula,setGraph,codeButton,stepControl,neuronArt,arrow,signalArrow,movingPoint,track,f,sig,relu,sign,dot,buttonExt,rangeExt,chooseExt,checkboxExt,stepsExt,svgExt,txtExt,lineExt,circleExt,rectExt,plotFrameExt,curveExt,tableExt,M,C,seededExt} from "./ann-studio-core.js";
 function architecture(host){
  const s=scene(host,"从一个数据记录开始，设计可训练的网络");let nums=3,k=4,enc="onehot",depth=2,width=5,classes=3,lr=.1,epochs=100,init="random";
  chooseExt(s.controls,"类别属性编码",[["onehot","One-hot"],["embed","Embedding"]],enc,v=>{enc=v;draw()});rangeExt(s.controls,"连续 / 二元属性数",1,8,1,nums,v=>{nums=v;draw()});rangeExt(s.controls,"类别属性取值数 k",2,10,1,k,v=>{k=v;draw()});rangeExt(s.controls,"隐藏层数",1,4,1,depth,v=>{depth=v;draw()});rangeExt(s.controls,"每层节点数",2,10,1,width,v=>{width=v;draw()});rangeExt(s.controls,"输出类别数",2,8,1,classes,v=>{classes=v;draw()});
@@ -46,14 +46,21 @@ function properties(host){
  setup();draw();
 }
 function deep(host){
- const s=scene(host,"深度的意义：重复组合简单特征");let depth=3,phase=0,task="image";
- const st=stepControl(s,["原始输入","低层特征","高层表示","任务输出"],v=>{phase=v;draw()});chooseExt(s.controls,"场景",[["image","图像"],["language","语言"]],task,v=>{task=v;draw()});rangeExt(s.controls,"隐藏层数",1,5,1,depth,v=>{depth=v;draw()});
+ const s=scene(host,"深度的意义：复合表示，而不是依次点亮层");let depth=3,focus=1,task="image";
+ chooseExt(s.controls,"任务",[[ "image","图像"],["language","语言"]],task,v=>{task=v;draw()});
+ rangeExt(s.controls,"隐藏层数",1,5,1,depth,v=>{depth=v;draw()});
+ chooseExt(s.controls,"观察哪种表示",[[0,"输入"],[1,"低层"],[2,"高层"],[3,"输出"]],focus,v=>{focus=v;draw()});
+ const examples={
+  image:[["像素","局部像素亮度与颜色"],["边缘","线条方向、纹理等局部变化"],["部件","眼睛、轮廓等组合特征"],["物体类别","由多个高层特征共同支持判断"]],
+  language:[["Token","离散符号的向量编码"],["局部组合","词形和短语的局部关系"],["语义关系","跨位置组合的上下文信息"],["任务输出","分类、预测等任务相关表示"]]
+ };
  function draw(){
-  const image=["像素","边缘","部件","物体"],language=["Token","局部组合","语义关系","任务表示"],labels=task==="image"?image:language,dims=[8,...Array(depth).fill(5),2],positions=dims.map((d,j)=>Array.from({length:d},(_,i)=>[45+j*530/(dims.length-1),50+(i+.5)*176/d]));let art="";
-  positions.forEach((l,j)=>{const level=j===0?0:j===positions.length-1?3:j===1?1:2,on=phase>=level;const text=j===0?labels[0]:j===positions.length-1?labels[3]:j===1?labels[1]:labels[2];art+=txtExt(l[0][0],22,text,'font-size="11" font-weight="700"');if(j)positions[j-1].forEach(a=>l.forEach(b=>art+=lineExt(...a,...b,on?"#9bc5b8":"#dce5ec",'opacity=".55"')));l.forEach(a=>art+=circleExt(...a,7,on?(j===positions.length-1?C.green:C.blue):"#d3dde5"))});
-  setGraph(s,art,"不同抽象层次的深度网络","0 0 620 245");const boxes=E("div","ann-flow-cards");labels.forEach((t,j)=>{const d=E("div","ann-flow-card"+(phase>=j?" active":""));d.append(E("small","","阶段 "+(j+1)),E("b","",t));boxes.append(d)});s.graphic.append(boxes);
-  info(s,"深度网络以多层复合映射表达复杂结构；某些函数用深而窄的网络比浅层宽网络更高效，但没有普遍的泛化性能保证。图像与语言是典型应用，图中表示是机制示意。",[["隐藏层",depth],["当前抽象阶段",labels[phase]],["图示参数量",dims.slice(1).reduce((a,v,j)=>a+(dims[j]+1)*v,0)]])
- }draw();return ()=>st.stop();
+  const labels=examples[task],dims=[8,...Array(depth).fill(5),2],positions=dims.map((d,j)=>Array.from({length:d},(_,i)=>[45+j*530/(dims.length-1),50+(i+.5)*176/d]));let art="";
+  positions.forEach((l,j)=>{const level=j===0?0:j===positions.length-1?3:j===1?1:2,on=focus===level||depth===1&&j===1&&focus===2;if(on)art+=rectExt(l[0][0]-24,39,48,207,"#e3f1ea",'rx="7"');art+=txtExt(l[0][0],22,j===0?"输入":j===positions.length-1?"输出":"隐藏 "+j,'font-size="11" font-weight="700"');if(j)positions[j-1].forEach(a=>l.forEach(b=>art+=lineExt(...a,...b,"#b8cad7",'opacity=".45"')));l.forEach(a=>art+=circleExt(...a,7,on?C.green:C.blue))});
+  setGraph(s,art,"深度网络结构与被选中的抽象层","0 0 620 245");const boxes=E("div","ann-flow-cards");
+  labels.forEach(([name,desc],j)=>{const d=E("div","ann-flow-card"+(focus===j?" active":""));d.append(E("b","",name),E("small","",desc));boxes.append(d)});s.graphic.append(boxes);
+  info(s,labels[focus][1]+"。图示为抽象层次的机制示意，不是训练结果，也不假定每一层必然学习指定语义。深而窄的网络对某些函数可能更高效，泛化仍取决于数据与训练。",[["隐藏层数",depth],["当前表示",labels[focus][0]],["图示参数量",dims.slice(1).reduce((a,v,j)=>a+(dims[j]+1)*v,0)]]);
+ }draw();
 }
 function challenge(host){
  const s=scene(host,"挑战和进展：从现象追到解决办法");let mode="opt",start=-2.1,lr=.1,phase=0,batch=32,examples=1000,device="gpu",reg=.3;
@@ -72,18 +79,26 @@ function challenge(host){
  setup();draw();
 }
 function reuse(host){
- const s=scene(host,"两种泛化工具：预训练迁移与随机失活","wide");let phase=0,p=.3,training=true,seed=1,steps=0,rate=.2;
- const st=stepControl(s,["源任务知识","迁移初始化","少量数据微调","Dropout 正则化"],v=>{phase=v;draw()});
- rangeExt(s.controls,"微调步数",0,12,1,steps,v=>{steps=v;draw()});rangeExt(s.controls,"Dropout 概率 p",0,.8,.1,p,v=>{p=v;draw()});checkboxExt(s.controls,"训练模式",training,v=>{training=v;draw()});buttonExt(s.controls,"重新生成掩码",()=>{seed++;draw()});
+ const s=scene(host,"预训练迁移与 Dropout：两个独立的泛化工具","wide");let p=.3,training=true,seed=1,steps=0,rate=.2;
+ const counter=rangeExt(s.controls,"微调步数",0,12,1,steps,v=>{steps=v;draw()});
+ buttonExt(s.controls,"微调一步",()=>{steps=Math.min(12,steps+1);counter.set(steps,false);draw()});
+ buttonExt(s.controls,"重新初始化",()=>{steps=0;counter.set(0,false);draw()});
+ rangeExt(s.controls,"Dropout 概率 p",0,.8,.1,p,v=>{p=v;draw()});checkboxExt(s.controls,"训练模式",training,v=>{training=v;draw()});buttonExt(s.controls,"重新采样掩码",()=>{if(training){seed++;draw()}});
  const target=1.1,source=1,random=-.6,update=(w,n)=>{for(let j=0;j<n;j++)w-=rate*2*(w-target);return w};
+ plainFormula(s,"迁移初始化","w₀ ← w_source，再用目标数据优化");plainFormula(s,"训练时 Inverted Dropout","h′ = m·h / (1−p)，m ~ Bernoulli(1−p)");
  function draw(){
-  const a=phase>=2?update(source,steps):source,b=phase>=2?update(random,steps):random,rng=seededExt(seed),mask=Array.from({length:10},()=>training&&rng()<p?0:1),factor=training?1/(1-p):1;
-  let art=txtExt(155,18,"预训练：初始化来自源任务",'font-weight="700"')+txtExt(465,18,"正则化：训练时随机失活",'font-weight="700"');
-  art+=rectExt(25,38,260,55,"#e2eff4",'rx="8"')+txtExt(155,61,"源任务已学习 w="+source)+txtExt(155,80,"目标任务：w*="+target);
-  if(phase>=1){art+=arrow(155,93,155,123,C.green)+rectExt(25,123,260,55,"#e1f1e9",'rx="8"')+txtExt(155,145,"预训练初值："+f(source)+"　随机初值："+f(random));if(phase>=2)art+=txtExt(155,163,"微调后："+f(a,4)+"　vs "+f(b,4),'font-weight="700"')}
-  const unit=[1,1,1,1,1,1,1,1,1,1];mask.forEach((v,j)=>{const xx=350+j%5*49,yy=61+Math.floor(j/5)*80,on=phase===3?v:1;art+=circleExt(xx,yy,14,on?C.blue:"#cbd6de")+txtExt(xx,yy+5,on?"1":"0",'fill="white" font-weight="700"');if(phase===3)art+=arrow(xx,yy+15,464,227,on?C.green:"#d1dce4",j*30)});if(phase===3)art+=neuronArt(464,250,"Σ",f(mask.reduce((a,v)=>a+v,0)*factor,2),C.green,25);
-  setGraph(s,art,"迁移学习与 Dropout 的对照","0 0 620 285");s.formula.replaceChildren();plainFormula(s,"迁移初始化","w₀ ← w_source，再用目标数据优化");plainFormula(s,"训练时 Inverted Dropout","h′ = m·h / (1−p)，m ~ Bernoulli(1−p)");
-  info(s,["预训练在源任务上获得可复用表示；相近任务可能受益。","将源参数用作目标任务初始值，尤其适用于标注训练实例较少的任务。","本例用一维二次损失演示相近任务的初始化优势，不代表真实模型迁移总有效。","Dropout 降低对特定激活的依赖；推理时关闭。高维、小样本任务可受益于适当正则化。"][phase],phase===3?[["保留节点",mask.reduce((a,v)=>a+v,0)+"/10"],["激活缩放",f(factor,3)]]:phase===2?[["迁移初始化 Loss",f((a-target)**2,6)],["随机初始化 Loss",f((b-target)**2,6)]]:[]);
- }draw();return ()=>st.stop();
+  const a=update(source,steps),b=update(random,steps),rng=seededExt(seed),mask=Array.from({length:10},()=>training&&rng()<p?0:1),factor=training?1/(1-p):1;
+  // Both states are always visible. The controls affect independent real calculations.
+  let art=txtExt(158,19,"迁移学习：同一目标，不同初值",'font-weight="700"')+txtExt(465,19,"Dropout：一个随机掩码",'font-weight="700"');
+  const m=plotFrameExt({left:45,top:43,width:238,height:171,xMin:0,xMax:12,yMin:-5,yMax:1,xlabel:"微调步数",ylabel:"log₁₀ Loss",grid:3});
+  const logloss=w=>Math.max(-5,Math.log10(Math.max(1e-12,(w-target)**2)));
+  art+=m.s;
+  [[source,C.green],[random,C.orange]].forEach(([w,c])=>{const pts=Array.from({length:steps+1},(_,j)=>[j,logloss(update(w,j))]);art+='<path d="'+pts.map(([x,y],j)=>(j?"L":"M")+m.px(x)+" "+m.py(y)).join(" ")+'" stroke="'+c+'" stroke-width="2.5" fill="none"/>'+circleExt(m.px(steps),m.py(logloss(update(w,steps))),6,c)});
+  art+=txtExt(111,257,"迁移初值",'fill="'+C.green+'" font-size="12"')+txtExt(218,257,"随机初值",'fill="'+C.orange+'" font-size="12"');
+  mask.forEach((v,j)=>{const xx=350+j%5*49,yy=61+Math.floor(j/5)*73;art+=circleExt(xx,yy,14,v?C.blue:"#cbd6de")+txtExt(xx,yy+5,v?"1":"0",'fill="white" font-weight="700"');if(v)art+=lineExt(xx,yy+15,464,220,C.green,'opacity=".55"')});
+  art+=neuronArt(464,237,"Σ",f(mask.reduce((a,v)=>a+v,0)*factor,2),C.green,25)+txtExt(464,280,training?"训练：保留激活乘 "+f(factor,3):"推理：全部节点保留",'font-size="12"');
+  setGraph(s,art,"实际微调损失与 Dropout 掩码","0 0 620 294");
+  info(s,"相近源任务的参数可以作为少样本目标任务的初值；这里用一维二次损失比较。Dropout 是独立的正则化方法，训练时按掩码和保留率缩放，推理时关闭。两者并不是一个前后相接的算法流程。",[["迁移初值 Loss",f((a-target)**2,6)],["随机初值 Loss",f((b-target)**2,6)],["保留节点",mask.reduce((a,v)=>a+v,0)+"/10"],["激活缩放",f(factor,3)]]);
+ }draw();
 }
 export function renderEngineering(host,page){switch(page){case 46:return architecture(host);case 47:return properties(host);case 48:return deep(host);case 49:return challenge(host);case 50:return reuse(host);default:throw Error("unsupported "+page)}}

@@ -1,4 +1,4 @@
-import {E,scene,info,eq,row,card,formulaHTML,plainFormula,W,xx,yh,eta,setGraph,codeButton,stepControl,neuronArt,arrow,f,sig,relu,sign,dot,X,Y,buttonExt,rangeExt,chooseExt,checkboxExt,stepsExt,svgExt,txtExt,lineExt,circleExt,rectExt,plotFrameExt,curveExt,tableExt,M,C,seededExt,svgPointExt} from "./ann-studio-core.js";
+import {E,scene,info,eq,row,card,formulaHTML,plainFormula,W,xx,yh,eta,setGraph,codeButton,stepControl,neuronArt,arrow,signalArrow,movingPoint,f,sig,relu,sign,dot,X,Y,buttonExt,rangeExt,chooseExt,checkboxExt,stepsExt,svgExt,txtExt,lineExt,circleExt,rectExt,plotFrameExt,curveExt,tableExt,M,C,seededExt,svgPointExt} from "./ann-studio-core.js";
 const op=M.o,mi=M.i,num=M.n,rr=M.r;
 function updateLesson(host){
  const s=scene(host,"一次错误，参数怎样移动？","split");
@@ -18,7 +18,7 @@ function updateLesson(host){
   art+=m.s;
   const orig=[m.px(0),m.py(0)],p=[m.px(old[0]),m.py(old[1])],q=[m.px(next[0]),m.py(next[1])];
   art+=arrow(...orig,...p,C.blue)+circleExt(...p,5,C.blue)+txtExt(p[0]-12,p[1]-12,"旧 w",'fill="'+C.blue+'" font-weight="700"');
-  if(phase>=2){art+=arrow(...p,...q,C.orange)+arrow(...orig,...q,C.green)+circleExt(...q,7,C.green)+txtExt(q[0]+17,q[1]+17,"新 w",'fill="'+C.green+'" font-weight="700"')}
+  if(phase>=2){art+=signalArrow(...p,...q,C.orange,{active:s.transition?.forward&&phase===2,meaning:"weight-update"})+arrow(...orig,...q,C.green)+circleExt(...q,7,C.green)+txtExt(q[0]+17,q[1]+17,"新 w",'fill="'+C.green+'" font-weight="700"')}
   setGraph(s,art,"权重向量与更新方向","0 0 620 300");
   const table=tableExt(["分量","旧权重","λ e xⱼ","新权重"],old.map((v,j)=>["w"+(j+1),f(v),phase>=2?f(dw[j]):"?",phase>=2?f(next[j]):"?"]));s.graphic.append(table);
   info(s,phase===0?"真实类别与当前判断已给出。预测正确时不应更新。":phase===1?"e>0 沿 +x 更新；e<0 沿 −x 更新；e=0 保持不变。":phase===2?"单个权重增减取决于特征的正负号，注意 x₂ 为负时方向相反。":"只要误差非零且 x 非零，当前样本内积变化方向与 e 一致；一次更新不保证立即正确。",[["e",phase?e:"?"],["旧 w·x",f(z)],["新 w·x",phase===3?f(z2):"?"],["Δ 内积",phase===3?f(z2-z):"?"]]);
@@ -28,23 +28,38 @@ function trace(eta){
  let w=[0,0,0],b=0,h=[{epoch:0,idx:-1,w:w.slice(),b,errors:0}];for(let k=1;k<=6;k++){let errors=0;X.forEach((x,j)=>{const p=sign(dot(w,x)+b),e=Y[j]-p;if(e){errors++;w=w.map((v,i)=>v+eta*e*x[i]);b+=eta*e}h.push({epoch:k,idx:j,w:w.slice(),b,errors,p,e})})}return h;
 }
 function traceLesson(host){
- const s=scene(host,"八个样本 · 两张权重表 · 一段训练轨迹","wide");let rate=.1,step=0;
- const st=stepControl(s,["初始状态","第1个样本","第1轮结束","第3轮结束","第6轮结束"],v=>{step=[0,1,8,24,48][v];draw()});
- rangeExt(s.controls,"学习率 λ",.02,.3,.02,rate,v=>{rate=v;draw()});
- const advance=buttonExt(s.controls,"下一样本",()=>{st.stop();step=Math.min(48,step+1);draw()});buttonExt(s.controls,"从头训练",()=>st.go(0));
+ const s=scene(host,"八个样本 · 两张权重表 · 一段训练轨迹","wide");let rate=.1,step=0,timer=null;
+ const presets=E("div","ann-training-presets");
+ const milestones=[[0,"初始化"],[8,"第1轮结束"],[24,"第3轮结束"],[48,"第6轮结束"]];
+ const buttons=milestones.map(([n,label])=>buttonExt(presets,label,()=>{stop();step=n;draw()}));
+ s.steps.append(presets);
+ const lr=rangeExt(s.controls,"学习率 λ",.02,.3,.02,rate,v=>{stop();rate=v;step=0;draw()});
+ const position=rangeExt(s.controls,"已处理样本",0,48,1,0,v=>{stop();step=v;draw()});
+ const prev=buttonExt(s.controls,"上一样本",()=>{stop();step=Math.max(0,step-1);draw()});
+ const advance=buttonExt(s.controls,"下一样本",()=>{stop();step=Math.min(48,step+1);draw()});
+ const play=buttonExt(s.controls,"▶ 连续训练",()=>{
+  if(timer){stop();return}
+  if(step===48)step=0;
+  play.textContent="Ⅱ 暂停训练";
+  timer=setInterval(()=>{if(!s.section.isConnected||step>=48){stop();return}step++;draw();if(step===48)stop()},650)
+ });
+ buttonExt(s.controls,"从头训练",()=>{stop();step=0;draw()});
+ function stop(){if(timer)clearInterval(timer);timer=null;play.textContent="▶ 连续训练"}
  eq(s,"增广向量（w₀=b，x₀=1）",W+op("←")+W+op("+")+eta+op("(")+mi("y")+op("−")+yh+op(")")+xx);
  function draw(){
-  const h=trace(rate),cur=h[step],rows=h.slice(0,9).map((v,j)=>[j,...(j<=step?[f(v.b),...v.w.map(x=>f(x))]:["·","·","·","·"])]),epochs=[h[0],...Array.from({length:6},(_,j)=>h[(j+1)*8])].map((v,j)=>[j,...(j*8<=step?[f(v.b),...v.w.map(x=>f(x))]:["·","·","·","·"])]);
+  const h=trace(rate),cur=h[step],before=h[Math.max(0,step-1)],rows=h.slice(0,9).map((v,j)=>[j,...(j<=step?[f(v.b),...v.w.map(x=>f(x))]:["·","·","·","·"])]),epochs=[h[0],...Array.from({length:6},(_,j)=>h[(j+1)*8])].map((v,j)=>[j,...(j*8<=step?[f(v.b),...v.w.map(x=>f(x))]:["·","·","·","·"])]);
   const a=E("div","ann-three-tables");
-  for(const [label,heads,vals,active] of [["训练数据",["x₁","x₂","x₃","Y"],X.map((x,j)=>[...x,Y[j]]),cur.idx],["第1个 Epoch",["步","w₀","w₁","w₂","w₃"],rows,Math.min(8,step)],["前6个 Epoch",["轮","w₀","w₁","w₂","w₃"],epochs,Math.floor(step/8)]]){
+  for(const [label,heads,vals,active] of [["训练数据",["x₁","x₂","x₃","Y"],X.map((x,j)=>[...x,Y[j]]),cur.idx],["第1个 Epoch",["步","w₀","w₁","w₂","w₃"],rows,step<=8?step:-1],["前6个 Epoch",["轮","w₀","w₁","w₂","w₃"],epochs,Math.floor(step/8)]]){
    const b=E("div","ann-table-block");b.append(E("h3","",label),tableExt(heads,vals,{active}));a.append(b)
   }
   s.graphic.replaceChildren(a);
   const all=h.flatMap(v=>[v.b,...v.w]),m=plotFrameExt({left:42,top:10,width:535,height:74,xMin:0,xMax:48,yMin:Math.min(-.5,...all),yMax:Math.max(.5,...all),xlabel:"已处理样本数",ylabel:"参数",grid:3});let art=m.s;
-  [C.ink,C.blue,C.orange,C.green].forEach((c,k)=>{art+='<path d="'+h.slice(0,step+1).map((v,j)=>(j?"L":"M")+m.px(j)+" "+m.py([v.b,...v.w][k])).join(" ")+'" fill="none" stroke="'+c+'" stroke-width="2"/>'});
+  [C.ink,C.blue,C.orange,C.green].forEach((c,k)=>{art+='<path d="'+h.slice(0,step+1).map((v,j)=>(j?"L":"M")+m.px(j)+" "+m.py([v.b,...v.w][k])).join(" ")+'" fill="none" stroke="'+c+'" stroke-width="2"/>'+circleExt(m.px(step),m.py([cur.b,...cur.w][k]),3.5,c)});
   const graph=E("div","ann-mini-chart");graph.innerHTML=svgExt(art,"0 0 620 125","逐样本权重轨迹");s.graphic.append(graph);
-  advance.disabled=step===48;info(s,step?("第"+cur.epoch+"轮，第"+(cur.idx+1)+"个样本："+(cur.e?"误差 "+cur.e+"，执行更新。":"预测正确，权重不变。")):"原始八条记录和原课件顺序，权重从零开始；逐步揭示表格。",[["已处理",step+"/48"],["当前 w₀",f(cur.b)],["本轮错误",cur.errors]]);
- }draw();return ()=>st.stop();
+  position.set(step,false);advance.disabled=step===48;prev.disabled=step===0;buttons.forEach((btn,j)=>btn.setAttribute("aria-pressed",String(step===milestones[j][0])));
+  const delta=[cur.b-before.b,...cur.w.map((v,j)=>v-before.w[j])].map(v=>f(v)).join(", ");
+  info(s,step?("第"+cur.epoch+"轮，第"+(cur.idx+1)+"个样本："+(cur.e?"误差 "+cur.e+"；本步 Δw = ["+delta+"]。":"预测正确，参数保持不变。")):"逐条处理原课件的八个样本。连续训练每次只走一个样本；轮次按钮用于直接查阅快照。",[["已处理",step+"/48"],["当前 w₀",f(cur.b)],["本轮错误",cur.errors]]);
+ }draw();return stop;
 }
 function planeLesson(host){
  const s=scene(host,"在三维空间中，把两类点隔开");let w=[.4,.4,.2],b=-.5;
@@ -85,8 +100,8 @@ function mlpLesson(host){
  function draw(){
   const z=w.map((a,j)=>dot(a,x)+bias[j]),h=z.map(sig),y=sig(dot(h,v)+.1);
   const p=x.map((_,j)=>[65,38+j*54]),q=h.map((_,j)=>[310,60+j*85]),r=[545,145];let art=txtExt(65,14,"Input Layer",'font-weight="700"')+txtExt(310,14,"Hidden Layer",'font-weight="700"')+txtExt(545,14,"Output",'font-weight="700"');
-  p.forEach((a,j)=>q.forEach((b,k)=>{art+=phase>=1&&k===chosen?arrow(a[0]+23,a[1],b[0]-24,b[1],C.blue,j*60):lineExt(a[0]+23,a[1],b[0]-24,b[1],"#cad6e0")}));
-  q.forEach((a,j)=>{art+=phase===3?arrow(a[0]+24,a[1],r[0]-24,r[1],C.green,j*100):lineExt(a[0]+24,a[1],r[0]-24,r[1],"#cad6e0")});
+  p.forEach((a,j)=>q.forEach((b,k)=>{art+=phase>=1&&k===chosen?signalArrow(a[0]+23,a[1],b[0]-24,b[1],C.blue,{active:s.transition?.forward&&phase===1,delay:j*60,meaning:"input-to-hidden"}):lineExt(a[0]+23,a[1],b[0]-24,b[1],"#cad6e0")}));
+  q.forEach((a,j)=>{art+=phase===3?signalArrow(a[0]+24,a[1],r[0]-24,r[1],C.green,{active:s.transition?.forward&&phase===3,delay:j*100,meaning:"hidden-to-output"}):lineExt(a[0]+24,a[1],r[0]-24,r[1],"#cad6e0")});
   p.forEach((a,j)=>art+=neuronArt(...a,"x"+(j+1),f(x[j],2),C.ink,23));q.forEach((a,j)=>art+=neuronArt(...a,"h"+(j+1),phase?f(h[j]):"?",phase&&j===chosen?C.green:C.blue,25));art+=neuronArt(...r,"ŷ",phase===3?f(y):"?",C.orange,28);
   setGraph(s,art,"5个输入、3个隐藏节点与输出节点的完整连接");
   info(s,["输入结点对应属性。","隐藏节点对全部输入执行加权和与非线性激活。","选中的隐藏节点可视为一个可复用特征。","输出节点组合隐藏表示，而不是直接读取原始输入。"][phase],[["z"+(chosen+1),phase>=2?f(z[chosen]):"?"],["h"+(chosen+1),phase?f(h[chosen]):"?"],["ŷ",phase===3?f(y):"?"]]);
@@ -102,7 +117,7 @@ function xorNetwork(host){
  function draw(){
  const h=(x,y)=>[relu(x+y),relu(x+y-1)],a=plotFrameExt({left:45,top:32,width:225,height:185,xMin:-.15,xMax:1.15,yMin:-.15,yMax:1.15,xlabel:"x₁",ylabel:"x₂",grid:2}),b=plotFrameExt({left:345,top:32,width:225,height:185,xMin:-.2,xMax:2.2,yMin:-.2,yMax:1.2,xlabel:"h₁",ylabel:"h₂",grid:2});let art=a.s+txtExt(160,16,"输入空间",'font-weight="700"'),ok=0;
  if(phase>0){art+=b.s+txtExt(455,16,"隐藏特征空间",'font-weight="700"')+arrow(280,125,327,125,C.green)}
- xorData.forEach(([x,y,t],j)=>{const [h1,h2]=h(x,y),pred=sign(h1-2*h2-.5);ok+=pred===t;const c=t===1?C.blue:C.orange;art+=circleExt(a.px(x),a.py(y),j===pick?12:8,c,'stroke="white" stroke-width="2"');if(phase){const px=b.px(h1)+(j===2?6:0);art+=circleExt(px,b.py(h2),j===pick?12:8,c,'stroke="white" stroke-width="2"');if(j===pick)art+=circleExt(px,b.py(h2),16,"none",'stroke="#087f74" stroke-width="2"')}});
+ xorData.forEach(([x,y,t],j)=>{const [h1,h2]=h(x,y),pred=sign(h1-2*h2-.5);ok+=pred===t;const c=t===1?C.blue:C.orange;art+=circleExt(a.px(x),a.py(y),j===pick?12:8,c,'stroke="white" stroke-width="2"');if(phase){const px=b.px(h1)+(j===2?6:0);art+=circleExt(px,b.py(h2),j===pick?12:8,c,'stroke="white" stroke-width="2"');if(j===pick){art+=circleExt(px,b.py(h2),16,"none",'stroke="#087f74" stroke-width="2"');art+=movingPoint(a.px(x),a.py(y),px,b.py(h2),c,{active:s.transition?.forward&&phase===1,duration:700,radius:8,meaning:"feature-mapping"})}}});
  if(phase===2)art+=lineExt(b.px(.1),b.py(-.2),b.px(2.2),b.py(.85),C.ink,'stroke-width="3"');
  setGraph(s,art,"XOR 特征映射前后","0 0 620 260");
  const [x,y,t]=xorData[pick],hv=h(x,y);s.graphic.append(tableExt(["输入","真实类别","h₁","h₂","输出"],xorData.map(([x,y,t])=>{const q=h(x,y);return ["("+x+","+y+")",t,...(phase?q:["?","?"]),phase===2?sign(q[0]-2*q[1]-.5):"?"]}),{active:pick}));

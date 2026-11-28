@@ -31,7 +31,7 @@ export function stageExt(host,title){
   const heading=E("div","ext-visual-title",title),graphic=E("div","ext-graphic"),controls=E("div","ext-controls"),feedback=E("div","ext-feedback");
   feedback.setAttribute("aria-live","polite");wrap.append(heading,graphic,controls,feedback);host.append(wrap);return {wrap,heading,graphic,controls,feedback};
 }
-export function stepsExt(host,labels,onStep,delay=1250){
+export function stepsExt(host,labels,onStep,delay=1250,{autoplay=true}={}){
   const box=E("div","ext-stepper"),chips=E("div","ext-step-chips"),actions=E("div","ext-step-actions");box.append(chips,actions);host.append(box);
   let current=0,timer=null;const items=labels.map((l,i)=>buttonExt(chips,(i+1)+" · "+l,()=>go(i),"ext-step"));
   const prev=buttonExt(actions,"上一步",()=>go(current-1)),next=buttonExt(actions,"下一步 →",()=>go(current+1)),play=buttonExt(actions,"▶ 播放",()=>{
@@ -39,6 +39,7 @@ export function stepsExt(host,labels,onStep,delay=1250){
     play.textContent="Ⅱ 暂停";
     timer=setInterval(()=>{if(!box.isConnected||current===labels.length-1){stop();return}go(current+1,false);if(current===labels.length-1)stop()},delay)
   }),reset=buttonExt(actions,"↺ 重播",()=>go(0));
+  if(!autoplay)play.remove();
   const count=E("span","ext-step-count");actions.append(count);
   function stop(){if(timer)clearInterval(timer);timer=null;play.textContent="▶ 播放"}
   function go(i,manual=true){if(manual)stop();current=clampExt(i,0,labels.length-1);items.forEach((b,j)=>{b.classList.toggle("active",j===current);b.setAttribute("aria-current",j===current?"step":"false")});prev.disabled=current===0;next.disabled=current===labels.length-1;count.textContent=(current+1)+"/"+labels.length;onStep(current)}

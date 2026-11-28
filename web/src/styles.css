@@ -623,3 +623,9 @@ a{color:var(--green);text-decoration:underline;text-underline-offset:3px}
  .animal-card strong{font-size:16px}
 }
 @media(prefers-reduced-motion:reduce){.motion-edge,.clue-ring,.clue-pulse,.neighborhood-ring,.neighbor-halo,.motion-result .stat,.rank-chip,.neuron-result,.train-trace,.co-track i{animation:none!important;stroke-dashoffset:0}}
+
+/* Preview is visibly marked as unfinished and separate from the teaching edition. */
+.course-preview-link{display:flex;flex-direction:column;gap:2px;margin:0 0 10px;padding:9px 10px;background:#eef4f7;border:1px solid #d8e3e9;border-radius:6px;color:#31576e;text-decoration:none;font-size:13px;line-height:1.4}
+.course-preview-link span{font-weight:650}
+.course-preview-link small{font-size:11px;color:#64748b}
+.course-preview-link:hover{background:#e4eff2;text-decoration:none}

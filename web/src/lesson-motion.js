@@ -6,7 +6,7 @@ function stepper(host,labels,render){
   let step=0,timer=null;
   const bar=document.createElement("div");
   bar.className="scene-stepper";bar.setAttribute("role","group");bar.setAttribute("aria-label","教学演示进度");
-  bar.innerHTML='<div class="scene-steps"></div><div class="scene-nav"><button type="button" data-scene="prev" title="上一步">‹</button><button type="button" data-scene="next">下一步 →</button><button type="button" data-scene="play">▶ 播放</button><button type="button" data-scene="reset" title="从头演示">↺</button><span class="scene-counter"></span></div>';
+  bar.innerHTML='<div class="scene-steps"></div><div class="scene-nav"><button type="button" data-scene="prev" title="上一步" aria-label="上一步">‹</button><button type="button" data-scene="next">下一步 →</button><button type="button" data-scene="play">▶ 播放</button><button type="button" data-scene="reset" title="从头演示" aria-label="从头演示">↺</button><span class="scene-counter"></span></div>';
   host.append(bar);
   const q=s=>bar.querySelector(s);
   const chips=labels.map((label,i)=>{
@@ -58,12 +58,13 @@ function animal(kind,clue=-1){
 export function mountDuckStory(el){
   const names=["鸭子","水獭","鸭嘴兽","橡皮鸭"],features=["扁鸭嘴","会游泳","有毛发","会产卵"],vectors=[[1,1,0,1],[0,1,1,0],[1,1,1,1],[1,0,0,0]];
   let guess="",phase=0;
-  el.innerHTML='<section class="animal-scene" data-phase="0"><div class="animal-stage"><div class="animal-card mystery"><span class="animal-tag">未知对象 · 测试集</span><div id="mysteryArt"></div><strong id="mysteryName">它到底是什么？</strong><div id="clueText" class="animal-clue"></div></div><div class="animal-known"><div class="animal-card known">'+animal("duck")+'<strong>鸭子</strong><small>已知样本 · 鸟类</small></div><div class="animal-card known">'+animal("otter")+'<strong>水獭</strong><small>已知样本 · 哺乳动物</small></div></div></div><div class="animal-guess"><span>你的直觉：</span><button type="button" data-guess="鸟类">像鸟类</button><button type="button" data-guess="哺乳动物">像哺乳动物</button><button type="button" data-guess="不确定">还不能判断</button><span id="guessFeedback" aria-live="polite"></span></div><div class="animal-comparison" hidden><div class="animal-feature-tools"><span class="ui-select-field"><span class="ui-field-label">未知对象</span><select id="animal" aria-label="未知对象"><option value="1">鸭嘴兽</option><option value="2">橡皮鸭</option></select></span><span class="feature-prompt">选择用于计算的特征：</span>'+features.map((s,i)=>'<label class="ui-check-field"><input type="checkbox" id="f'+i+'" checked> '+s+'</label>').join("")+'</div><div id="res"></div></div><div id="animalSteps"></div></section>';
+  el.innerHTML='<section class="animal-scene" data-phase="0"><div class="animal-stage"><div class="animal-card mystery"><span class="animal-tag">未知对象 · 测试集</span><div id="mysteryArt" role="img" aria-label="未知动物插图"></div><strong id="mysteryName">它到底是什么？</strong><div id="clueText" class="animal-clue"></div></div><div class="animal-known"><div class="animal-card known">'+animal("duck")+'<strong>鸭子</strong><small>已知样本 · 鸟类</small></div><div class="animal-card known">'+animal("otter")+'<strong>水獭</strong><small>已知样本 · 哺乳动物</small></div></div></div><div class="animal-guess"><span>你的直觉：</span><button type="button" data-guess="鸟类">像鸟类</button><button type="button" data-guess="哺乳动物">像哺乳动物</button><button type="button" data-guess="不确定">还不能判断</button><span id="guessFeedback" aria-live="polite"></span></div><div class="animal-comparison" hidden><div class="animal-feature-tools"><span class="ui-select-field"><span class="ui-field-label">未知对象</span><select id="animal" aria-label="未知对象"><option value="1">鸭嘴兽</option><option value="2">橡皮鸭</option></select></span><span class="feature-prompt">选择用于计算的特征：</span>'+features.map((s,i)=>'<label class="ui-check-field"><input type="checkbox" id="f'+i+'" checked> '+s+'</label>').join("")+'</div><div id="res"></div></div><div id="animalSteps"></div></section>';
   const q=s=>el.querySelector(s),scene=q(".animal-scene"),comparison=q(".animal-comparison");
   function compare(){
     if(phase!==3)return;
     const rubber=q("#animal").value==="2",target=rubber?3:2;
     q("#mysteryArt").innerHTML=animal(rubber?"rubber":"platypus");
+    q("#mysteryArt").setAttribute("aria-label",names[target]+"插图");
     q("#mysteryName").textContent=names[target]+(rubber?" · 玩具，不是动物":" · 单孔类哺乳动物");
     const active=features.map((_,i)=>i).filter(i=>q("#f"+i).checked);
     const dist=v=>Math.sqrt(active.reduce((s,j)=>s+(vectors[target][j]-v[j])**2,0));
@@ -76,6 +77,7 @@ export function mountDuckStory(el){
   function show(n){
     phase=n;scene.dataset.phase=n;
     q("#mysteryArt").innerHTML=animal("platypus",n===0?0:n===1?2:n===2?3:-1);
+    q("#mysteryArt").setAttribute("aria-label",n<2?"未知动物插图":"鸭嘴兽插图");
     q("#mysteryName").textContent=n<2?"它到底是什么？":"鸭嘴兽 · 单孔类哺乳动物";
     q("#clueText").textContent=["线索 1：扁扁的嘴，看起来像鸭子。","线索 2：仔细看，它有毛发，不是羽毛。","线索 3：它会产卵，但仍属于哺乳动物！","已知训练样本与未知测试对象：用选定属性计算邻近度。"][n];
     q(".animal-guess").hidden=n>=3;
@@ -86,7 +88,7 @@ export function mountDuckStory(el){
   let controller=stepper(q("#animalSteps"),["观察与猜测","揭示毛发","公布身份","比较特征"],show);
   q(".animal-guess").querySelectorAll("[data-guess]").forEach(b=>b.onclick=()=>{guess=b.dataset.guess;q(".animal-guess").querySelectorAll("[data-guess]").forEach(x=>pressControl(x,x===b));if(phase===0)controller.set(1);else show(phase)});
   q("#animal").addEventListener("change",compare);features.forEach((_,i)=>q("#f"+i).addEventListener("change",compare));
-  q('[data-scene="reset"]').addEventListener("click",()=>{guess="";q("#animal").value="1";q(".animal-guess").querySelectorAll("[data-guess]").forEach(b=>pressControl(b,false));features.forEach((_,i)=>q("#f"+i).checked=true);controller.set(0)});
+  q('[data-scene="reset"]').addEventListener("click",()=>{guess="";q("#animal").value="1";q("#animal").dispatchEvent(new Event("change",{bubbles:true}));q(".animal-guess").querySelectorAll("[data-guess]").forEach(b=>pressControl(b,false));features.forEach((_,i)=>q("#f"+i).checked=true);controller.set(0)});
 }
 const phoneArt='<rect x="30" y="9" width="52" height="91" rx="9" fill="#263746"/><rect x="34" y="18" width="44" height="68" rx="2" fill="#d6e8f3"/><path d="M35 78L77 28V85H35Z" fill="#8fb5d5"/><path d="M43 18L78 54V25L70 18Z" fill="#efd3a2"/><circle cx="56" cy="92" r="3" fill="#94a3b8"/>';
 const productArts=[phoneArt,'<rect x="28" y="9" width="56" height="92" rx="10" fill="#9cbdc0" stroke="#507778" stroke-width="2"/><rect x="34" y="16" width="20" height="26" rx="6" fill="#e8f2f1"/><circle cx="42" cy="24" r="4" fill="#526e70"/><circle cx="48" cy="34" r="4" fill="#526e70"/><path d="M41 73q16 -14 30 0" fill="none" stroke="#6b9394" stroke-width="3"/>','<path d="M32 62V45Q32 17 56 17T80 45V62" fill="none" stroke="#334155" stroke-width="8"/><rect x="24" y="49" width="19" height="36" rx="8" fill="#526c86"/><rect x="69" y="49" width="19" height="36" rx="8" fill="#526c86"/>','<rect x="7" y="17" width="98" height="62" rx="4" fill="#34485a"/><rect x="11" y="21" width="90" height="53" rx="2" fill="#cce1e9"/><path d="M11 67L100 32V74H11Z" fill="#97b8d0"/><path d="M56 80V94M36 95H76" stroke="#34485a" stroke-width="5"/>'];

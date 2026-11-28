@@ -500,7 +500,335 @@ a{color:var(--green);text-decoration:underline;text-underline-offset:3px}
  .integrated-lesson[data-source-page="7"],.integrated-lesson[data-source-page="19"],.integrated-lesson[data-source-page="23"],.integrated-lesson[data-source-page="24"],.integrated-lesson[data-source-page="25"],.integrated-lesson[data-source-page="30"]{font-size:15px}
  .integrated-lesson[data-source-page="23"] .inline-lab.narrow .lab-controls{display:flex}
 }
-</style></head><body><div class="workbench" id="workbench"><header class="topbar"><div class="brand"><span class="brandmark">H!</span> H!NT Classroom <span class="breadcrumb">/ Data Mining and Knowledge Processing</span></div><div class="topactions"><button id="present">投影模式 ⛶</button><button id="prev">←</button><button id="next">→</button></div></header><div class="shell"><aside class="sidebar"><div class="sidehead"><small>EXPLORER / 课程目录</small><h2>Lecture 3.3 分类器</h2><input class="searchbox" id="filter" placeholder="搜索标题或页码…"></div><nav class="navigation" id="nav"></nav><div class="sidefoot">30 slides · v0.9</div><div class="resize-handle vertical" data-resize="sidebar" role="separator" aria-label="调整左侧目录宽度" aria-orientation="vertical" tabindex="0" title="拖动调整，双击恢复默认"></div></aside><section class="workspace" id="workspace"><div class="editorbar"><div class="filetab"><span class="filepage">Slide <span id="chapter"></span></span><span id="fileTitle" class="file-title"></span></div><div class="lesson-tools" role="toolbar" aria-label="授课工具栏"><div class="toolgroup"><button type="button" id="toolSidebar" class="toolbtn sidebar-toggle" title="显示 / 隐藏课程目录 (S)" aria-label="显示 / 隐藏课程目录 (S)">▥</button></div><div class="toolgroup"><button type="button" id="toolFirst" class="toolbtn " title="首页 (Home)" aria-label="首页 (Home)">⇤</button><button type="button" id="projectPrev" class="toolbtn " title="上一页 (←)" aria-label="上一页 (←)">‹</button><span class="ui-select-host"><select id="jump" data-wide="true" aria-label="跳转页码"></select></span><span class="page-total">/ 30</span><button type="button" id="projectNext" class="toolbtn " title="下一页 (→)" aria-label="下一页 (→)">›</button><button type="button" id="toolLast" class="toolbtn " title="末页 (End)" aria-label="末页 (End)">⇥</button></div><div class="toolgroup"><button type="button" id="toolReset" class="toolbtn " title="重置当前实验 (Shift+R)" aria-label="重置当前实验 (Shift+R)">↻</button><button type="button" id="toolMinus" class="toolbtn " title="缩小 (−)" aria-label="缩小 (−)">−</button><span class="zoom-value" id="zoomValue">100%</span><button type="button" id="toolPlus" class="toolbtn " title="放大 (+)" aria-label="放大 (+)">+</button><button type="button" id="toolFit" class="toolbtn " title="适应画布 (0)" aria-label="适应画布 (0)">⊡</button></div><div class="toolgroup"><button type="button" id="toolDock" class="toolbtn " title="显示 / 隐藏底部面板 (D)" aria-label="显示 / 隐藏底部面板 (D)">▤</button><button type="button" id="toolBlack" class="toolbtn " title="黑屏 / 恢复 (B)" aria-label="黑屏 / 恢复 (B)">■</button><button type="button" id="toolHelp" class="toolbtn " title="快捷键帮助 (?)" aria-label="快捷键帮助 (?)">?</button><button type="button" id="projectExit" class="toolbtn " title="投影模式 (F)" aria-label="投影模式 (F)">⛶</button></div><span hidden id="position"></span><span hidden id="progress"></span></div></div><div class="slidewrap" id="stage" data-zoom="100"><div class="slide-frame"><article class="slide"><div class="slide-meta"><b>Data Mining and Knowledge Processing / LECTURE 3.3</b><span id="slideNo"></span></div><h1 id="title"></h1><p class="lead" id="lead"></p><div class="slide-rule"></div><div class="experiment" id="experiment"></div><div class="slidefoot"><span>H!NT Lab · Interactive Textbook</span><span id="footNo"></span></div></article></div></div><section class="dock"><div class="resize-handle horizontal" data-resize="dock" role="separator" aria-label="调整底部面板高度" aria-orientation="horizontal" tabindex="0" title="拖动调整，双击恢复默认"></div><div class="dockbar" role="tablist"><button class="docktab active" id="tabq">课堂问题</button><button class="docktab" id="taba">核心结论</button><button class="docktab" id="tabn">教师备注</button><button class="docktab code-tab" id="tabc">Code / 代码</button><button class="dockhide" id="toggleDock">折叠 / 展开</button></div><div class="dockbody" id="dockbody"><p class="question" id="question"></p><p class="answer" id="key" hidden></p><p id="notes" hidden></p><div id="codePanel" class="code-panel-host" hidden></div><button class="fallback-reveal" id="reveal">揭示核心结论</button></div></section><div class="lesson-overlay" id="lessonHelp" hidden><div class="help-card" role="dialog" aria-modal="true" aria-label="授课快捷键"><h2>授课快捷键</h2><p>普通模式和投影模式都可使用；输入框和滑块操作不受影响。</p><div class="help-list"><span>上一页 / 下一页</span><kbd>← / →</kbd><span>首页 / 末页</span><kbd>Home / End</kbd><span>投影 / 退出</span><kbd>F / Esc</kbd><span>显示 / 隐藏目录</span><kbd>S</kbd><span>显示 / 隐藏底部面板</span><kbd>D</kbd><span>揭示 / 隐藏答案</span><kbd>R</kbd><span>重置当前实验</span><kbd>Shift + R</kbd><span>缩小 / 放大</span><kbd>− / +</kbd><span>适应画布</span><kbd>0</kbd><span>黑屏 / 恢复</span><kbd>B</kbd><span>快捷键帮助</span><kbd>?</kbd></div><button id="helpClose" class="close-help">关闭</button></div></div><div class="lesson-blackout" id="lessonBlack" hidden><button id="blackClose">恢复课堂投影 · B / Esc</button></div><div class="control-portal"></div></section></div><footer class="statusbar"><span><b>●</b> Lecture 3.3 · Interactive Textbook</span><span>← → 翻页 · F 投影 · R 揭示结论</span></footer></div><script>const {sourceTitle,sourcePageHTML,sourceCodeVariants,mountCourseSource}=(()=>{
+
+/* V0.10 — visual narrative scenes; motion communicates actual algorithm state. */
+.scene-stepper{display:flex;flex-direction:column;gap:7px;min-width:0}
+.scene-steps{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.experiment .scene-step{padding:5px 9px;border:1px solid #dde5eb;background:#f1f5f8;color:#617386;border-radius:5px;font-size:13px;min-height:30px;white-space:nowrap;font-weight:600}
+.experiment .scene-step.current{background:#087f74;border-color:#087f74;color:white}
+.experiment .scene-step.done{background:#e3f2ee;color:#087f74;border-color:#cfe6df}
+.scene-nav{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.experiment .scene-nav button{min-height:30px;font-size:13px;padding:5px 9px}
+.experiment .scene-nav button[data-scene=next]{color:#087f74;font-weight:700;border-color:#a7cdc5}
+.scene-counter{color:#718397;font-size:12px;font-variant-numeric:tabular-nums;margin-left:auto}
+.animal-scene{display:flex;flex-direction:column;gap:8px;min-width:0}
+.animal-stage{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:12px;align-items:stretch}
+.animal-card{min-width:0;border:1px solid #dce5eb;border-radius:8px;padding:8px 12px;background:#f6fafb;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;position:relative}
+.animal-card.mystery{background:linear-gradient(145deg,#eff7f5,#f9fcfb);border-color:#b9dcd5}
+.animal-tag{font-size:12px;font-weight:700;color:#087f74;align-self:flex-start}
+.animal-card strong{font-size:19px;line-height:1.3;color:#234352}
+.animal-card small{font-size:12px;color:#718397}
+.animal-known{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.experiment .animal-card .animal-illustration{border:0;background:none;max-height:142px;width:100%;height:auto;touch-action:auto}
+#mysteryArt{width:100%;max-width:330px}
+.animal-clue{font-size:14px;min-height:21px;color:#087f74;font-weight:600}
+.animal-guess{display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-height:34px}
+.animal-guess>span:first-child{font-weight:600;color:#465c70;font-size:14px}
+.experiment .animal-guess button,.experiment .knn-guess button{min-height:30px;padding:5px 10px;font-size:14px}
+.animal-guess button[aria-pressed=true]{background:#087f74;color:white;border-color:#087f74}
+#guessFeedback{font-size:13px;color:#64748b}
+.animal-feature-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px}
+.animal-feature-tools .feature-prompt{font-size:13px;color:#536a7e}
+.experiment .animal-feature-tools .ui-check-field{font-size:12px;padding:4px 7px;gap:5px}
+.experiment .animal-feature-tools .ui-select-trigger{min-height:30px;height:30px;font-size:13px;min-width:92px}
+.animal-result-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px;margin-top:6px;align-items:center}
+.experiment .animal-feature-table{font-size:13px;line-height:1.3}
+.experiment .animal-feature-table td,.experiment .animal-feature-table th{text-align:center;padding:4px 6px}
+.animal-feature-table .feature-on{color:#087f74;font-weight:650}.animal-feature-table .feature-off{color:#aab5c0;opacity:.6}
+.animal-feature-table .target-row{background:#eaf5f2}
+.animal-distance{display:grid;grid-template-columns:1fr 1fr;gap:5px;font-size:13px}
+.animal-distance>div:not(.animal-prediction){border:1px solid #e1e8ee;background:#f4f7fa;border-radius:5px;padding:4px 8px}
+.animal-distance strong{font-size:20px;color:#087f74;margin-left:7px}
+.animal-prediction{grid-column:1/-1;background:#e2f1eb;color:#165f55;padding:5px 8px;border-radius:5px}
+.animal-distance .caption{grid-column:1/-1;margin:0}
+.animal-scene[data-phase="3"] .animal-card .animal-illustration{max-height:82px}
+.animal-scene[data-phase="3"] .animal-card strong{font-size:15px}
+.animal-scene[data-phase="3"] .animal-clue{font-size:12px;min-height:0}
+.animal-scene[data-phase="3"] .animal-card{padding:5px 9px}
+.clue-ring{animation:clueReveal 850ms ease-out both}
+.clue-pulse{animation:slideReveal 420ms ease-out both}
+@keyframes clueReveal{from{opacity:0;stroke-width:6}to{opacity:1;stroke-width:2.5}}
+@keyframes slideReveal{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.commerce-scene{display:flex;flex-direction:column;gap:8px}
+.commerce-label{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.commerce-label strong{font-size:17px;color:#243b4e}
+.commerce-label span{font-size:12px;color:#6f8092}
+.commerce-products{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.experiment .product-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;position:relative;border:1px solid #dbe3eb;border-radius:8px;padding:7px 9px;background:#fff;color:#253c50;min-width:0;min-height:0}
+.experiment .product-tile svg{max-height:83px;max-width:112px;border:0;background:none;touch-action:auto}
+.experiment .product-tile strong{font-size:15px}
+.experiment .product-tile.active,.experiment .product-tile[aria-pressed=true]{background:#e6f3ef;color:#087f74;border-color:#75b9ab}
+.experiment .product-tile.recommended::after{content:"优先推荐";position:absolute;right:5px;top:5px;border-radius:3px;background:#fff0d6;color:#9b6917;font-size:10px;padding:2px 4px}
+.commerce-result{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:15px;align-items:center}
+.commerce-matrix td,.commerce-matrix th{text-align:center!important;padding:4px 6px!important;font-size:13px!important}
+.commerce-matrix .bought-row{background:#f0f7f4}
+.commerce-matrix .chosen-product{background:#dceee8;color:#087f74;font-weight:700}
+.commerce-rank{display:flex;flex-direction:column;gap:7px}
+.commerce-rank>strong{font-size:15px;color:#3d5567}
+.co-purchase,.history-row{display:grid;grid-template-columns:65px minmax(0,1fr) 52px;gap:6px;align-items:center;font-size:12px}
+.co-track{height:8px;background:#e1e8ef;border-radius:5px;overflow:hidden}
+.co-track i{display:block;background:#15978a;width:var(--value);height:100%;border-radius:5px;animation:barGrow 430ms ease-out both}
+@keyframes barGrow{from{width:0}to{width:var(--value)}}
+.knn-story-controls{display:flex;flex-direction:column;gap:7px;min-width:0}
+.knn-guess{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px}
+.knn-guess>span:first-child{color:#455e71;font-weight:600}
+.story-message{padding:7px 9px;background:#edf5f8;border-radius:5px;color:#315d79;font-size:14px}
+.rank-strip{display:flex;gap:4px;flex-wrap:wrap}
+.rank-chip{display:flex;gap:4px;align-items:center;border:1px solid #dce5ed;border-left:3px solid var(--class-color);border-radius:4px;background:#fff;font-size:12px;color:#4a6175;padding:4px 6px;animation:slideReveal 260ms ease-out both}
+.motion-edge{stroke-dasharray:1;stroke-dashoffset:0;animation:drawEdge 570ms ease-out both;animation-delay:var(--delay,0ms)}
+.metric-route{animation-duration:950ms}
+@keyframes drawEdge{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.neighborhood-ring{animation:clueReveal 430ms ease-out both}
+.neighbor-halo{animation:clueReveal 500ms ease-out both;animation-delay:var(--delay,0ms)}
+.motion-result .stat{animation:slideReveal 300ms ease-out both}
+.motion-result .stat:last-child{animation-delay:100ms}
+.metric-equation{font:17px/1.4 Georgia,"Times New Roman",serif;background:#eef7f5;border:1px solid #d0e5de;border-radius:5px;padding:6px 9px;color:#185c55}
+.current-truth-row{background:#d7efe6!important;color:#075d50;font-weight:700}
+.neuron-result{animation:clueReveal 500ms ease-out 350ms both}
+.train-actions{gap:5px!important}
+.experiment .train-actions button{font-size:12px!important;min-height:27px!important;padding:4px 7px!important}
+.train-trace{background:#eff6f7;border:1px solid #d5e6e8;border-radius:6px;padding:6px 7px;font-size:12px;line-height:1.35;margin:5px 0;animation:slideReveal 250ms ease-out both}
+.train-trace.has-error{background:#fff3e9;border-color:#edd7c2}
+.train-trace.has-error .train-error{color:#ad5136;font-weight:750}
+.train-trace.correct .train-error{color:#087f74}
+.train-phase{display:flex;align-items:center;gap:4px;flex-wrap:wrap;color:#496174;font-size:11px}
+.train-phase span{padding:3px 4px;border-radius:3px;background:#fff}
+.train-phase b{color:#9eacb9}
+.train-transition{margin-top:4px;color:#455c71;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;font-size:11px}
+.train-status{margin:3px 0!important}
+.train-history{display:flex;flex-direction:column;gap:4px}
+.history-row{grid-template-columns:40px minmax(0,1fr) 65px}
+.training-row{background:#dceee9!important;color:#087f74;font-weight:700}
+.integrated-lesson[data-source-page="5"] .inline-lab{padding:8px 12px}
+.integrated-lesson[data-source-page="6"]{gap:7px}
+.integrated-lesson[data-source-page="6"] .source-callout{font-size:16px;padding:6px 10px}
+.integrated-lesson[data-source-page="6"] .inline-lab{padding:9px 11px;gap:5px}
+.integrated-lesson[data-source-page="6"] .inline-note{font-size:13px!important}
+.integrated-lesson[data-source-page="13"] .scene-steps{gap:3px}
+.integrated-lesson[data-source-page="13"] .scene-step{font-size:11px;padding:4px 6px}
+.integrated-lesson[data-source-page="29"] .inline-lab .lab-controls{gap:3px}
+@media(max-width:800px){
+ .animal-stage{grid-template-columns:minmax(0,1fr);gap:7px}
+ .animal-card .animal-illustration{max-height:118px!important}
+ .animal-card.known .animal-illustration{max-height:90px!important}
+ .animal-result-grid,.commerce-result{grid-template-columns:minmax(0,1fr);gap:8px}
+ .commerce-products{gap:5px;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .commerce-label{align-items:flex-start;flex-direction:column;gap:2px}
+ .scene-steps{gap:3px}.experiment .scene-step{font-size:11px;padding:4px 6px}
+ .animal-feature-tools .feature-prompt{width:100%}
+ .animal-feature-tools .ui-check-field{font-size:12px}
+ .animal-card strong{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){.motion-edge,.clue-ring,.clue-pulse,.neighborhood-ring,.neighbor-halo,.motion-result .stat,.rank-chip,.neuron-result,.train-trace,.co-track i{animation:none!important;stroke-dashoffset:0}}
+</style></head><body><div class="workbench" id="workbench"><header class="topbar"><div class="brand"><span class="brandmark">H!</span> H!NT Classroom <span class="breadcrumb">/ Data Mining and Knowledge Processing</span></div><div class="topactions"><button id="present">投影模式 ⛶</button><button id="prev">←</button><button id="next">→</button></div></header><div class="shell"><aside class="sidebar"><div class="sidehead"><small>EXPLORER / 课程目录</small><h2>Lecture 3.3 分类器</h2><input class="searchbox" id="filter" placeholder="搜索标题或页码…"></div><nav class="navigation" id="nav"></nav><div class="sidefoot">30 slides · v0.10</div><div class="resize-handle vertical" data-resize="sidebar" role="separator" aria-label="调整左侧目录宽度" aria-orientation="vertical" tabindex="0" title="拖动调整，双击恢复默认"></div></aside><section class="workspace" id="workspace"><div class="editorbar"><div class="filetab"><span class="filepage">Slide <span id="chapter"></span></span><span id="fileTitle" class="file-title"></span></div><div class="lesson-tools" role="toolbar" aria-label="授课工具栏"><div class="toolgroup"><button type="button" id="toolSidebar" class="toolbtn sidebar-toggle" title="显示 / 隐藏课程目录 (S)" aria-label="显示 / 隐藏课程目录 (S)">▥</button></div><div class="toolgroup"><button type="button" id="toolFirst" class="toolbtn " title="首页 (Home)" aria-label="首页 (Home)">⇤</button><button type="button" id="projectPrev" class="toolbtn " title="上一页 (←)" aria-label="上一页 (←)">‹</button><span class="ui-select-host"><select id="jump" data-wide="true" aria-label="跳转页码"></select></span><span class="page-total">/ 30</span><button type="button" id="projectNext" class="toolbtn " title="下一页 (→)" aria-label="下一页 (→)">›</button><button type="button" id="toolLast" class="toolbtn " title="末页 (End)" aria-label="末页 (End)">⇥</button></div><div class="toolgroup"><button type="button" id="toolReset" class="toolbtn " title="重置当前实验 (Shift+R)" aria-label="重置当前实验 (Shift+R)">↻</button><button type="button" id="toolMinus" class="toolbtn " title="缩小 (−)" aria-label="缩小 (−)">−</button><span class="zoom-value" id="zoomValue">100%</span><button type="button" id="toolPlus" class="toolbtn " title="放大 (+)" aria-label="放大 (+)">+</button><button type="button" id="toolFit" class="toolbtn " title="适应画布 (0)" aria-label="适应画布 (0)">⊡</button></div><div class="toolgroup"><button type="button" id="toolDock" class="toolbtn " title="显示 / 隐藏底部面板 (D)" aria-label="显示 / 隐藏底部面板 (D)">▤</button><button type="button" id="toolBlack" class="toolbtn " title="黑屏 / 恢复 (B)" aria-label="黑屏 / 恢复 (B)">■</button><button type="button" id="toolHelp" class="toolbtn " title="快捷键帮助 (?)" aria-label="快捷键帮助 (?)">?</button><button type="button" id="projectExit" class="toolbtn " title="投影模式 (F)" aria-label="投影模式 (F)">⛶</button></div><span hidden id="position"></span><span hidden id="progress"></span></div></div><div class="slidewrap" id="stage" data-zoom="100"><div class="slide-frame"><article class="slide"><div class="slide-meta"><b>Data Mining and Knowledge Processing / LECTURE 3.3</b><span id="slideNo"></span></div><h1 id="title"></h1><p class="lead" id="lead"></p><div class="slide-rule"></div><div class="experiment" id="experiment"></div><div class="slidefoot"><span>H!NT Lab · Interactive Textbook</span><span id="footNo"></span></div></article></div></div><section class="dock"><div class="resize-handle horizontal" data-resize="dock" role="separator" aria-label="调整底部面板高度" aria-orientation="horizontal" tabindex="0" title="拖动调整，双击恢复默认"></div><div class="dockbar" role="tablist"><button class="docktab active" id="tabq">课堂问题</button><button class="docktab" id="taba">核心结论</button><button class="docktab" id="tabn">教师备注</button><button class="docktab code-tab" id="tabc">Code / 代码</button><button class="dockhide" id="toggleDock">折叠 / 展开</button></div><div class="dockbody" id="dockbody"><p class="question" id="question"></p><p class="answer" id="key" hidden></p><p id="notes" hidden></p><div id="codePanel" class="code-panel-host" hidden></div><button class="fallback-reveal" id="reveal">揭示核心结论</button></div></section><div class="lesson-overlay" id="lessonHelp" hidden><div class="help-card" role="dialog" aria-modal="true" aria-label="授课快捷键"><h2>授课快捷键</h2><p>普通模式和投影模式都可使用；输入框和滑块操作不受影响。</p><div class="help-list"><span>上一页 / 下一页</span><kbd>← / →</kbd><span>首页 / 末页</span><kbd>Home / End</kbd><span>投影 / 退出</span><kbd>F / Esc</kbd><span>显示 / 隐藏目录</span><kbd>S</kbd><span>显示 / 隐藏底部面板</span><kbd>D</kbd><span>揭示 / 隐藏答案</span><kbd>R</kbd><span>重置当前实验</span><kbd>Shift + R</kbd><span>缩小 / 放大</span><kbd>− / +</kbd><span>适应画布</span><kbd>0</kbd><span>黑屏 / 恢复</span><kbd>B</kbd><span>快捷键帮助</span><kbd>?</kbd></div><button id="helpClose" class="close-help">关闭</button></div></div><div class="lesson-blackout" id="lessonBlack" hidden><button id="blackClose">恢复课堂投影 · B / Esc</button></div><div class="control-portal"></div></section></div><footer class="statusbar"><span><b>●</b> Lecture 3.3 · Interactive Textbook</span><span>← → 翻页 · F 投影 · R 揭示结论</span></footer></div><script>const {mountDuckStory,mountAmazonStory,mountKnnStory,mountMetricStory,mountTrainingStory}=(()=>{
+// Interactive lecture scenes: teacher-controlled discovery, truthful computations,
+// and visual feedback. Shared by the React and standalone editions.
+
+function stepper(host,labels,render){
+  let step=0,timer=null;
+  const bar=document.createElement("div");
+  bar.className="scene-stepper";bar.setAttribute("role","group");bar.setAttribute("aria-label","教学演示进度");
+  bar.innerHTML='<div class="scene-steps"></div><div class="scene-nav"><button type="button" data-scene="prev" title="上一步" aria-label="上一步">‹</button><button type="button" data-scene="next">下一步 →</button><button type="button" data-scene="play">▶ 播放</button><button type="button" data-scene="reset" title="从头演示" aria-label="从头演示">↺</button><span class="scene-counter"></span></div>';
+  host.append(bar);
+  const q=s=>bar.querySelector(s);
+  const chips=labels.map((label,i)=>{
+    const b=document.createElement("button");b.type="button";b.className="scene-step";b.textContent=(i+1)+" · "+label;b.addEventListener("click",()=>set(i));q(".scene-steps").append(b);return b;
+  });
+  function stop(){if(timer)clearInterval(timer);timer=null;q('[data-scene="play"]').textContent="▶ 播放"}
+  function update(){
+    bar.dataset.step=step;
+    chips.forEach((c,i)=>{c.classList.toggle("done",i<step);c.classList.toggle("current",i===step);c.setAttribute("aria-current",i===step?"step":"false")});
+    q('[data-scene="prev"]').disabled=step===0;
+    q('[data-scene="next"]').disabled=step===labels.length-1;
+    q(".scene-counter").textContent=(step+1)+" / "+labels.length;
+    render(step);
+  }
+  function set(n,manual=true){if(manual)stop();step=Math.max(0,Math.min(labels.length-1,n));update()}
+  q('[data-scene="prev"]').onclick=()=>set(step-1);
+  q('[data-scene="next"]').onclick=()=>set(step+1);
+  q('[data-scene="reset"]').onclick=()=>set(0);
+  q('[data-scene="play"]').onclick=()=>{
+    if(timer){stop();return}
+    if(step===labels.length-1)set(0);
+    q('[data-scene="play"]').textContent="Ⅱ 暂停";
+    timer=setInterval(()=>{
+      if(!bar.isConnected||step===labels.length-1){stop();return}
+      set(step+1,false);if(step===labels.length-1)stop();
+    },1450);
+  };
+  update();
+  return {set,stop,get step(){return step}};
+}
+const drawAnimals={
+  duck:'<path d="M63 97Q31 91 22 66Q49 79 70 73Q89 57 130 67L145 57Q143 32 166 28Q185 24 197 41L221 44Q232 49 217 56L191 59Q187 78 171 86Q159 116 118 122Q79 124 63 97Z" fill="#e6edf0" stroke="#38576b" stroke-width="2.8"/><path d="M143 66Q120 66 93 90Q109 108 145 93" fill="#c4d4de" stroke="#7894a5" stroke-width="2"/><path d="M189 41L224 45Q235 49 217 57L190 58Z" fill="#efae38" stroke="#966b21" stroke-width="2"/><circle cx="180" cy="41" r="3.5" fill="#172333"/><path d="M100 120L100 137L84 142L116 142L107 136L107 120M137 120L139 136L127 141L157 141L145 135L144 116" fill="#eaa03b" stroke="#966b21" stroke-width="2"/>',
+  platypus:'<path d="M83 85Q45 60 19 75Q8 93 25 114Q50 137 91 113" fill="#ad7850" stroke="#6d4b37" stroke-width="3"/><path d="M27 82Q50 93 73 109M24 99Q47 110 60 118" stroke="#835a43" stroke-width="2" fill="none"/><ellipse cx="124" cy="88" rx="62" ry="35" fill="#946044" stroke="#5e4335" stroke-width="3"/><path d="M98 111Q78 133 91 140Q109 140 121 126L125 118M149 112Q145 133 162 137Q182 135 180 124L168 113" fill="#795342" stroke="#5e4335" stroke-width="2.5"/><ellipse cx="174" cy="76" rx="34" ry="28" fill="#a97754" stroke="#624637" stroke-width="2.5"/><path d="M192 74Q213 68 236 76Q245 88 228 95Q204 99 184 89Z" fill="#526974" stroke="#324852" stroke-width="3"/><circle cx="180" cy="66" r="4" fill="#162b32"/><circle cx="181" cy="65" r="1" fill="white"/><path d="M105 65l10 -5m3 7l13 -6m3 9l11 -5m-50 22l12 -3m-6 11l13 -3m12 -13l10 -4m4 10l9 -4" stroke="#b68664" stroke-width="2.4" stroke-linecap="round"/><path d="M94 138l-9 3m19 -3l-5 5m64 -8l-4 6m15 -6l2 4" stroke="#5e4335" stroke-width="2"/>',
+  otter:'<path d="M80 102Q43 96 20 121Q39 134 73 120L104 107" fill="#94745b" stroke="#5c5141" stroke-width="3"/><ellipse cx="125" cy="95" rx="63" ry="31" fill="#987359" stroke="#5c5141" stroke-width="3"/><ellipse cx="180" cy="63" rx="33" ry="29" fill="#a58264" stroke="#5c5141" stroke-width="3"/><circle cx="157" cy="40" r="9" fill="#8e6d55" stroke="#5c5141" stroke-width="2"/><circle cx="198" cy="41" r="9" fill="#8e6d55" stroke="#5c5141" stroke-width="2"/><ellipse cx="185" cy="76" rx="23" ry="14" fill="#e8d4b8"/><circle cx="199" cy="65" r="4" fill="#252b2c"/><circle cx="175" cy="61" r="4" fill="#252b2c"/><ellipse cx="207" cy="76" rx="8" ry="5" fill="#303738"/><path d="M95 114q-7 16 13 17l16 -13M150 115q-4 17 20 13l10 -16" fill="#785b48" stroke="#5c5141" stroke-width="2.5"/><path d="M210 81l21 7m-21 -11l22 -2m-35 9l-18 8" stroke="#5c5141" stroke-width="1.5"/>',
+  rubber:'<path d="M49 96Q45 80 36 74Q54 78 77 74Q97 65 124 79Q138 65 135 46Q141 22 165 25Q188 24 198 44L222 47Q237 54 214 62L196 63Q198 94 173 109Q120 145 65 116Z" fill="#f6cc42" stroke="#b38b22" stroke-width="3"/><path d="M181 45L222 47Q237 54 214 62L196 63Z" fill="#e88a34" stroke="#a85d20" stroke-width="2"/><circle cx="176" cy="43" r="5" fill="#263746"/><path d="M81 89Q95 77 124 83Q121 101 101 107" fill="#f1b92c" stroke="#d9a02e" stroke-width="2"/>'
+};
+function animal(kind,clue=-1){
+  let markers="";
+  if(kind==="platypus"){
+    const zones=[[212,84,27,17],[164,129,30,17],[125,75,30,19],[77,34,25,16]];
+    if(clue>=0&&clue<=3){
+      const [cx,cy,rx,ry]=zones[clue];
+      if(clue===3)markers+='<g class="clue-pulse"><ellipse cx="70" cy="37" rx="8" ry="11" fill="#f6e9d5" stroke="#ad8f66"/><ellipse cx="86" cy="39" rx="8" ry="11" fill="#f6e9d5" stroke="#ad8f66"/></g>';
+      markers+='<ellipse class="clue-ring" cx="'+cx+'" cy="'+cy+'" rx="'+rx+'" ry="'+ry+'" fill="none" stroke="#087f74" stroke-width="2.5" stroke-dasharray="5 3"/>';
+    }
+  }
+  return '<svg class="animal-illustration" viewBox="0 0 250 156" aria-hidden="true"><path d="M20 148Q65 143 110 148T220 148" fill="none" stroke="#c6e0e5" stroke-width="2"/>'+drawAnimals[kind]+markers+'</svg>';
+}
+function mountDuckStory(el){
+  const names=["鸭子","水獭","鸭嘴兽","橡皮鸭"],features=["扁鸭嘴","会游泳","有毛发","会产卵"],vectors=[[1,1,0,1],[0,1,1,0],[1,1,1,1],[1,0,0,0]];
+  let guess="",phase=0;
+  el.innerHTML='<section class="animal-scene" data-phase="0"><div class="animal-stage"><div class="animal-card mystery"><span class="animal-tag">未知对象 · 测试集</span><div id="mysteryArt" role="img" aria-label="未知动物插图"></div><strong id="mysteryName">它到底是什么？</strong><div id="clueText" class="animal-clue"></div></div><div class="animal-known"><div class="animal-card known">'+animal("duck")+'<strong>鸭子</strong><small>已知样本 · 鸟类</small></div><div class="animal-card known">'+animal("otter")+'<strong>水獭</strong><small>已知样本 · 哺乳动物</small></div></div></div><div class="animal-guess"><span>你的直觉：</span><button type="button" data-guess="鸟类">像鸟类</button><button type="button" data-guess="哺乳动物">像哺乳动物</button><button type="button" data-guess="不确定">还不能判断</button><span id="guessFeedback" aria-live="polite"></span></div><div class="animal-comparison" hidden><div class="animal-feature-tools"><span class="ui-select-field"><span class="ui-field-label">未知对象</span><select id="animal" aria-label="未知对象"><option value="1">鸭嘴兽</option><option value="2">橡皮鸭</option></select></span><span class="feature-prompt">选择用于计算的特征：</span>'+features.map((s,i)=>'<label class="ui-check-field"><input type="checkbox" id="f'+i+'" checked> '+s+'</label>').join("")+'</div><div id="res"></div></div><div id="animalSteps"></div></section>';
+  const q=s=>el.querySelector(s),scene=q(".animal-scene"),comparison=q(".animal-comparison");
+  function compare(){
+    if(phase!==3)return;
+    const rubber=q("#animal").value==="2",target=rubber?3:2;
+    q("#mysteryArt").innerHTML=animal(rubber?"rubber":"platypus");
+    q("#mysteryArt").setAttribute("aria-label",names[target]+"插图");
+    q("#mysteryName").textContent=names[target]+(rubber?" · 玩具，不是动物":" · 单孔类哺乳动物");
+    const active=features.map((_,i)=>i).filter(i=>q("#f"+i).checked);
+    const dist=v=>Math.sqrt(active.reduce((s,j)=>s+(vectors[target][j]-v[j])**2,0));
+    const ds=[dist(vectors[0]),dist(vectors[1])];
+    const nearest=!active.length?"没有有效特征":ds[0]===ds[1]?"两类等距":ds[0]<ds[1]?"鸭子（鸟类样本）":"水獭（哺乳动物样本）";
+    const header=features.map((f,i)=>'<th class="'+(active.includes(i)?"feature-on":"feature-off")+'">'+f+'</th>').join("");
+    const rows=[0,1,target].map(i=>'<tr class="'+(i===target?"target-row":"")+'"><td>'+names[i]+'</td>'+vectors[i].map((v,j)=>'<td class="'+(active.includes(j)?"feature-on":"feature-off")+'">'+(v?"✓":"·")+'</td>').join("")+'</tr>').join("");
+    q("#res").innerHTML='<div class="animal-result-grid"><table class="animal-feature-table"><thead><tr><th>特征</th>'+header+'</tr></thead><tbody>'+rows+'</tbody></table><div class="animal-distance"><div>到鸭子 <strong>'+(!active.length?"—":ds[0].toFixed(2))+'</strong></div><div>到水獭 <strong>'+(!active.length?"—":ds[1].toFixed(2))+'</strong></div><div class="animal-prediction">最近邻：<b>'+nearest+'</b></div><p class="caption">仅选扁嘴或毛发，判断会改变。相似性不是生物学分类；这里是二值教学模型。</p></div></div>';
+  }
+  function show(n){
+    phase=n;scene.dataset.phase=n;
+    q("#mysteryArt").innerHTML=animal("platypus",n===0?0:n===1?2:n===2?3:-1);
+    q("#mysteryArt").setAttribute("aria-label",n<2?"未知动物插图":"鸭嘴兽插图");
+    q("#mysteryName").textContent=n<2?"它到底是什么？":"鸭嘴兽 · 单孔类哺乳动物";
+    q("#clueText").textContent=["线索 1：扁扁的嘴，看起来像鸭子。","线索 2：仔细看，它有毛发，不是羽毛。","线索 3：它会产卵，但仍属于哺乳动物！","已知训练样本与未知测试对象：用选定属性计算邻近度。"][n];
+    q(".animal-guess").hidden=n>=3;
+    q("#guessFeedback").textContent=guess?(n<2?"已记录猜测："+guess:"你猜的是："+guess+"；真实类别：哺乳动物。"):"先猜一猜，再揭示下一条线索。";
+    comparison.hidden=n!==3;
+    if(n===3)compare();
+  }
+  let controller=stepper(q("#animalSteps"),["观察与猜测","揭示毛发","公布身份","比较特征"],show);
+  q(".animal-guess").querySelectorAll("[data-guess]").forEach(b=>b.onclick=()=>{guess=b.dataset.guess;q(".animal-guess").querySelectorAll("[data-guess]").forEach(x=>pressControl(x,x===b));if(phase===0)controller.set(1);else show(phase)});
+  q("#animal").addEventListener("change",compare);features.forEach((_,i)=>q("#f"+i).addEventListener("change",compare));
+  q('[data-scene="reset"]').addEventListener("click",()=>{guess="";q("#animal").value="1";q("#animal").dispatchEvent(new Event("change",{bubbles:true}));q(".animal-guess").querySelectorAll("[data-guess]").forEach(b=>pressControl(b,false));features.forEach((_,i)=>q("#f"+i).checked=true);controller.set(0)});
+}
+const phoneArt='<rect x="30" y="9" width="52" height="91" rx="9" fill="#263746"/><rect x="34" y="18" width="44" height="68" rx="2" fill="#d6e8f3"/><path d="M35 78L77 28V85H35Z" fill="#8fb5d5"/><path d="M43 18L78 54V25L70 18Z" fill="#efd3a2"/><circle cx="56" cy="92" r="3" fill="#94a3b8"/>';
+const productArts=[phoneArt,'<rect x="28" y="9" width="56" height="92" rx="10" fill="#9cbdc0" stroke="#507778" stroke-width="2"/><rect x="34" y="16" width="20" height="26" rx="6" fill="#e8f2f1"/><circle cx="42" cy="24" r="4" fill="#526e70"/><circle cx="48" cy="34" r="4" fill="#526e70"/><path d="M41 73q16 -14 30 0" fill="none" stroke="#6b9394" stroke-width="3"/>','<path d="M32 62V45Q32 17 56 17T80 45V62" fill="none" stroke="#334155" stroke-width="8"/><rect x="24" y="49" width="19" height="36" rx="8" fill="#526c86"/><rect x="69" y="49" width="19" height="36" rx="8" fill="#526c86"/>','<rect x="7" y="17" width="98" height="62" rx="4" fill="#34485a"/><rect x="11" y="21" width="90" height="53" rx="2" fill="#cce1e9"/><path d="M11 67L100 32V74H11Z" fill="#97b8d0"/><path d="M56 80V94M36 95H76" stroke="#34485a" stroke-width="5"/>'];
+function mountAmazonStory(el){
+  const M=[[1,1,1,0],[1,1,0,0],[1,1,1,0],[0,0,0,1],[0,0,1,1]],names=["手机","手机壳","耳机","显示器"];
+  el.innerHTML='<div class="commerce-scene"><div class="commerce-label"><strong>你刚买了一件商品</strong><span>模拟购买记录 · 非 Amazon 真实页面</span></div><div class="commerce-products">'+names.map((n,i)=>'<button type="button" class="product-tile" data-product="'+i+'"><svg viewBox="0 0 112 110" aria-hidden="true">'+productArts[i]+'</svg><strong>'+n+'</strong></button>').join("")+'</div><div class="controls"><span class="ui-select-field"><span class="ui-field-label">已购买</span><select id="item" aria-label="已购买商品">'+names.map((n,i)=>'<option value="'+i+'">'+n+'</option>').join("")+'</select></span></div><div id="res"></div><p class="caption">根据同一批用户的共购次数排序，不是商品外观或真实 Amazon 推荐算法的完整复现。</p><a href="https://doi.org/10.1109/MIC.2003.1167344" target="_blank" rel="noopener">Amazon 2003 论文 ↗</a></div>';
+  const q=s=>el.querySelector(s);
+  function draw(){
+    const k=+q("#item").value,ds=names.map((n,i)=>[n,M.filter(r=>r[k]&&r[i]).length,i]).filter(r=>r[2]!==k).sort((a,b)=>b[1]-a[1]);
+    el.querySelectorAll("[data-product]").forEach(b=>{pressControl(b,+b.dataset.product===k);b.classList.toggle("recommended",ds[0][1]>0&&+b.dataset.product===ds[0][2])});
+    const matrix='<table class="commerce-matrix"><thead><tr><th>用户</th>'+names.map((n,i)=>'<th class="'+(i===k?"chosen-product":"")+'">'+n+'</th>').join("")+'</tr></thead><tbody>'+M.map((r,i)=>'<tr class="'+(r[k]?"bought-row":"")+'"><td>'+String.fromCharCode(65+i)+'</td>'+r.map((v,j)=>'<td class="'+(j===k?"chosen-product":"")+'">'+(v?"✓":"·")+'</td>').join("")+'</tr>').join("")+'</tbody></table>';
+    q("#res").innerHTML='<div class="commerce-result">'+matrix+'<div class="commerce-rank"><strong>共购推荐排序</strong>'+ds.map(([n,v])=>'<div class="co-purchase"><span>'+n+'</span><div class="co-track"><i style="--value:'+v/5*100+'%"></i></div><b>'+v+' 人</b></div>').join("")+'</div></div>';
+  }
+  q("#item").addEventListener("change",draw);
+  el.querySelectorAll("[data-product]").forEach(b=>b.onclick=()=>{q("#item").value=b.dataset.product;q("#item").dispatchEvent(new Event("change",{bubbles:true}))});
+  draw();
+}
+function mountKnnStory(el,page,points,knn){
+  const initial=page===10?6:3;
+  let target=[184,125],guess="",phase=0,drag=false;
+  el.innerHTML='<div id="plot"></div><div class="knn-story-controls"><div id="knnSteps"></div><div class="knn-guess"><span>你猜五角星属于：</span><button type="button" data-guess="A">A 类</button><button type="button" data-guess="B">B 类</button><span id="knnGuessFeedback"></span></div><div class="sliderrow"><label for="k">邻居数 K</label><input id="k" type="range" min="1" max="10" step="1" value="'+initial+'"><output id="kout">'+initial+'</output></div><div class="controls"><label class="ui-check-field"><input id="weighted" type="checkbox"> 距离平方反比加权</label><button id="reset" type="button">重置样本</button></div><div id="res" aria-live="polite"></div><p class="caption">拖动五角星；改变 K 或加权方式可直接检验猜想。蓝=A，橙=B。</p></div>';
+  const q=s=>el.querySelector(s),holder=q("#plot"),C=["#1677bd","#e69a17"];
+  const star=(x,y)=>Array.from({length:10},(_,i)=>{const a=(i*36-90)*Math.PI/180,r=i%2?5:11;return (x+r*Math.cos(a))+","+(y+r*Math.sin(a))}).join(" ");
+  function draw(n=phase){
+    phase=n;const k=+q("#k").value,weighted=q("#weighted").checked,t=knn(points,target,k,"l2",weighted),all=knn(points,target,points.length,"l2",false);
+    q("#kout").textContent=k;syncRange(q("#k"));
+    const [x,y]=target;
+    let s='<path d="M18 12V232H385" fill="none" stroke="#94a3b8"/>';
+    for(let i=1;i<8;i++)s+='<path d="M'+(18+i*46)+' 12V232" stroke="#eaf0f4"/>';
+    for(let i=1;i<5;i++)s+='<path d="M18 '+(232-i*44)+'H385" stroke="#eaf0f4"/>';
+    if(n>=2)s+='<circle class="neighborhood-ring" cx="'+x+'" cy="'+y+'" r="'+t.ns.at(-1).d+'" fill="#087f740b" stroke="#087f74" stroke-width="1.6" stroke-dasharray="5 4"/>';
+    if(n>=1){
+      const edges=n===1?all.ns:t.ns;
+      edges.forEach((o,i)=>{s+='<path class="motion-edge '+(n>=2?"neighbor-edge":"distance-edge")+'" pathLength="1" style="--delay:'+Math.min(i*55,440)+'ms" d="M'+x+' '+y+'L'+o.p[0]+' '+o.p[1]+'" stroke="'+(n>=2?C[o.p[2]]:"#9aafbc")+'" stroke-width="'+(n>=2?2:1.1)+'" fill="none"/>'});
+    }
+    points.forEach((p,i)=>{
+      const rank=t.ns.findIndex(v=>v.i===i);
+      s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(n>=2&&rank>=0?9:6)+'" fill="'+C[p[2]]+'" opacity="'+(n>=2&&rank<0?.35:1)+'" stroke="white" stroke-width="1.2"/>';
+      if(n>=2&&rank>=0)s+='<circle class="neighbor-halo" style="--delay:'+rank*65+'ms" cx="'+p[0]+'" cy="'+p[1]+'" r="13" fill="none" stroke="'+C[p[2]]+'" stroke-width="1.3"/><text x="'+p[0]+'" y="'+(p[1]+4)+'" fill="white" font-size="9" font-weight="700" text-anchor="middle">'+(rank+1)+'</text>';
+    });
+    s+='<polygon points="'+star(x,y)+'" fill="'+(n===3&&t.cls>=0?C[t.cls]:"#263746")+'" stroke="#172333" stroke-width="1.5"/>';
+    holder.innerHTML='<svg viewBox="0 0 400 250" aria-label="KNN 邻居选择过程" role="img">'+s+'</svg>';
+    q(".knn-guess").hidden=n!==0;
+    q("#knnGuessFeedback").textContent=guess?"已选 "+guess+" 类":"";
+    let result="";
+    if(n===0)result='<p class="story-message">先凭直觉选择类别。模型还没有计算距离。</p>';
+    if(n===1)result='<div class="rank-strip">'+all.ns.slice(0,5).map((o,i)=>'<span class="rank-chip" style="--class-color:'+C[o.p[2]]+'">'+(i+1)+' · '+(o.p[2]?"B":"A")+' <b>'+o.d.toFixed(1)+'</b></span>').join("")+'</div><p class="caption">按距离从小到大排序，显示前 5 个样本。</p>';
+    if(n===2)result='<div class="rank-strip">'+t.ns.map((o,i)=>'<span class="rank-chip" style="--class-color:'+C[o.p[2]]+'">'+(i+1)+' · '+(o.p[2]?"B":"A")+'</span>').join("")+'</div><p class="caption">圆内选出 '+k+' 个最近邻，下一步进行投票。</p>';
+    if(n===3)result='<div class="result motion-result"><div class="stat"><small>A 票数</small><strong class="a">'+t.counts[0]+'</strong></div><div class="stat"><small>B 票数</small><strong class="b">'+t.counts[1]+'</strong></div><div class="stat"><small>预测</small><strong class="'+(t.cls===0?"a":"b")+'">'+(t.cls<0?"平票":t.cls?"B":"A")+'</strong></div></div>'+(weighted?'<p class="caption">加权得分 A='+t.scores[0].toFixed(4)+'，B='+t.scores[1].toFixed(4)+'（分母加 ε 防止除零）</p>':'')+(guess?'<p class="caption">最初猜测：'+guess+'；比较猜测与计算结果。</p>':'');
+    q("#res").innerHTML=result;
+  }
+  const controller=stepper(q("#knnSteps"),["先猜","算距离","选邻居","投票"],draw);
+  q(".knn-guess").querySelectorAll("[data-guess]").forEach(b=>b.onclick=()=>{guess=b.dataset.guess;controller.set(1)});
+  function move(e){const svg=holder.querySelector("svg");if(!svg?.getScreenCTM())return;const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());target=[Math.max(12,Math.min(388,p.x)),Math.max(12,Math.min(238,p.y))];draw()}
+  holder.addEventListener("pointerdown",e=>{drag=true;controller.stop();holder.setPointerCapture(e.pointerId);move(e)});
+  holder.addEventListener("pointermove",e=>{if(drag)move(e)});
+  holder.addEventListener("pointerup",()=>drag=false);holder.addEventListener("pointercancel",()=>drag=false);
+  q("#k").addEventListener("input",()=>controller.set(3));q("#weighted").addEventListener("change",()=>controller.set(3));
+  q("#reset").onclick=()=>{target=[184,125];guess="";q("#k").value=initial;q("#weighted").checked=false;controller.set(0)};
+}
+function mountMetricStory(el){
+  el.innerHTML='<div class="controls">'+['<button id="l2" type="button">欧氏距离 L2</button>','<button id="l1" type="button">曼哈顿距离 L1</button>','<button id="walkAgain" type="button">↺ 再走一次</button>'].join("")+'</div><div id="plot"></div><div id="res"></div>';
+  const q=s=>el.querySelector(s);let metric="l2";
+  function draw(){
+    const l1=metric==="l1",O=[40,220],A=[160,100],B=[240,220],route=l1?"M40 220H160V100":"M40 220L160 100";
+    let s="";
+    for(let i=0;i<9;i++)s+='<path d="M'+(40+i*40)+' 20V220" stroke="#dce7ed"/>';
+    for(let i=0;i<6;i++)s+='<path d="M40 '+(220-i*40)+'H360" stroke="#dce7ed"/>';
+    for(let i=0;i<8;i++)for(let j=0;j<5;j++)s+='<rect x="'+(44+i*40)+'" y="'+(24+j*40)+'" width="32" height="32" rx="3" fill="#edf3f5"/>';
+    s+='<path class="motion-edge metric-route" pathLength="1" d="'+route+'" fill="none" stroke="#1677bd" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path class="motion-edge metric-route" pathLength="1" d="M40 220H240" fill="none" stroke="#e69a17" stroke-width="3.5" stroke-linecap="round"/>';
+    s+='<circle cx="40" cy="220" r="6" fill="#263746"/><circle cx="160" cy="100" r="8" fill="#1677bd"/><circle cx="240" cy="220" r="8" fill="#e69a17"/><text x="40" y="239" text-anchor="middle" fill="#475569" font-size="12">O</text><text x="160" y="87" text-anchor="middle" fill="#1677bd" font-weight="700" font-size="13">A (3,3)</text><text x="240" y="207" text-anchor="middle" fill="#a66b10" font-weight="700" font-size="13">B (5,0)</text>';
+    s+=l1?'<text x="100" y="209" text-anchor="middle" fill="#1677bd" font-size="13" font-weight="700">3</text><text x="171" y="158" fill="#1677bd" font-size="13" font-weight="700">3</text>':'<text x="88" y="146" fill="#1677bd" font-size="13" font-weight="700">√18</text>';
+    q("#plot").innerHTML='<svg viewBox="0 0 400 250" role="img" aria-label="同一网格中直线和街区路径的比较">'+s+'</svg>';
+    q("#res").innerHTML='<div class="metric-equation">'+(l1?"d₁(A) = |3| + |3| = 6":"d₂(A) = √(3² + 3²) = 4.24")+'</div><div class="result motion-result"><div class="stat"><small>A 距离</small><strong class="a">'+(l1?"6.00":"4.24")+'</strong></div><div class="stat"><small>B 距离</small><strong class="b">5.00</strong></div><div class="stat"><small>最近邻</small><strong class="good">'+(l1?"B":"A")+'</strong></div></div><p class="caption">'+(l1?"沿横纵街道行走，A 反而更远。":"沿直线行走，A 更近。")+'</p>';
+    pressControl(q("#l1"),l1);pressControl(q("#l2"),!l1);
+  }
+  q("#l2").onclick=()=>{metric="l2";draw()};q("#l1").onclick=()=>{metric="l1";draw()};q("#walkAgain").onclick=draw;draw();
+}
+function mountTrainingStory(el){
+  const X=Array.from({length:8},(_,i)=>[(i>>2)&1,(i>>1)&1,i&1]),Y=X.map(x=>x.reduce((a,b)=>a+b)>=2?1:-1);
+  let w,b,i,epoch,errors,hist,done,last,timer=null,sampleCount=0;
+  el.innerHTML='<div class="sliderrow"><label for="eta">学习率 η</label><input id="eta" type="range" min=".01" max=".3" step=".01" value=".1"><output id="etaout">0.10</output></div><div class="controls train-actions"><button id="step">单步</button><button id="epoch">一轮</button><button id="trainPlay">▶ 自动训练</button><button id="run">训练至收敛</button><button id="reset">重置</button></div><div id="res"></div><div id="plot"></div><div id="data"></div>';
+  const q=s=>el.querySelector(s),play=q("#trainPlay");
+  function stop(){if(timer)clearInterval(timer);timer=null;play.textContent="▶ 自动训练"}
+  function score(x,weights=w,bias=b){return weights.reduce((s,v,j)=>s+v*x[j],bias)}
+  function predict(x){return score(x)>=-1e-10?1:-1}
+  function reset(){stop();w=[0,0,0];b=0;i=0;epoch=0;errors=0;hist=[];last=null;sampleCount=0;done=false;draw()}
+  function one(){
+    if(done||epoch>=100)return;
+    const idx=i,x=X[i],y=Y[i],z0=score(x),pred=predict(x),e=y-pred,old=w.slice(),oldB=b;
+    if(e){const eta=+q("#eta").value;w=w.map((v,j)=>v+eta*e*x[j]);b+=eta*e;errors++}
+    last={idx,x,y,pred,e,z0,z1:score(x),old,oldB};sampleCount++;
+    i++;if(i===8){epoch++;hist.push(errors);done=errors===0;i=0;errors=0}
+  }
+  function draw(){
+    q("#etaout").textContent=(+q("#eta").value).toFixed(2);syncRange(q("#eta"));
+    const weights=w.map(v=>v.toFixed(2)).join(" / "),complete=done?"；已收敛。":epoch>=100?"；达到最大轮次。":"";
+    const row=last?'<div class="train-trace '+(last.e?"has-error":"correct")+'" data-sample="'+sampleCount+'"><div class="train-phase"><span>样本 ('+last.x.join(",")+')</span><b>→</b><span>预测 '+last.pred+' / 真实 '+last.y+'</span><b>→</b><span class="train-error">e = '+last.e+'</span><b>→</b><span>'+(last.e?"更新参数":"保持参数")+'</span></div><div class="train-transition">z: <b>'+last.z0.toFixed(2)+'</b> → <b>'+last.z1.toFixed(2)+'</b>　w: ['+last.old.map(x=>x.toFixed(2)).join(", ")+'] → ['+weights.replaceAll(" / ",", ")+']</div></div>':'<div class="train-trace"><p>选择「单步」或「自动训练」，观察样本如何驱动权重更新。</p></div>';
+    q("#res").innerHTML='<div class="result"><div class="stat"><small>已完成轮次</small><strong>'+epoch+'</strong></div><div class="stat"><small>权重</small><strong>'+weights+'</strong></div><div class="stat"><small>偏置</small><strong>'+b.toFixed(2)+'</strong></div></div>'+row+'<p class="caption train-status">已处理 '+sampleCount+' 个样本'+complete+'</p>';
+    q("#plot").innerHTML='<div class="train-history">'+hist.slice(-12).map((e,j)=>'<div class="history-row"><span>轮 '+(hist.length-Math.min(hist.length,12)+j+1)+'</span><div class="co-track"><i style="--value:'+e/8*100+'%"></i></div><b>'+e+' 次错分</b></div>').join("")+'</div>';
+    q("#data").innerHTML='<table><thead><tr><th>输入</th><th>真实标签</th><th>当前预测</th></tr></thead><tbody>'+X.map((x,j)=>'<tr class="'+(last?.idx===j?"training-row":"")+'"><td>'+x.join(" ")+'</td><td>'+Y[j]+'</td><td>'+predict(x)+'</td></tr>').join("")+'</tbody></table>';
+    const end=done||epoch>=100;
+    ["step","epoch","run","trainPlay"].forEach(id=>q("#"+id).disabled=end);
+    if(end)stop();
+  }
+  q("#step").onclick=()=>{stop();one();draw()};
+  q("#epoch").onclick=()=>{stop();let n=8-i;for(let j=0;j<n;j++)one();draw()};
+  q("#run").onclick=()=>{stop();for(let j=0;j<800&&!done&&epoch<100;j++)one();draw()};
+  play.onclick=()=>{
+    if(timer){stop();return}
+    play.textContent="Ⅱ 暂停";one();draw();
+    if(!done&&epoch<100)timer=setInterval(()=>{if(!play.isConnected){stop();return}one();draw()},650);
+  };
+  q("#reset").onclick=reset;q("#eta").addEventListener("input",reset);reset();
+}
+
+return {mountDuckStory,mountAmazonStory,mountKnnStory,mountMetricStory,mountTrainingStory};})();
+const {sourceTitle,sourcePageHTML,sourceCodeVariants,mountCourseSource}=(()=>{
 // Original lecture source, transcribed page by page from Lecture3.3-其他分类器.pptx, slides 1–30.
 // Source statements and original code form the knowledge baseline; interactive elements are composed into the same slide.
 // Diagrams are web redraws, not the original embedded image files.
@@ -663,10 +991,10 @@ function composeCoursePage(node,lab,page){
     case 5:{
       // The real screenshot is not embedded; the historical context accompanies
       // the functional co-purchase simulation rather than a fabricated screenshot.
-      keep([original[0],split([children(right).filter(x=>!x.matches(".source-callout")),foot("原课件为 Amazon 商品推荐页面截图；下方计算使用教学模拟数据。")],[live("商品共购实验",true),link],"source-narrow")]);break;
+      keep([original[0],foot("Industrial Application of KNN Algorithm · 原课件以 Amazon 商品推荐为例。下方为共购思想的原创教学场景，不是真实网站截图。"),live("选择商品，观察其他用户的共购关系"),link]);break;
     }
     case 6:{
-      keep([original[0],original[1],foot("基于实例的学习：用已分类实例表示训练集，计算测试对象的邻近度，选取 k 个最近对象。"),live("改变属性，观察相似性如何变化")]);break;
+      keep([original[1],live(""),foot("基于实例的学习：用已分类实例表示训练集，计算测试对象的邻近度，选取 k 个最近对象。")]);break;
     }
     case 7:{
       // The algorithm is the original three prerequisites and three steps.
@@ -749,7 +1077,7 @@ function composeCoursePage(node,lab,page){
       // The data table, controls, loss curve and original function are visible
       // together; compact notes above the two columns preserve the learning rule.
       const trainCode=sourceMarker;
-      keep([original[0],split([trainCode,sourceNotes],[live("用同一学习规则逐样本训练",true),link],"training-split")]);break;
+      keep([original[0],split([trainCode,sourceNotes],[live("逐样本观察预测、误差与权重变化",true),link],"training-split")]);break;
     }
     case 30:{
       if(formula)formula.querySelector(".formula-cell")?.remove();
@@ -1419,8 +1747,8 @@ function chartBars(data){return data.map(([n,v,t])=>'<div>'+n+' <b style="float:
 function coords(el,e,w=400,h=250){let x,y;if(el instanceof SVGSVGElement&&el.getScreenCTM()){const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(el.getScreenCTM().inverse());x=pt.x;y=pt.y}else{const r=el.getBoundingClientRect();x=(e.clientX-r.left)*w/r.width;y=(e.clientY-r.top)*h/r.height}return [Math.max(5,Math.min(w-5,x)),Math.max(5,Math.min(h-5,y))]}
 function knn(pts,q,k,metric="l2",weighted=false){let ns=pts.map((p,i)=>({p,i,d:metric==="l1"?Math.abs(p[0]-q[0])+Math.abs(p[1]-q[1]):Math.hypot(p[0]-q[0],p[1]-q[1])})).sort((a,b)=>a.d-b.d||a.i-b.i).slice(0,k), counts=[0,0],scores=[0,0];ns.forEach(o=>{counts[o.p[2]]++;scores[o.p[2]]+=weighted?1/(o.d*o.d+0.001):1});return {ns,counts,scores,cls:Math.abs(scores[0]-scores[1])<1e-9?-1:scores[0]>scores[1]?0:1}}
 const base=[[60,69,0],[120,65,0],[168,56,0],[150,117,0],[100,143,0],[221,119,1],[196,157,1],[280,180,1],[350,140,1],[350,220,1]];
-function knnLab(el,page){let q=[184,125],initial=page===10?6:3;el.innerHTML=range("k",1,10,1,initial,"邻居数 K")+'<div class="controls"><label class="ui-check-field"><input id="weighted" type="checkbox"> 距离平方反比加权</label>'+btn("reset","重置")+'</div><div id="plot"></div><div id="res"></div><p class="caption">点击或拖动图中五角星；蓝=A，橙=B，虚线为第 K 个邻居距离。</p>';function draw(){let k=val("k"),t=knn(base,q,k,"l2",$("weighted").checked);out("k",k);let s=line(18,232,385,232)+line(18,232,18,12);if(t.ns.length)s+=circle(q[0],q[1],t.ns.at(-1).d,"none",'stroke="#81929f" stroke-dasharray="5 4"');base.forEach((p,i)=>{let on=t.ns.some(n=>n.i===i);if(on)s+=line(...q,p[0],p[1],"#b7c5cc",'stroke-dasharray="3 3"');s+=circle(p[0],p[1],on?8:6,p[2]?B:A,on?'stroke="#fff" stroke-width="1.5"':'opacity=".55"')});s+='<polygon points="'+star(...q)+'" fill="'+(t.cls<0?"#263746":t.cls?B:A)+'" stroke="#162536" stroke-width="1.5"/>'; $("plot").innerHTML=svg(s);$("res").innerHTML=result(stat("A 票数",t.counts[0],"a"),stat("B 票数",t.counts[1],"b"),stat("预测",t.cls<0?"平票":t.cls?"B":"A",t.cls===0?"a":"b"))+($("weighted").checked?'<p class="caption">加权得分 A='+S(t.scores[0],3)+'，B='+S(t.scores[1],3)+'</p>':"");}let holder=$("plot"), dragging=false;holder.addEventListener("pointerdown",e=>{dragging=true;holder.setPointerCapture(e.pointerId);q=coords(holder.querySelector("svg"),e);draw()});holder.addEventListener("pointermove",e=>{if(dragging){q=coords(holder.querySelector("svg"),e);draw()}});holder.addEventListener("pointerup",()=>dragging=false);holder.addEventListener("pointercancel",()=>dragging=false);bind("k",draw);bind("weighted",draw);click("reset",()=>{q=[184,125];$("k").value=initial;$("weighted").checked=false;draw()});draw()}
-function metricLab(el){el.innerHTML='<div class="controls">'+btn("l2","欧氏距离 L2")+btn("l1","曼哈顿距离 L1")+'</div><div id="plot"></div><div id="res"></div>';let m="l2";function draw(){let s="";for(let i=0;i<=6;i++){s+=line(40+i*48,20,40+i*48,212,"#e4e9ec")+line(40,212-i*32,328,212-i*32,"#e4e9ec")}s+=m==="l2"?line(40,212,184,116,A):line(40,212,184,212,A)+line(184,212,184,116,A);s+=line(40,212,280,212,B)+circle(40,212,6,"#162536")+circle(184,116,8,A)+circle(280,212,8,B)+txt(184,100,"A (3,3)",A)+txt(280,194,"B (5,0)",B)+txt(40,235,"(0,0)");$("plot").innerHTML=svg(s);let da=m==="l2"?Math.sqrt(18):6;$("res").innerHTML=result(stat("A 距离",S(da),"a"),stat("B 距离","5.00","b"),stat("最近邻",da<5?"A":"B","good"));pressControl($("l2"),m==="l2");pressControl($("l1"),m==="l1")}click("l2",()=>{m="l2";draw()});click("l1",()=>{m="l1";draw()});draw()}
+function knnLab(el,page){return mountKnnStory(el,page,base,knn)}
+function metricLab(el){return mountMetricStory(el)}
 function cosineLab(el){let bit=x=>'<div class="bits">'+x.map(v=>'<span class="'+(v?"one":"")+'">'+v+'</span>').join("")+'</div>';el.innerHTML='<b>两组词项向量</b>'+bit([1,1,1,1,1,1,1,1,1,1,1,0])+bit([0,1,1,1,1,1,1,1,1,1,1,1])+'<div class="caption">L2=√2；cos=10/11</div>'+bit([0,0,0,0,0,0,0,0,0,0,0,1])+bit([1,0,0,0,0,0,0,0,0,0,0,0])+'<div class="caption">L2=√2；cos=0</div>'+range("scale",1,3,.1,2,"向量 B 长度")+ '<div id="plot"></div><div id="res"></div>';function draw(){let a=val("scale");out("scale",S(a,1));$("plot").innerHTML=svg(line(35,215,360,215)+line(35,215,35,20)+line(35,215,35+a*85,215-a*55,B,'stroke-dasharray="7 4"')+line(35,215,120,160,A)+circle(120,160,5,A)+circle(35+a*85,215-a*55,5,B)+txt(120,180,"A",A)+txt(35+a*85,200-a*55,"B",B));$("res").innerHTML=result(stat("L2（A 为单位向量）",S(a-1)),stat("余弦相似度","1.00","good"))}bind("scale",draw);draw()}
 const boundaryBase=[[45,190,0],[80,202,0],[90,158,0],[118,181,0],[140,157,0],[171,198,0],[183,141,0],[212,180,0],[292,77,0],[220,103,1],[265,95,1],[240,63,1],[286,41,1],[320,54,1],[342,90,1],[355,28,1],[190,75,1],[313,112,1]];
 function areaLab(el,vor=false){let pts=vor?[[65,48,0],[176,45,1],[290,82,2],[85,180,3],[200,150,4],[335,215,5]]:boundaryBase.map(p=>[...p]);let colors=vor?["#a4d5f5","#ffe0a3","#b4e7d2","#d8c6ef","#f6c3d6","#b5e7ed","#c5d9a3","#c4c5e3"]:["#f8d9d5","#d4e5fa"];el.innerHTML=(vor?"":range("k",1,9,2,1,"邻居数 K")+'<div class="controls"><select id="label" aria-label="添加样本类别"><option value="0">添加红点</option><option value="1">添加蓝点</option></select></div>')+'<canvas id="canvas" width="400" height="250" aria-label="可交互的决策区域"></canvas><div class="controls">'+btn("reset","重置")+'</div><p class="caption">'+(vor?"点击新增消防站，按直线最近距离重新划分。":"点击加入所选类别样本。K 改变时重新计算整个分类区域。")+'</p>';let canvas=$("canvas"),ctx=canvas.getContext("2d");function draw(){let k=vor?1:val("k");if(!vor)out("k",k);for(let y=0;y<250;y+=5)for(let x=0;x<400;x+=5){let c=vor?pts.map((p,i)=>({i,d:(p[0]-x)**2+(p[1]-y)**2})).sort((a,b)=>a.d-b.d)[0].i:knn(pts,[x,y],k).cls;ctx.fillStyle=c<0?"#eee":colors[c%colors.length];ctx.fillRect(x,y,5,5)}pts.forEach((p,i)=>{ctx.beginPath();ctx.arc(p[0],p[1],vor?8:5,0,2*Math.PI);ctx.fillStyle=vor?"#233b4b":p[2]?A:R;ctx.fill();ctx.strokeStyle="#fff";ctx.stroke();if(vor){ctx.fillStyle="#233b4b";ctx.font="11px sans-serif";ctx.fillText("站"+(i+1),p[0]+10,p[1]+3)}});if(!vor){ctx.beginPath();ctx.arc(292,77,10,0,2*Math.PI);ctx.strokeStyle=R;ctx.stroke()}}canvas.addEventListener("pointerdown",e=>{let [x,y]=coords(canvas,e);pts.push([x,y,vor?pts.length:val("label")]);draw()});click("reset",()=>{pts=vor?[[65,48,0],[176,45,1],[290,82,2],[85,180,3],[200,150,4],[335,215,5]]:boundaryBase.map(p=>[...p]);draw()});if(!vor)bind("k",draw);draw()}
@@ -1429,14 +1757,12 @@ function duplicateLab(el){el.innerHTML=range("dup",0,10,1,0,"额外复制特征 
 function searchLab(el){el.innerHTML=range("exp",3,9,1,8,"样本数 10^n")+'<div class="controls"><span class="ui-select-field"><span class="ui-field-label">向量维度</span><select id="d" aria-label="向量维度">'+[128,768,1024,1536].map(x=>'<option '+(x===1024?"selected":"")+'>'+x+'</option>').join("")+'</select></span></div><div id="res"></div><h2 style="margin-top:20px">搜索策略示意</h2><div class="controls">'+["暴力","KD-Tree","LSH","IVF-PQ","HNSW"].map((s,i)=>btn("s"+i,s)).join("")+'</div><div id="index"></div>';function draw(){let n=10**val("exp"),d=val("d");out("exp",val("exp"));$("res").innerHTML=result(stat("分量比较数",fmt(n*d)),stat("Float32 存储 GB",S(n*d*4/1e9,3)))}bind("exp",draw);bind("d",draw);let captions=["逐个比较所有向量，获得精确邻居。","递归划分空间，低维剪枝通常更有效。","相似对象更可能落入同一哈希桶。","先找近邻簇，再搜索候选；PQ 压缩向量。","在分层图中由粗到细导航。"];function index(i){let ps=[[55,55],[120,37],[180,70],[255,48],[340,68],[75,143],[145,160],[215,133],[295,172],[345,210],[115,220],[245,220]],s="";if(i===0)ps.forEach(p=>s+=line(200,115,...p,"#bcc8ce"));if(i===1)s+=line(200,5,200,245,A)+line(5,115,395,115,A)+line(100,5,100,115,A)+line(300,115,300,245,A);if(i===2||i===3)[[95,80],[295,80],[180,195]].forEach((p,j)=>s+=circle(...p,77,[A,B,G][j],'opacity=".12"'));if(i===4){ps.forEach((p,j)=>{if(j)s+=line(...ps[j-1],...p,"#9baab3");if(j>2)s+=line(...ps[j-3],...p,"#c6d1d7")});[0,2,7,8].forEach((v,j,a)=>{if(j)s+=line(...ps[a[j-1]],...ps[v],G)})}ps.forEach(p=>s+=circle(...p,5,"#617483"));s+=circle(200,115,8,R);$("index").innerHTML=svg(s)+'<p class="caption">'+captions[i]+'（结构示意，并非索引性能实测）</p>';for(let j=0;j<5;j++)pressControl($("s"+j),i===j)}for(let i=0;i<5;i++)click("s"+i,()=>index(i));draw();index(0)}
 function neuralLab(el,mode){let isBlack=mode==="blackbox",mutable=mode==="weights",isUpdate=mode==="update",x=[1,0,1],initial=[.3,.3,.3],w=[...initial],b=-.4,eta=.1,done=false;if(mutable){x=[1,0,0];w=[.6,.2,.2];b=-.5}if(isUpdate){w=[.1,.1,.1];b=-.3}
 el.innerHTML=(isUpdate?range("eta",0,.3,.01,.1,"学习率 η")+'<div class="controls">'+btn("learn","执行一次更新")+btn("reset","重置")+'</div>':'<div class="controls">'+["技术","市场","团队"].map((s,i)=>btn("x"+i,s)).join("")+'</div>')+(mutable?range("w0",0,1,.05,.6,"技术权重")+range("w1",0,1,.05,.2,"市场权重")+range("w2",0,1,.05,.2,"团队权重")+range("t",0,1,.05,.5,"决策阈值"):"")+'<div id="plot"></div><div id="res"></div>';
-function draw(){if(mutable){w=[val("w0"),val("w1"),val("w2")];b=-val("t");["w0","w1","w2","t"].forEach(id=>out(id,S(val(id))))}if(isUpdate){eta=val("eta");out("eta",S(eta));w=done?[.1+2*eta,.1,.1+2*eta]:[.1,.1,.1];b=done?-.3+2*eta:-.3;$("learn").disabled=done}let z=w.reduce((a,v,i)=>a+v*x[i],b),pred=z>=-1e-10?1:-1,s="";x.forEach((v,i)=>{let y=40+i*82;s+=line(53,y,186,122,v?A:"#bbc8ce")+circle(34,y,18,v?A:"#a0aeb8")+txt(34,y+5,v,"white",16);if(!isBlack)s+=txt(115,y+(i===0?20:i===2?-12:-10),S(w[i]),"#162536")});s+=isBlack?'<rect x="170" y="85" width="94" height="74" rx="9" fill="#263746"/>'+txt(217,128,"BLACK BOX","white"):circle(205,122,30,"#263746")+txt(205,131,"Σ","white",27)+line(205,220,205,152)+txt(205,240,"b = "+S(b));s+=line(isBlack?264:235,122,326,122,G)+circle(350,122,24,pred===1?G:R)+txt(350,128,pred===1?"+1":"−1","white",17);if(!isBlack)s+=txt(280,108,S(z));$("plot").innerHTML=svg(s);$("res").innerHTML=result(...(isBlack?[]:[stat("加权得分 z",S(z))]),stat("预测",pred===1?"+1":"−1",pred===1?"good":"bad"),...(isUpdate?[stat("真实标签","+1")]:[]))+(isUpdate?rows(["参数","更新前","当前"],[["w₁","0.10",S(w[0])],["w₂","0.10",S(w[1])],["w₃","0.10",S(w[2])],["b","−0.30",S(b)]]):"");if(!isUpdate)x.forEach((v,i)=>{$("x"+i).textContent=["技术","市场","团队"][i]+" = "+v;pressControl($("x"+i),!!v)})}
+function draw(){if(mutable){w=[val("w0"),val("w1"),val("w2")];b=-val("t");["w0","w1","w2","t"].forEach(id=>out(id,S(val(id))))}if(isUpdate){eta=val("eta");out("eta",S(eta));w=done?[.1+2*eta,.1,.1+2*eta]:[.1,.1,.1];b=done?-.3+2*eta:-.3;$("learn").disabled=done}let z=w.reduce((a,v,i)=>a+v*x[i],b),pred=z>=-1e-10?1:-1,s="";x.forEach((v,i)=>{let y=40+i*82;s+=line(53,y,186,122,v?A:"#bbc8ce",v?'class="motion-edge" pathLength="1" style="--delay:'+(i*85)+'ms"':"")+circle(34,y,18,v?A:"#a0aeb8")+txt(34,y+5,v,"white",16);if(!isBlack)s+=txt(115,y+(i===0?20:i===2?-12:-10),S(w[i]),"#162536")});s+=isBlack?'<rect x="170" y="85" width="94" height="74" rx="9" fill="#263746"/>'+txt(217,128,"BLACK BOX","white"):circle(205,122,30,"#263746")+txt(205,131,"Σ","white",27)+line(205,220,205,152)+txt(205,240,"b = "+S(b));s+=line(isBlack?264:235,122,326,122,G,'class="motion-edge" pathLength="1" style="--delay:220ms"')+circle(350,122,24,pred===1?G:R,'class="neuron-result"')+txt(350,128,pred===1?"+1":"−1","white",17);if(!isBlack)s+=txt(280,108,S(z));$("plot").innerHTML=svg(s);$("res").innerHTML=result(...(isBlack?[]:[stat("加权得分 z",S(z))]),stat("预测",pred===1?"+1":"−1",pred===1?"good":"bad"),...(isUpdate?[stat("真实标签","+1")]:[]))+(isUpdate?rows(["参数","更新前","当前"],[["w₁","0.10",S(w[0])],["w₂","0.10",S(w[1])],["w₃","0.10",S(w[2])],["b","−0.30",S(b)]]):"");if(!isUpdate)x.forEach((v,i)=>{$("x"+i).textContent=["技术","市场","团队"][i]+" = "+v;pressControl($("x"+i),!!v)});const plot=$("plot");requestAnimationFrame(()=>{if(!plot?.isConnected)return;el.querySelectorAll(".source-table tbody tr").forEach(tr=>{const values=Array.from(tr.cells).slice(0,3).map(td=>Number(td.textContent));tr.classList.toggle("current-truth-row",values.length===3&&values.every((v,j)=>v===x[j]))})})}
 if(isUpdate){bind("eta",()=>{done=false;draw()});click("learn",()=>{done=true;draw()});click("reset",()=>{done=false;draw()})}else{for(let i=0;i<3;i++)click("x"+i,()=>{x[i]=1-x[i];draw()});if(mutable)["w0","w1","w2","t"].forEach(id=>bind(id,draw))}draw()}
-function trainLab(el){const X=Array.from({length:8},(_,i)=>[(i>>2)&1,(i>>1)&1,i&1]),Y=X.map(x=>x.reduce((a,b)=>a+b)>=2?1:-1);let w,b,i,epoch,errors,hist,last,done;el.innerHTML=range("eta",.01,.3,.01,.1,"学习率 η")+'<div class="controls">'+btn("step","单步")+btn("epoch","一轮")+btn("run","训练至收敛")+btn("reset","重置")+'</div><div id="res"></div><div id="plot"></div><div id="data"></div>';function reset(){w=[0,0,0];b=0;i=0;epoch=0;errors=0;hist=[];last="尚未训练";done=false;draw()}function one(){if(done)return;let x=X[i],y=Y[i],p=w.reduce((a,v,j)=>a+v*x[j],b)>=-1e-10?1:-1,e=y-p;if(e){let eta=val("eta");w=w.map((v,j)=>v+eta*e*x[j]);b+=eta*e;errors++}last="样本 ("+x.join(",")+")，真实 "+y+"，更新前预测 "+p+(e?"，已更新":"，无需更新");i++;if(i===8){epoch++;hist.push(errors);done=errors===0;i=0;errors=0}}
-function draw(){out("eta",S(val("eta")));$("res").innerHTML=result(stat("已完成轮次",epoch),stat("权重",w.map(v=>S(v,2)).join(" / ")),stat("偏置",S(b)))+'<p class="caption">'+last+(done?"；已收敛。":"")+'</p>';$("plot").innerHTML=chartBars(hist.slice(-12).map((e,j)=>["Epoch "+(hist.length-Math.min(hist.length,12)+j+1),e/8*100,e+" 次错分"]));$("data").innerHTML=rows(["输入","标签","当前预测"],X.map((x,j)=>[x.join(" "),Y[j],w.reduce((a,v,k)=>a+v*x[k],b)>=-1e-10?1:-1]));["step","epoch","run"].forEach(id=>$(id).disabled=done)}
-click("step",()=>{one();draw()});click("epoch",()=>{let n=8-i;for(let j=0;j<n;j++)one();draw()});click("run",()=>{for(let j=0;j<800&&!done;j++)one();draw()});click("reset",reset);bind("eta",reset);reset()}
+function trainLab(el){return mountTrainingStory(el)}
 function signLab(el){el.innerHTML=range("score",0,100,1,59,"考试成绩")+'<div id="plot"></div><div id="res"></div>';function draw(){let v=val("score"),x=30+v*3.4,y=v>=60?65:180;out("score",v);$("plot").innerHTML=svg(line(30,122,370,122)+line(234,20,234,220)+line(30,180,234,180,B)+line(234,65,370,65,G)+circle(234,180,4,"white",'stroke="'+B+'"')+circle(234,65,4,G)+line(x,122,x,y,"#64748b",'stroke-dasharray="4 3"')+circle(x,y,7,v>=60?G:B)+txt(30,200,"0")+txt(234,239,"60")+txt(370,200,"100")+txt(17,69,"+1")+txt(17,184,"−1"));$("res").innerHTML=result(stat("得分",v),stat("判定",v>=60?"及格":"不及格",v>=60?"good":"bad"))}bind("score",draw);draw()}
-function amazonLab(el){let M=[[1,1,1,0],[1,1,0,0],[1,1,1,0],[0,0,0,1],[0,0,1,1]],names=["手机","手机壳","耳机","显示器"];el.innerHTML=rows(["用户",...names],M.map((r,i)=>[String.fromCharCode(65+i),...r]))+'<div class="controls"><span class="ui-select-field"><span class="ui-field-label">已购买</span><select id="item" aria-label="已购买商品">'+names.map((n,i)=>'<option value="'+i+'">'+n+'</option>').join("")+'</select></span></div><div id="res"></div><a href="https://doi.org/10.1109/MIC.2003.1167344" target="_blank" rel="noopener">Amazon 2003 经典论文 ↗</a>';function draw(){let k=val("item"),ds=names.map((n,i)=>[n,M.filter(r=>r[k]&&r[i]).length,i]).filter(r=>r[2]!==k).sort((a,b)=>b[1]-a[1]);$("res").innerHTML=chartBars(ds.map(r=>[r[0],r[1]/5*100,r[1]+" 人共购"]));}bind("item",draw);draw()}
-function duckLab(el){let names=["鸭子","鸭嘴兽","橡皮鸭"],pts=[[1,1,1],[1,0,1],[1,0,0]];el.innerHTML='<div class="controls"><span class="ui-select-field"><span class="ui-field-label">未知对象</span><select id="animal" aria-label="未知对象"><option value="1">鸭嘴兽</option><option value="2">橡皮鸭</option></select></span></div>'+["鸭嘴","羽毛","活体"].map((x,i)=>'<label class="ui-check-field"><input id="f'+i+'" type="checkbox" checked> '+x+'</label>').join("")+'<div id="res"></div>';function draw(){let i=val("animal"),fs=[0,1,2].filter(j=>$("f"+j).checked),d=fs.length?Math.sqrt(fs.reduce((n,j)=>n+(pts[0][j]-pts[i][j])**2,0)):null;$("res").innerHTML=rows(["对象","鸭嘴","羽毛","活体"],pts.map((p,j)=>[names[j],...p]))+result(stat("与鸭子的距离",d===null?"无特征":S(d)))+'<p class="caption">只选鸭嘴时，三者无法区分。特征值是教学抽象。</p>'}bind("animal",draw);[0,1,2].forEach(i=>bind("f"+i,draw));draw()}
+function amazonLab(el){return mountAmazonStory(el)}
+function duckLab(el){return mountDuckStory(el)}
 function missingLab(el){el.innerHTML=rows(["用户","科幻","悬疑","爱情","纪录片"],[["目标",5,4,1,5],["A",5,"—","—","—"],["B",4,4,2,5]])+range("min",1,4,1,1,"最少共同属性")+'<div id="res"></div>';function draw(){let n=val("min");out("min",n);$("res").innerHTML=result(stat("A 距离 / 依据",n===1?"0 / 1项":"不满足"),stat("B 距离 / 依据","1.414 / 4项"),stat("候选最近邻",n===1?"A":"B","good"))+'<p class="caption">最少共同属性是一种工程筛选规则，不是唯一正确的缺失值处理方案。</p>'}bind("min",draw);draw()}
 function renderRawExperiment(type,arg,page){let e=$("experiment");if(type==="knn")return knnLab(e,page);if(type==="metric")return metricLab(e);if(type==="cosine")return cosineLab(e);if(type==="boundary"||type==="voronoi")return areaLab(e,type==="voronoi");if(type==="units")return unitLab(e);if(type==="duplicate")return duplicateLab(e);if(type==="search")return searchLab(e);if(["blackbox","neuron","weights","update"].includes(type))return neuralLab(e,type);if(type==="train")return trainLab(e);if(type==="sign")return signLab(e);if(type==="amazon")return amazonLab(e);if(type==="duck")return duckLab(e);if(type==="missing")return missingLab(e);if(type==="flow"){e.innerHTML=drawFlow(arg.split("|"));return}if(type==="memory"){e.innerHTML="<h2>基于实例的记忆</h2>"+drawFlow(["历史样本","等待查询","检索并投票"])+"<h2>参数化知识</h2>"+drawFlow(["历史数据","拟合参数","前向预测"])+'<p class="caption">延伸阅读：<a href="https://arxiv.org/abs/1911.00172" target="_blank" rel="noopener">kNN-LM (ICLR 2020)</a> · <a href="https://arxiv.org/abs/2005.11401" target="_blank" rel="noopener">RAG (NeurIPS 2020)</a></p>';return}if(type==="overview"){e.innerHTML=rows(["方法","判断机制"],[["决策树","规则分支"],["KNN","相似实例"],["ANN","学习特征与映射"],["SVM","最大间隔"],["贝叶斯","证据更新概率"],["集成","组合判断"],["类不平衡与评估","关注错误代价"]]);return}if(type==="bias"){e.innerHTML='<div class="math">w·x + b = [b,w] · [1,x]</div>'+rows(["形式","代入","结果"],[["分开计算","0.3×1+0.3×0+0.3×1−0.4","0.2"],["扩展点积","−0.4×1+0.3×1+0.3×0+0.3×1","0.2"]]);return}if(type==="code"){e.innerHTML='<pre>import numpy as np\nfrom collections import Counter\n\ndef knn(X, y, x, k=3):\n    d = np.linalg.norm(X - x, axis=1)\n    ix = np.argsort(d)[:k]\n    return Counter(y[ix]).most_common(1)[0][0]</pre>'+drawFlow(["距离","排序","投票"]);return}if(type==="torch"){e.innerHTML='<div class="math">z = wᵀx + b</div><pre>import torch\nfrom torch import nn\nlayer = nn.Linear(3, 1)\nz = layer(torch.tensor([1., 0., 1.]))\ny = torch.where(z >= 0, 1, -1)\nprint(layer.weight, layer.bias)</pre><p class="caption">本页代码供教师现场运行，网页不内置 Python 解释器。</p><a href="https://doi.org/10.1037/h0042519" target="_blank" rel="noopener">Rosenblatt 1958 感知机论文 ↗</a>';return}}
 
@@ -1468,10 +1794,8 @@ function arrangeExperiment(type){
     if(split>=0)nodes[split].remove();
   }else if(type==="train"){
     const data=el.querySelector("#data");layout(nodes.filter(n=>n!==data),[data],true);
-  }else if(["amazon","missing"].includes(type)){
+  }else if(type==="missing"){
     const table=el.querySelector("table");layout([table],nodes.filter(n=>n!==table),true);
-  }else if(type==="duck"){
-    const result=el.querySelector("#res");layout([result],nodes.filter(n=>n!==result),true);
   }else{
     nodes.forEach(n=>body.appendChild(n));
   }

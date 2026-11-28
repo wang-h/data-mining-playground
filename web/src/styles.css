@@ -503,3 +503,123 @@ a{color:var(--green);text-decoration:underline;text-underline-offset:3px}
  .integrated-lesson[data-source-page="7"],.integrated-lesson[data-source-page="19"],.integrated-lesson[data-source-page="23"],.integrated-lesson[data-source-page="24"],.integrated-lesson[data-source-page="25"],.integrated-lesson[data-source-page="30"]{font-size:15px}
  .integrated-lesson[data-source-page="23"] .inline-lab.narrow .lab-controls{display:flex}
 }
+
+/* V0.10 — visual narrative scenes; motion communicates actual algorithm state. */
+.scene-stepper{display:flex;flex-direction:column;gap:7px;min-width:0}
+.scene-steps{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.experiment .scene-step{padding:5px 9px;border:1px solid #dde5eb;background:#f1f5f8;color:#617386;border-radius:5px;font-size:13px;min-height:30px;white-space:nowrap;font-weight:600}
+.experiment .scene-step.current{background:#087f74;border-color:#087f74;color:white}
+.experiment .scene-step.done{background:#e3f2ee;color:#087f74;border-color:#cfe6df}
+.scene-nav{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.experiment .scene-nav button{min-height:30px;font-size:13px;padding:5px 9px}
+.experiment .scene-nav button[data-scene=next]{color:#087f74;font-weight:700;border-color:#a7cdc5}
+.scene-counter{color:#718397;font-size:12px;font-variant-numeric:tabular-nums;margin-left:auto}
+.animal-scene{display:flex;flex-direction:column;gap:8px;min-width:0}
+.animal-stage{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:12px;align-items:stretch}
+.animal-card{min-width:0;border:1px solid #dce5eb;border-radius:8px;padding:8px 12px;background:#f6fafb;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;position:relative}
+.animal-card.mystery{background:linear-gradient(145deg,#eff7f5,#f9fcfb);border-color:#b9dcd5}
+.animal-tag{font-size:12px;font-weight:700;color:#087f74;align-self:flex-start}
+.animal-card strong{font-size:19px;line-height:1.3;color:#234352}
+.animal-card small{font-size:12px;color:#718397}
+.animal-known{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.experiment .animal-card .animal-illustration{border:0;background:none;max-height:142px;width:100%;height:auto;touch-action:auto}
+#mysteryArt{width:100%;max-width:330px}
+.animal-clue{font-size:14px;min-height:21px;color:#087f74;font-weight:600}
+.animal-guess{display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-height:34px}
+.animal-guess>span:first-child{font-weight:600;color:#465c70;font-size:14px}
+.experiment .animal-guess button,.experiment .knn-guess button{min-height:30px;padding:5px 10px;font-size:14px}
+.animal-guess button[aria-pressed=true]{background:#087f74;color:white;border-color:#087f74}
+#guessFeedback{font-size:13px;color:#64748b}
+.animal-feature-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px}
+.animal-feature-tools .feature-prompt{font-size:13px;color:#536a7e}
+.experiment .animal-feature-tools .ui-check-field{font-size:12px;padding:4px 7px;gap:5px}
+.experiment .animal-feature-tools .ui-select-trigger{min-height:30px;height:30px;font-size:13px;min-width:92px}
+.animal-result-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px;margin-top:6px;align-items:center}
+.experiment .animal-feature-table{font-size:13px;line-height:1.3}
+.experiment .animal-feature-table td,.experiment .animal-feature-table th{text-align:center;padding:4px 6px}
+.animal-feature-table .feature-on{color:#087f74;font-weight:650}.animal-feature-table .feature-off{color:#aab5c0;opacity:.6}
+.animal-feature-table .target-row{background:#eaf5f2}
+.animal-distance{display:grid;grid-template-columns:1fr 1fr;gap:5px;font-size:13px}
+.animal-distance>div:not(.animal-prediction){border:1px solid #e1e8ee;background:#f4f7fa;border-radius:5px;padding:4px 8px}
+.animal-distance strong{font-size:20px;color:#087f74;margin-left:7px}
+.animal-prediction{grid-column:1/-1;background:#e2f1eb;color:#165f55;padding:5px 8px;border-radius:5px}
+.animal-distance .caption{grid-column:1/-1;margin:0}
+.animal-scene[data-phase="3"] .animal-card .animal-illustration{max-height:82px}
+.animal-scene[data-phase="3"] .animal-card strong{font-size:15px}
+.animal-scene[data-phase="3"] .animal-clue{font-size:12px;min-height:0}
+.animal-scene[data-phase="3"] .animal-card{padding:5px 9px}
+.clue-ring{animation:clueReveal 850ms ease-out both}
+.clue-pulse{animation:slideReveal 420ms ease-out both}
+@keyframes clueReveal{from{opacity:0;stroke-width:6}to{opacity:1;stroke-width:2.5}}
+@keyframes slideReveal{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.commerce-scene{display:flex;flex-direction:column;gap:8px}
+.commerce-label{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.commerce-label strong{font-size:17px;color:#243b4e}
+.commerce-label span{font-size:12px;color:#6f8092}
+.commerce-products{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.experiment .product-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;position:relative;border:1px solid #dbe3eb;border-radius:8px;padding:7px 9px;background:#fff;color:#253c50;min-width:0;min-height:0}
+.experiment .product-tile svg{max-height:83px;max-width:112px;border:0;background:none;touch-action:auto}
+.experiment .product-tile strong{font-size:15px}
+.experiment .product-tile.active,.experiment .product-tile[aria-pressed=true]{background:#e6f3ef;color:#087f74;border-color:#75b9ab}
+.experiment .product-tile.recommended::after{content:"优先推荐";position:absolute;right:5px;top:5px;border-radius:3px;background:#fff0d6;color:#9b6917;font-size:10px;padding:2px 4px}
+.commerce-result{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:15px;align-items:center}
+.commerce-matrix td,.commerce-matrix th{text-align:center!important;padding:4px 6px!important;font-size:13px!important}
+.commerce-matrix .bought-row{background:#f0f7f4}
+.commerce-matrix .chosen-product{background:#dceee8;color:#087f74;font-weight:700}
+.commerce-rank{display:flex;flex-direction:column;gap:7px}
+.commerce-rank>strong{font-size:15px;color:#3d5567}
+.co-purchase,.history-row{display:grid;grid-template-columns:65px minmax(0,1fr) 52px;gap:6px;align-items:center;font-size:12px}
+.co-track{height:8px;background:#e1e8ef;border-radius:5px;overflow:hidden}
+.co-track i{display:block;background:#15978a;width:var(--value);height:100%;border-radius:5px;animation:barGrow 430ms ease-out both}
+@keyframes barGrow{from{width:0}to{width:var(--value)}}
+.knn-story-controls{display:flex;flex-direction:column;gap:7px;min-width:0}
+.knn-guess{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px}
+.knn-guess>span:first-child{color:#455e71;font-weight:600}
+.story-message{padding:7px 9px;background:#edf5f8;border-radius:5px;color:#315d79;font-size:14px}
+.rank-strip{display:flex;gap:4px;flex-wrap:wrap}
+.rank-chip{display:flex;gap:4px;align-items:center;border:1px solid #dce5ed;border-left:3px solid var(--class-color);border-radius:4px;background:#fff;font-size:12px;color:#4a6175;padding:4px 6px;animation:slideReveal 260ms ease-out both}
+.motion-edge{stroke-dasharray:1;stroke-dashoffset:0;animation:drawEdge 570ms ease-out both;animation-delay:var(--delay,0ms)}
+.metric-route{animation-duration:950ms}
+@keyframes drawEdge{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.neighborhood-ring{animation:clueReveal 430ms ease-out both}
+.neighbor-halo{animation:clueReveal 500ms ease-out both;animation-delay:var(--delay,0ms)}
+.motion-result .stat{animation:slideReveal 300ms ease-out both}
+.motion-result .stat:last-child{animation-delay:100ms}
+.metric-equation{font:17px/1.4 Georgia,"Times New Roman",serif;background:#eef7f5;border:1px solid #d0e5de;border-radius:5px;padding:6px 9px;color:#185c55}
+.current-truth-row{background:#d7efe6!important;color:#075d50;font-weight:700}
+.neuron-result{animation:clueReveal 500ms ease-out 350ms both}
+.train-actions{gap:5px!important}
+.experiment .train-actions button{font-size:12px!important;min-height:27px!important;padding:4px 7px!important}
+.train-trace{background:#eff6f7;border:1px solid #d5e6e8;border-radius:6px;padding:6px 7px;font-size:12px;line-height:1.35;margin:5px 0;animation:slideReveal 250ms ease-out both}
+.train-trace.has-error{background:#fff3e9;border-color:#edd7c2}
+.train-trace.has-error .train-error{color:#ad5136;font-weight:750}
+.train-trace.correct .train-error{color:#087f74}
+.train-phase{display:flex;align-items:center;gap:4px;flex-wrap:wrap;color:#496174;font-size:11px}
+.train-phase span{padding:3px 4px;border-radius:3px;background:#fff}
+.train-phase b{color:#9eacb9}
+.train-transition{margin-top:4px;color:#455c71;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;font-size:11px}
+.train-status{margin:3px 0!important}
+.train-history{display:flex;flex-direction:column;gap:4px}
+.history-row{grid-template-columns:40px minmax(0,1fr) 65px}
+.training-row{background:#dceee9!important;color:#087f74;font-weight:700}
+.integrated-lesson[data-source-page="5"] .inline-lab{padding:8px 12px}
+.integrated-lesson[data-source-page="6"]{gap:7px}
+.integrated-lesson[data-source-page="6"] .source-callout{font-size:16px;padding:6px 10px}
+.integrated-lesson[data-source-page="6"] .inline-lab{padding:9px 11px;gap:5px}
+.integrated-lesson[data-source-page="6"] .inline-note{font-size:13px!important}
+.integrated-lesson[data-source-page="13"] .scene-steps{gap:3px}
+.integrated-lesson[data-source-page="13"] .scene-step{font-size:11px;padding:4px 6px}
+.integrated-lesson[data-source-page="29"] .inline-lab .lab-controls{gap:3px}
+@media(max-width:800px){
+ .animal-stage{grid-template-columns:minmax(0,1fr);gap:7px}
+ .animal-card .animal-illustration{max-height:118px!important}
+ .animal-card.known .animal-illustration{max-height:90px!important}
+ .animal-result-grid,.commerce-result{grid-template-columns:minmax(0,1fr);gap:8px}
+ .commerce-products{gap:5px;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .commerce-label{align-items:flex-start;flex-direction:column;gap:2px}
+ .scene-steps{gap:3px}.experiment .scene-step{font-size:11px;padding:4px 6px}
+ .animal-feature-tools .feature-prompt{width:100%}
+ .animal-feature-tools .ui-check-field{font-size:12px}
+ .animal-card strong{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){.motion-edge,.clue-ring,.clue-pulse,.neighborhood-ring,.neighbor-halo,.motion-result .stat,.rank-chip,.neuron-result,.train-trace,.co-track i{animation:none!important;stroke-dashoffset:0}}

@@ -160,10 +160,10 @@ function composeCoursePage(node,lab,page){
     case 5:{
       // The real screenshot is not embedded; the historical context accompanies
       // the functional co-purchase simulation rather than a fabricated screenshot.
-      keep([original[0],split([children(right).filter(x=>!x.matches(".source-callout")),foot("原课件为 Amazon 商品推荐页面截图；下方计算使用教学模拟数据。")],[live("商品共购实验",true),link],"source-narrow")]);break;
+      keep([original[0],foot("Industrial Application of KNN Algorithm · 原课件以 Amazon 商品推荐为例。下方为共购思想的原创教学场景，不是真实网站截图。"),live("选择商品，观察其他用户的共购关系"),link]);break;
     }
     case 6:{
-      keep([original[0],original[1],foot("基于实例的学习：用已分类实例表示训练集，计算测试对象的邻近度，选取 k 个最近对象。"),live("改变属性，观察相似性如何变化")]);break;
+      keep([original[1],live(""),foot("基于实例的学习：用已分类实例表示训练集，计算测试对象的邻近度，选取 k 个最近对象。")]);break;
     }
     case 7:{
       // The algorithm is the original three prerequisites and three steps.
@@ -246,7 +246,7 @@ function composeCoursePage(node,lab,page){
       // The data table, controls, loss curve and original function are visible
       // together; compact notes above the two columns preserve the learning rule.
       const trainCode=sourceMarker;
-      keep([original[0],split([trainCode,sourceNotes],[live("用同一学习规则逐样本训练",true),link],"training-split")]);break;
+      keep([original[0],split([trainCode,sourceNotes],[live("逐样本观察预测、误差与权重变化",true),link],"training-split")]);break;
     }
     case 30:{
       if(formula)formula.querySelector(".formula-cell")?.remove();

@@ -79,9 +79,23 @@ for(const version of ["static","react"]){
         // Select menus must be visible, outside slide clipping, and update data.
         await jump(page,5);await selectValue(page,"已购买商品","3");
         assert(await page.locator("#item").inputValue()==="3","recommendation select not updated");
-        await jump(page,6);await selectValue(page,"未知对象","2");
+        await jump(page,6);
+        assert(await page.locator(".animal-scene").getAttribute("data-phase")==="0","animal scene must start without answer");
+        assert(!(await page.locator("#mysteryName").textContent()).includes("鸭嘴兽"),"answer leaked in initial animal scene");
+        assert(await page.locator(".animal-illustration").count()===3,"animal visual anchors missing");
+        await page.getByRole("button",{name:"像鸟类",exact:true}).click();
+        assert(await page.locator(".animal-scene").getAttribute("data-phase")==="1","guess did not reveal the next feature");
+        await page.getByRole("button",{name:"下一步 →",exact:true}).click();
+        assert((await page.locator("#mysteryName").textContent()).includes("鸭嘴兽"),"animal identity not revealed");
+        await page.getByRole("button",{name:"下一步 →",exact:true}).click();
+        await selectValue(page,"未知对象","2");
         assert(await page.locator("#animal").inputValue()==="2","animal select not updated");
         await page.locator("#f1").uncheck();assert(await page.locator("#f1").isChecked()===false,"checkbox not updated");
+        await selectValue(page,"未知对象","1");
+        for(const id of ["f0","f1","f3"])await page.locator("#"+id).uncheck();
+        assert((await page.locator(".animal-prediction").textContent()).includes("水獭"),"selected hair feature should favor mammal example");
+        await page.getByRole("button",{name:"从头演示",exact:true}).click();
+        assert(await page.locator(".animal-scene").getAttribute("data-phase")==="0","animal reset not working");
         await jump(page,14);await selectValue(page,"添加样本类别","1");
         assert(await page.locator("#label").inputValue()==="1","sample class not updated");
         await jump(page,19);await selectValue(page,"向量维度","1536");
@@ -112,7 +126,7 @@ for(const version of ["static","react"]){
         
         await jump(page,3);assert(await page.locator(".course-source .source-table tbody tr").count()===6,"classifier overview lost");
         await jump(page,11);assert((await page.locator(".course-source").textContent()).includes("权重为"),"original inverse-square weighting missing");
-        await page.getByRole("button",{name:"曼哈顿距离 L1",exact:true}).click();assert(await page.locator("#res").textContent().then(x=>x.includes("B")),"distance experiment unavailable next to source formulas");
+        await page.getByRole("button",{name:"曼哈顿距离 L1",exact:true}).click();assert(await page.locator("#res .stat:last-child strong").textContent()==="B","Manhattan distance result wrong");assert(await page.locator(".metric-route").count()===2,"animated distance path missing");
         await jump(page,19);assert((await page.locator(".course-source").textContent()).includes("训练集压缩"),"training-set compression missing");
         await jump(page,21);assert(await page.locator(".course-source .source-table tbody tr").count()===8,"truth table missing");assert(await page.locator("#x0").isVisible(),"black box experiment not integrated");
         await jump(page,14);await page.getByRole("button",{name:"K = 5",exact:true}).click();assert(await page.locator("#k").inputValue()==="5","boundary preset did not update the live chart");
@@ -126,10 +140,22 @@ for(const version of ["static","react"]){
         await jump(page,29);assert((await page.locator(".source-code-raw").textContent()).includes("train_perceptron"),"original training function missing");
         
         await jump(page,10);
-        await page.waitForSelector("#k");await page.locator("#k").press("Home");await page.locator("#k").press("ArrowRight");await page.locator("#k").press("ArrowRight");
+        await page.waitForSelector("#k");
+        assert(await page.locator(".scene-stepper").getAttribute("data-step")==="0","KNN initial prediction should be hidden");
+        await page.getByRole("button",{name:"A 类",exact:true}).click();
+        assert(await page.locator(".distance-edge").count()===10,"distance animation must include all samples");
+        await page.getByRole("button",{name:"下一步 →",exact:true}).click();
+        assert(await page.locator(".neighbor-edge").count()===6,"selected K neighbors not rendered");
+        await page.getByRole("button",{name:"下一步 →",exact:true}).click();
+        assert(await page.locator("#res .stat:last-child strong").textContent()==="A","K=6 prediction wrong");
+        await page.locator("#k").press("Home");await page.locator("#k").press("ArrowRight");await page.locator("#k").press("ArrowRight");
         await page.waitForFunction(()=>document.querySelector("#res .stat:last-child strong")?.textContent==="B");
         await jump(page,29);
-        await page.waitForSelector("#run");await page.locator("#run").click();
+        await page.waitForSelector("#run");
+        await page.locator("#step").click();assert(await page.locator(".train-trace").getAttribute("data-sample")==="1","training step did not advance");
+        await page.locator("#trainPlay").click();await page.waitForFunction(()=>Number(document.querySelector(".train-trace")?.dataset.sample)>=3);
+        await page.locator("#trainPlay").click();assert((await page.locator("#trainPlay").textContent()).includes("自动训练"),"pause failed");
+        await page.locator("#run").click();
         await page.waitForFunction(()=>document.querySelector("#res")?.textContent?.includes("已收敛"));
         await page.locator('.lesson-tools button[title="投影模式 (F)"]').click();
         await page.waitForFunction(()=>document.querySelector(".workbench")?.classList.contains("projector"));

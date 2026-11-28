@@ -27,6 +27,14 @@ jobs:
           node-version: '22'
       - run: npm install --no-audit --no-fund
       - run: npm run build
+      - name: Preserve old entry points
+        run: |
+          mkdir -p dist/preview
+          cp preview/index.html dist/preview/index.html
+          cp legacy-30.html dist/legacy-30.html
+          for chapter in intro knn ann svm bayes ensemble evaluation summary; do
+            test -f "dist/chapters/$chapter/index.html"
+          done
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

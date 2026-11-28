@@ -35,7 +35,7 @@ for(const version of ["static","react"]){
     const page=await browser.newPage({viewport:size});
     const errors=[];page.on("pageerror",e=>errors.push(e.message));
     await page.goto(url+"#p1");
-    for(let n=1;n<=(version==="react"?152:30);n++){
+    for(let n=1;n<=152;n++){
       try{
         await jump(page,n);
         await page.waitForFunction(n=>location.hash==="#p"+n&&document.querySelector(".lab-body:not([hidden])")?.children.length>0,n);
@@ -209,9 +209,12 @@ try{
   await jump(chapterPage,149);assert((await chapterPage.locator(".ext-feedback").innerText()).includes("4900")&&(await chapterPage.locator(".ext-feedback").innerText()).includes("6850"),"original cost example mismatch");
   await jump(chapterPage,44);await chapterPage.getByRole("button",{name:"< > Python 代码 ↗",exact:true}).click();await chapterPage.getByRole("textbox",{name:"Python 代码编辑器"}).waitFor();assert((await chapterPage.getByRole("textbox",{name:"Python 代码编辑器"}).inputValue()).includes("exp"),"extended editor unavailable");
   console.log("Eight chapter entries, all extended scenes and representative calculations: passed");
+  await chapterPage.goto("http://127.0.0.1:4179/chapters/bayes/#p88");
+  await chapterPage.waitForFunction(()=>document.querySelector("#experiment")?.dataset.renderedPage==="88");
+  assert(await chapterPage.locator(".extended-lesson[data-status=interactive]").count()===1,"direct branch publication missing full course");
 }catch(e){failures.push("chapter routing: "+e.message)}finally{await chapterPage.close()}
 
 }finally{await browser.close();server.close()}
-console.log("Layout checks completed:",checks,"/ 546");
+console.log("Layout checks completed:",checks,"/ 912");
 for(const failure of failures)console.error(failure);
 if(failures.length)process.exitCode=1;

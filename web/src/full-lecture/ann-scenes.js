@@ -96,7 +96,7 @@ function capacityScene(host,page){
 function planeScene(host){
  const s=stageExt(host,"三维输入空间中的线性分类平面");let w=[.4,.4,.2],b=-.5;
  for(let j=0;j<3;j++)rangeExt(s.controls,"权重 w"+(j+1),-.8,1,.05,w[j],v=>{w[j]=v;draw()});rangeExt(s.controls,"偏置 b",-1.5,.5,.05,b,v=>{b=v;draw()});
- const project=([x,y,z])=>[100+x*250+y*150,225-x*45-y*80-z*145],edges=[];
+ const project=([x,y,z])=>[100+x*250+y*150,250-x*40-y*55-z*135],edges=[];
  const verts=Array.from({length:8},(_,j)=>[(j>>2)&1,(j>>1)&1,j&1]);
  verts.forEach((p,j)=>verts.forEach((q,k)=>{if(k>j&&p.filter((v,i)=>v!==q[i]).length===1)edges.push([p,q])}));
  const score=p=>p.reduce((v,x,j)=>v+w[j]*x,b);

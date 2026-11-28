@@ -392,3 +392,114 @@ a{color:var(--green);text-decoration:underline;text-underline-offset:3px}
  .source-code-raw,.course-source[data-source-page="29"] .source-code-raw{font-size:12px}
  .source-code-options button{font-size:12px!important}.source-figure-block figcaption{font-size:12px}
 }
+
+/* V0.9 — one integrated lesson per slide. No source/lab mode switch. */
+.integrated-lesson{gap:11px;font-size:20px;line-height:1.45}
+.integrated-lesson h2{font-size:24px;line-height:1.28}
+.integrated-lesson li{padding:2px 0;line-height:1.42}
+.integrated-lesson ul,.integrated-lesson ol{padding-left:29px;margin:4px 0 7px}
+.integrated-columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:22px;align-items:start;width:100%}
+.integrated-columns.balanced{grid-template-columns:repeat(2,minmax(0,1fr))}
+.integrated-columns.source-heavy{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.integrated-columns.source-narrow{grid-template-columns:minmax(0,.65fr) minmax(0,1.35fr)}
+.integrated-columns.source-code-split{grid-template-columns:minmax(0,1fr) minmax(0,1.23fr)}
+.integrated-columns.truth-and-model{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+.integrated-columns.training-split{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+.integrated-column{display:flex;flex-direction:column;gap:8px;min-width:0}
+.integrated-lesson .source-cover,.integrated-lesson .source-section-cover{min-height:0;gap:10px;padding:18px 0}
+.integrated-lesson .source-cover strong{font-size:32px}
+.integrated-lesson .source-cover p{font-size:20px;margin:2px 0}
+.integrated-lesson .source-section-cover span{font-size:23px}
+.integrated-lesson .source-section-cover strong{font-size:43px}
+.inline-note{font-size:15px!important;line-height:1.4!important;color:#63758a;margin:0!important}
+.inline-lab{background:#fbfcfe;border:1px solid #dce6eb;border-radius:8px;padding:12px 14px;min-width:0;display:flex;flex-direction:column;gap:7px;font-size:16px;line-height:1.4}
+.inline-lab-heading{color:#087f74;font-size:15px;font-weight:700;letter-spacing:.02em;margin:0 0 2px}
+.integrated-lesson .inline-lab .lab-layout{gap:14px}
+.integrated-lesson .inline-lab.narrow .lab-layout{grid-template-columns:minmax(0,1fr);gap:8px}
+.integrated-lesson .inline-lab .lab-visual,.integrated-lesson .inline-lab .lab-controls{gap:6px}
+.integrated-lesson .inline-lab #plot svg,.integrated-lesson .inline-lab canvas{max-height:315px;object-fit:contain}
+.integrated-lesson .inline-lab.narrow #plot svg,.integrated-lesson .inline-lab.narrow #index svg,.integrated-lesson .inline-lab.narrow canvas{max-height:210px;width:100%;height:auto;object-fit:contain}
+.integrated-lesson .inline-lab .stat{padding:6px 8px}
+.integrated-lesson .inline-lab .stat strong{font-size:22px}
+.integrated-lesson .inline-lab .stat small{font-size:12px}
+.integrated-lesson .inline-lab .result{gap:6px;margin:3px 0}
+.integrated-lesson .inline-lab .controls{gap:6px}
+.integrated-lesson .inline-lab .controls button,.integrated-lesson .inline-lab .ui-select-trigger{font-size:14px;min-height:31px;padding:5px 9px}
+.integrated-lesson .inline-lab .sliderrow{margin:0;gap:0 8px}
+.integrated-lesson .inline-lab .sliderrow label{font-size:14px}
+.integrated-lesson .inline-lab input[type=range]{height:22px;margin:1px 0}
+.integrated-lesson .inline-lab table{font-size:14px}
+.integrated-lesson .inline-lab th,.integrated-lesson .inline-lab td{font-size:14px;padding:4px 6px}
+.integrated-lesson .inline-lab .caption{font-size:13px}
+.integrated-lesson .inline-lab .math{font-size:22px;padding:8px}
+.integrated-lesson .inline-lab h2{font-size:17px;margin-top:4px!important}
+.integrated-lesson .source-equation{padding:7px 12px;margin:3px 0}
+.integrated-lesson .source-equation math{font-size:27px}
+.integrated-lesson .formula-panel{padding:7px 11px;margin:0}
+.integrated-lesson .formula-grid{gap:8px}
+.integrated-lesson .formula-cell+.formula-cell{padding-left:8px}
+.integrated-lesson .formula-expression{min-height:34px}
+.integrated-lesson .formula-expression math{font-size:23px}
+.integrated-lesson .formula-heading{font-size:11px;margin-bottom:4px}
+.integrated-lesson .formula-label{font-size:13px}
+.integrated-lesson .source-callout{font-size:17px;padding:7px 10px}
+.integrated-lesson .code-preview-body{font-size:15px;line-height:1.45}
+.integrated-lesson .code-line{grid-template-columns:31px minmax(0,1fr);gap:7px;padding-right:8px}
+.integrated-lesson .code-preview-header{font-size:12px;min-height:30px;padding:4px 8px}
+.integrated-lesson .source-code-raw{max-height:280px;overflow:auto}
+.integrated-lesson .source-code-options button{font-size:13px;min-height:28px;padding:4px 7px}
+.integrated-lesson .source-code-actions button{font-size:12px}
+.integrated-lesson[data-source-page="7"]{font-size:18px}
+.integrated-lesson[data-source-page="7"] h2{font-size:21px}
+.integrated-lesson[data-source-page="7"] .formula-grid{flex-direction:column;gap:4px}
+.integrated-lesson[data-source-page="7"] .formula-cell+.formula-cell{padding-left:0;border-left:0;border-top:1px solid #cfe5df;padding-top:4px}
+.integrated-lesson[data-source-page="7"] .formula-expression math{font-size:20px}
+.integrated-lesson[data-source-page="12"] .integrated-column{gap:5px}
+.integrated-lesson[data-source-page="12"] .source-vector-box{padding:9px}
+.integrated-lesson[data-source-page="12"] .source-bit-row span{font-size:17px}
+.integrated-lesson[data-source-page="12"] .inline-lab #plot svg{max-height:200px}
+.boundary-presets{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.boundary-presets .preset-label{font-size:15px;color:#54687e}
+.integrated-lesson .boundary-presets button{font-size:16px;min-height:31px;padding:4px 12px}
+.integrated-lesson .boundary-presets button[aria-pressed="true"]{background:#087f74;color:white;border-color:#087f74}
+.integrated-lesson[data-source-page="14"] .inline-lab canvas{max-height:330px}
+.integrated-lesson[data-source-page="19"]{font-size:18px}
+.integrated-lesson[data-source-page="19"] .inline-lab.narrow .lab-layout{grid-template-columns:minmax(0,.95fr) minmax(0,1fr);gap:10px;align-items:start}
+.integrated-lesson[data-source-page="19"] .inline-lab #index svg{max-height:160px}
+.integrated-lesson[data-source-page="21"] .source-table,.integrated-lesson[data-source-page="22"] .source-table,.integrated-lesson[data-source-page="26"] .source-table{margin:0;width:100%;font-size:15px}
+.integrated-lesson[data-source-page="22"] .source-equation math,.integrated-lesson[data-source-page="26"] .source-equation math{font-size:22px}
+.integrated-lesson[data-source-page="23"]{font-size:18px}
+.integrated-lesson[data-source-page="23"] .inline-lab.narrow #plot svg{max-height:160px}
+.integrated-lesson[data-source-page="23"] .inline-lab.narrow .lab-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 10px}
+.integrated-lesson[data-source-page="23"] .inline-lab.narrow .lab-controls>.controls,.integrated-lesson[data-source-page="23"] .inline-lab.narrow .lab-controls>#res{grid-column:1/-1}
+.integrated-lesson[data-source-page="24"]{font-size:18px}
+.integrated-lesson[data-source-page="25"]{font-size:18px}
+.integrated-lesson[data-source-page="27"] .source-code-split{grid-template-columns:minmax(0,1.4fr) minmax(0,.7fr)}
+.integrated-lesson[data-source-page="27"] .source-code-raw{max-height:300px}
+.integrated-lesson[data-source-page="29"]{font-size:16px}
+.integrated-lesson[data-source-page="29"] h2{font-size:20px}
+.integrated-lesson[data-source-page="29"] .source-code-raw{max-height:190px;font-size:13px}
+.integrated-lesson[data-source-page="29"] .source-equation math{font-size:19px}
+.integrated-lesson[data-source-page="29"] .source-callout{font-size:14px}
+.integrated-lesson[data-source-page="29"] .inline-lab.narrow .lab-layout{grid-template-columns:minmax(0,1fr);gap:8px}
+.integrated-lesson[data-source-page="29"] #plot{max-height:110px;overflow:auto}
+.integrated-lesson[data-source-page="29"] #data td,.integrated-lesson[data-source-page="29"] #data th{padding:2px 5px;font-size:12px}
+.integrated-lesson[data-source-page="29"] #res .stat strong{font-size:16px}
+.integrated-lesson[data-source-page="30"]{font-size:18px}
+.integrated-lesson[data-source-page="30"] .inline-lab.narrow #plot svg{max-height:180px}
+.integrated-lesson[data-source-page="30"] .formula-grid{flex-direction:column}
+.integrated-lesson[data-source-page="30"] .formula-cell+.formula-cell{border-left:0;border-top:1px solid #cfe5df;padding-left:0;padding-top:5px}
+@media(max-width:800px){
+ .integrated-lesson{font-size:16px}
+ .integrated-lesson h2{font-size:19px}
+ .integrated-columns,.integrated-columns.balanced,.integrated-columns.source-heavy,.integrated-columns.source-narrow,.integrated-columns.source-code-split,.integrated-columns.truth-and-model,.integrated-columns.training-split,.integrated-lesson[data-source-page="27"] .source-code-split{grid-template-columns:minmax(0,1fr);gap:12px}
+ .integrated-lesson .inline-lab{padding:9px;font-size:13px}
+ .integrated-lesson .inline-lab.narrow .lab-layout,.integrated-lesson[data-source-page="19"] .inline-lab.narrow .lab-layout{grid-template-columns:minmax(0,1fr)}
+ .integrated-lesson .inline-lab #plot svg,.integrated-lesson .inline-lab.narrow #plot svg,.integrated-lesson .inline-lab canvas,.integrated-lesson .inline-lab.narrow canvas{max-height:none}
+ .integrated-lesson .source-equation math,.integrated-lesson .formula-expression math{font-size:18px}
+ .integrated-lesson .source-callout{font-size:14px}
+ .integrated-lesson .code-preview-body{font-size:12px}
+ .integrated-lesson .inline-note{font-size:12px!important}
+ .integrated-lesson[data-source-page="7"],.integrated-lesson[data-source-page="19"],.integrated-lesson[data-source-page="23"],.integrated-lesson[data-source-page="24"],.integrated-lesson[data-source-page="25"],.integrated-lesson[data-source-page="30"]{font-size:15px}
+ .integrated-lesson[data-source-page="23"] .inline-lab.narrow .lab-controls{display:flex}
+}

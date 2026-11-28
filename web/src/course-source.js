@@ -1,5 +1,5 @@
 // Original lecture source, transcribed page by page from Lecture3.3-其他分类器.pptx, slides 1–30.
-// Source statements and original code are kept separate from supplemental teaching experiments.
+// Source statements and original code form the knowledge baseline; interactive elements are composed into the same slide.
 // Diagrams are web redraws, not the original embedded image files.
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const h=s=>'<h2>'+s+'</h2>';
@@ -100,10 +100,6 @@ export const sourceCodeVariants={
 sourceCodeVariants[29].push({...sourceCodeVariants[27][1],id:"init-original",label:"自定义模型 · 零初始化"},{...sourceCodeVariants[27][2],id:"randn-original",label:"Linear · 随机初始化"});
 export function sourceTitle(page){return pages[page]?.title||""}
 export function sourcePageHTML(page){return pages[page]?.body||""}
-export function setCourseMode(root,mode){
-  if(!root)return;const chosen=mode==="source"?"source":"experiment";root.dataset.courseMode=chosen;
-  root.querySelectorAll(".lab-body").forEach(el=>el.hidden=(el.classList.contains("course-source")?"source":"experiment")!==chosen);
-}
 function sourceHighlight(code){
   const keywordSet=new Set("False None True and as assert break class continue def elif else for from if import in is not or pass return try with while".split(" "));
   const builtinSet=new Set("range print sum len abs zip enumerate super".split(" "));
@@ -119,9 +115,153 @@ function sourceHighlight(code){
     return '<div class="code-line"><span class="code-num">'+(i+1)+'</span><code>'+result+esc(line.slice(last))+'</code></div>';
   }).join("");
 }
-export function mountCourseSource(root,page,mode="source"){
+
+// One lesson artboard: select the relevant teaching components and place them next
+// to their corresponding original definitions, equations, tables and code.
+// Existing DOM nodes are moved, not cloned: events, values and charts stay live.
+function composeCoursePage(node,lab,page){
+  node.classList.add("integrated-lesson");
+  if(!lab)return;
+  const original=Array.from(node.children);
+  const formula=lab.querySelector(".formula-panel");
+  const link=lab.querySelector(".code-lesson-link");
+  const labChildren=Array.from(lab.children).filter(el=>el!==formula&&el!==link);
+  const originalColumns=node.querySelector(":scope > .source-columns");
+  const left=originalColumns?.children[0],right=originalColumns?.children[1];
+  const children=el=>Array.from(el?.children||[]);
+  const element=(tag,cls,content)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(content!==undefined)e.textContent=content;return e};
+  const add=(target,items)=>items.flat(Infinity).filter(Boolean).forEach(n=>target.append(n));
+  const text=(value,cls="inline-note")=>element("p",cls,value);
+  const heading=value=>element("h3","inline-lab-heading",value);
+  const inline=(items,caption="",narrow=false)=>{
+    const box=element("section","inline-lab"+(narrow?" narrow":""));
+    if(caption)box.append(heading(caption));
+    add(box,items);return box;
+  };
+  const split=(a,b,cls="")=>{
+    const row=element("div","integrated-columns "+cls);
+    const l=element("div","integrated-column"),r=element("div","integrated-column");
+    add(l,a);add(r,b);row.append(l,r);return row;
+  };
+  const live=(title="",narrow=false,items=labChildren)=>inline(items,title,narrow);
+  const keep=items=>node.replaceChildren(...items.flat(Infinity).filter(Boolean));
+  const code=lab.querySelector(".code-preview");
+  const sourceMarker=node.querySelector(".source-code-switch");
+  const sourceWarning=node.querySelector(".source-callout.warning");
+  const foot=label=>text(label,"inline-note");
+  switch(page){
+    case 1: case 2: case 4: case 20:{
+      const cover=original[0];
+      keep([cover,live("",false)]);break;
+    }
+    case 3:
+      // The source overview contains all four columns. Do not repeat a shorter table.
+      keep(original);break;
+    case 5:{
+      // The real screenshot is not embedded; the historical context accompanies
+      // the functional co-purchase simulation rather than a fabricated screenshot.
+      keep([original[0],split([children(right).filter(x=>!x.matches(".source-callout")),foot("原课件为 Amazon 商品推荐页面截图；下方计算使用教学模拟数据。")],[live("商品共购实验",true),link],"source-narrow")]);break;
+    }
+    case 6:{
+      keep([original[0],original[1],foot("基于实例的学习：用已分类实例表示训练集，计算测试对象的邻近度，选取 k 个最近对象。"),live("改变属性，观察相似性如何变化")]);break;
+    }
+    case 7:{
+      // The algorithm is the original three prerequisites and three steps.
+      // The code is a supplement directly mapped to those steps, not a second page.
+      keep([split([children(left),formula],[heading("算法实现 · Python"),code,foot("计算距离 → 排序取前 k 项 → 多数投票")],"source-code-split")]);break;
+    }
+    case 8: case 9: case 10:{
+      const caption=page===8?"待分类五角星与两类已知样本":page===9?"K = 3：观察最近三个邻居":"K = 6：扩大邻域，观察投票变化";
+      keep([foot(caption+"。图中数据为原课件思想的可交互重绘。"),live("",false),formula,link]);break;
+    }
+    case 11:{
+      keep([split([children(left),foot("原图：P₁=(1,1)，P₂=(5,4)，欧氏距离 5，曼哈顿距离 7。")],[live("不同距离函数下的最近邻",true),link])]);break;
+    }
+    case 12:{
+      const vectors=children(originalColumns);
+      // The two original sparse-document vectors are preserved in place.
+      const leftLab=lab.querySelector(".lab-visual"),rightLab=lab.querySelector(".lab-controls");
+      keep([original[0],original[1],split([vectors,original.find(x=>x.matches(".source-callout")),foot("第一组 cos = 10/11；第二组 cos = 0。")],[formula,inline(children(rightLab),"改变向量长度",true),link],"balanced")]);break;
+    }
+    case 13:{
+      keep([split([children(left),formula,foot("调小 k，观察局部异常样本的影响；调大 k，观察不同类邻居被纳入。")],[live("K 的选择与局部性",true),link])]);break;
+    }
+    case 14:{
+      const kInput=lab.querySelector("#k");
+      const selector=element("div","boundary-presets");
+      selector.append(text("原图对照的四个邻居数","preset-label"));
+      const buttons=[1,3,5,9].map(k=>{
+        const b=element("button","preset-k","K = "+k);b.type="button";
+        b.addEventListener("click",()=>{kInput.value=String(k);kInput.dispatchEvent(new Event("input",{bubbles:true}))});
+        selector.append(b);return b;
+      });
+      const sync=()=>buttons.forEach((b,i)=>b.setAttribute("aria-pressed",String(Number(kInput.value)===[1,3,5,9][i])));
+      kInput?.addEventListener("input",sync);sync();
+      keep([selector,live("点击画布添加样本；选择 K 即时重算原图对应的决策边界"),foot("比较 k=1、3、5、9 的边界；数据为教学模拟。")]);break;
+    }
+    case 15:{
+      if(formula)formula.querySelector(".formula-cell")?.remove();
+      keep([split([original,formula],[live("米 / 厘米：同一对象，不同尺度",true),link])]);break;
+    }
+    case 16:{
+      keep([split([children(left),formula],[live("移动到任意位置，点击增加一个控制点",true)])]);break;
+    }
+    case 17:{
+      keep([split([original,formula],[live("共同评分项与邻近度的可比性",true)])]);break;
+    }
+    case 18:{
+      keep([original[0],split([original.slice(1),formula],[live("复制特征与高维距离",true),link])]);break;
+    }
+    case 19:{
+      keep([split([original,formula],[live("向量规模与索引结构",true),link],"source-heavy")]);break;
+    }
+    case 21:{
+      keep([original[0],split([children(left),original.find(x=>x.matches(".source-callout"))],[live("改变输入，观察黑箱输出",true)],"balanced")]);break;
+    }
+    case 22: case 26:{
+      const equations=original.filter(x=>x.matches(".source-equation"));
+      keep([split([children(left),equations,original.find(x=>x.matches(".source-callout"))],[live(page===22?"将黑箱拆开：权重、阈值和输出":"改变输入，执行前向推理",true),link],"truth-and-model")]);break;
+    }
+    case 23:{
+      keep([split([original[0],original[1],children(right)],[live("调整权重、阈值与输入",true),link],"balanced")]);break;
+    }
+    case 24:{
+      keep([original[0],split([children(left)],[live("硬阈值的跳变",true),foot("实验以分数 60 为阈值：令 z = score − 60，再用硬阈值函数分类。零点约定为正类；通用 sign(0) 可为 0。"),link],"source-heavy")]);break;
+    }
+    case 25:{
+      const eqs=original.filter(x=>x.matches(".source-equation"));
+      const example=lab.querySelector("table");
+      keep([split([original.filter(x=>!x.matches(".source-equation")),eqs],[inline([example],"数值验证：两种点积表达完全等价",true),link],"source-heavy")]);break;
+    }
+    case 27:{
+      // Show all three original variants in the same lesson; the bottom editor
+      // also offers the simplified runnable/locally executable example.
+      keep([original[0],original[1],split([sourceMarker],[formula,sourceWarning,foot("原课件各实现可在 Code 面板切换；PyTorch 需要本地环境。")],"source-code-split")]);break;
+    }
+    case 28:{
+      keep([split([original],[live("预测 → 比较 → 更新 → 再预测",true)],"source-heavy")]);break;
+    }
+    case 29:{
+      const sourceNotes=children(right);
+      // The data table, controls, loss curve and original function are visible
+      // together; compact notes above the two columns preserve the learning rule.
+      const trainCode=sourceMarker;
+      keep([original[0],split([trainCode,sourceNotes],[live("用同一学习规则逐样本训练",true),link],"training-split")]);break;
+    }
+    case 30:{
+      if(formula)formula.querySelector(".formula-cell")?.remove();
+      keep([split([original,formula],[live("误分类时实际更新参数",true),link],"source-heavy")]);break;
+    }
+    default:
+      keep([original,live("",false),formula,link]);
+  }
+  lab.remove();
+}
+
+export function mountCourseSource(root,page){
   if(!root||!pages[page])return;
   root.querySelector(".course-source")?.remove();
+  const lab=root.querySelector(":scope > .lab-body");
   const node=document.createElement("div");node.className="lab-body course-source";node.dataset.sourcePage=String(page);
   node.innerHTML=pages[page].body;
   const marker=node.querySelector(".source-code-switch");
@@ -137,5 +277,5 @@ export function mountCourseSource(root,page,mode="source"){
     edit.addEventListener("click",()=>document.querySelector(".workbench")?.dispatchEvent(new CustomEvent("lesson:open-code",{detail:{variant:variants[selected].id}})));
     actions.append(edit);preview.append(code);marker.append(buttons,preview,actions);show(0);
   }
-  root.append(node);setCourseMode(root,mode);
+  composeCoursePage(node,lab,page);root.append(node);
 }

@@ -18,7 +18,7 @@ function priorScene(host,page){
  bayesFormula(host,77);draw();return ()=>steps.stop();
 }
 function loanScene(host,page){
- const s=stageExt(host,"贷款记录 · 原课件训练集");let home=page===91?"Yes":"No",marriage=page===90?"Married":"Divorced",income=120,alpha=page===92?1:0,drop=page===91,include=[page!==90,page!==90||true,page!==89&&page!==90],phase=page===80?0:2,repeat=false;
+ const s=stageExt(host,"贷款记录 · 原课件训练集");let home=page===91?"Yes":"No",marriage=page===90?"Married":"Divorced",income=120,alpha=page===92?1:0,drop=page===91,include=[page!==90,true,page!==89&&page!==90],phase=page===80?0:2,repeat=false;
  const steps=stepsExt(s.controls,["观察记录","计算条件概率","后验比较"],n=>{phase=n;draw()});
  chooseExt(s.controls,"有房",["Yes","No"],home,v=>{home=v;draw()});chooseExt(s.controls,"婚姻",["Single","Married","Divorced"],marriage,v=>{marriage=v;draw()});rangeExt(s.controls,"收入 (K)",60,220,5,income,v=>{income=v;draw()});
  ["使用有房","使用婚姻","使用收入"].forEach((l,j)=>checkboxExt(s.controls,l,include[j],v=>{include[j]=v;draw()}));

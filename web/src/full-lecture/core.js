@@ -11,9 +11,9 @@ export function rangeExt(host,label,min,max,step,value,fn){
   const row=E("label","ext-range"),name=E("span","ext-range-name",label),out=E("output","ext-range-value",fmtExt(value,3)),input=E("input");
   input.type="range";Object.assign(input,{min,max,step,value});input.setAttribute("aria-label",label);
   row.append(name,out,input);host.append(row);
-  const emit=()=>{out.textContent=fmtExt(+input.value,3);input.style.setProperty("--range-progress",((+input.value-min)/(max-min||1)*100)+"%");fn(+input.value)};
+  const emit=()=>{out.textContent=fmtExt(+input.value,3);input.style.setProperty("--range-progress",((+input.value-(+input.min))/((+input.max)-(+input.min)||1)*100)+"%");fn(+input.value)};
   input.addEventListener("input",emit);input.style.setProperty("--range-progress",((value-min)/(max-min||1)*100)+"%");
-  return {input,get value(){return +input.value},set(v,notify=true){input.value=v;out.textContent=fmtExt(+input.value,3);input.style.setProperty("--range-progress",((+input.value-min)/(max-min||1)*100)+"%");if(notify)emit()}};
+  return {input,get value(){return +input.value},set(v,notify=true){input.value=v;out.textContent=fmtExt(+input.value,3);input.style.setProperty("--range-progress",((+input.value-(+input.min))/((+input.max)-(+input.min)||1)*100)+"%");if(notify)emit()}};
 }
 export function chooseExt(host,label,opts,current,fn){
   const group=E("div","ext-choice");group.setAttribute("role","group");group.setAttribute("aria-label",label);

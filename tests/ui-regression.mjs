@@ -35,7 +35,7 @@ for(const version of ["static","react"]){
     const page=await browser.newPage({viewport:size});
     const errors=[];page.on("pageerror",e=>errors.push(e.message));
     await page.goto(url+"#p1");
-    for(let n=1;n<=30;n++){
+    for(let n=1;n<=(version==="react"?152:30);n++){
       try{
         await jump(page,n);
         await page.waitForFunction(n=>location.hash==="#p"+n&&document.querySelector(".lab-body:not([hidden])")?.children.length>0,n);
@@ -56,6 +56,7 @@ for(const version of ["static","react"]){
         }
         assert(await page.locator(".course-source.integrated-lesson:not([hidden])").getAttribute("data-source-page")===String(n),"integrated lecture missing");
         assert(await page.locator(".experiment > .lab-body").count()===1,"separate lesson bodies remain");
+        if(n>30){assert(await page.locator(".extended-lesson[data-status=interactive]").count()===1,"extended page is not interactive");assert(await page.locator(".ext-graphic").count()===1,"missing visual scene");assert(await page.locator(".ext-controls button,.ext-controls input").count()>0,"missing teaching controls");assert(await page.locator(".chapter-preview").count()===0,"placeholder still present");}
         if(size.width===1440)await page.screenshot({path:"test-results/"+version+"-integrated-"+String(n).padStart(2,"0")+".png"});
         checks++;
       }catch(e){failures.push(version+" "+size.width+"x"+size.height+" slide "+n+": "+e.message)}
@@ -173,7 +174,7 @@ for(const version of ["static","react"]){
 }
 
 // Real chapter HTML entries and shared shell navigation.
-// This checks the architecture, not the still-unfinished extended slide quality.
+// Chapter routing and source-aligned interactive scenes.
 const chapterRanges=[{"slug":"intro","title":"导论","start":1,"end":3},{"slug":"knn","title":"最近邻分类器","start":4,"end":19},{"slug":"ann","title":"人工神经网络","start":20,"end":50},{"slug":"svm","title":"支持向量机","start":51,"end":75},{"slug":"bayes","title":"贝叶斯分类器","start":76,"end":101},{"slug":"ensemble","title":"集成学习","start":102,"end":125},{"slug":"evaluation","title":"类不平衡与评估","start":126,"end":150},{"slug":"summary","title":"全章总结","start":151,"end":152}];
 const chapterPage=await browser.newPage({viewport:{width:1440,height:900}});
 try{
@@ -192,10 +193,25 @@ try{
   assert(await chapterPage.evaluate(()=>window.__chapterSession)==="preserved","cross-chapter navigation reloaded the shell");
   await chapterPage.reload();await chapterPage.waitForFunction(()=>document.querySelector("#experiment")?.dataset.renderedPage==="51");
   await jump(chapterPage,152);assert(chapterPage.url().includes("/chapters/summary/#p152"),"final page missing");
-  console.log("Eight chapter entries, direct reload and cross-chapter navigation: passed");
+
+  // Actual content checks beyond route availability.
+  await jump(chapterPage,33);await chapterPage.getByRole("button",{name:"尝试分类",exact:true}).click();assert((await chapterPage.locator(".ext-feedback").innerText()).includes("/4"),"XOR evaluation missing");
+  await jump(chapterPage,35);await chapterPage.getByRole("button",{name:"下一步 →",exact:true}).click();await chapterPage.getByRole("button",{name:"下一步 →",exact:true}).click();assert((await chapterPage.locator(".ext-feedback").innerText()).includes("4/4"),"XOR hidden map not separable");
+  await jump(chapterPage,44);assert((await chapterPage.locator(".ext-feedback").innerText()).includes("0.25"),"sigmoid derivative wrong");
+  await jump(chapterPage,57);await chapterPage.getByRole("button",{name:"寻找最大间隔",exact:true}).click();assert((await chapterPage.locator(".ext-feedback").innerText()).includes("单侧最小间隔"),"margin not computed");
+  await jump(chapterPage,88);assert((await chapterPage.locator(".ext-feedback").innerText()).includes("No"),"loan prediction missing");
+  await jump(chapterPage,91);assert((await chapterPage.locator(".ext-feedback").innerText()).includes("未定义"),"zero probability failure not represented");
+  await jump(chapterPage,109);await chapterPage.getByRole("button",{name:"抽下一次",exact:true}).click();assert((await chapterPage.locator(".ext-feedback").innerText()).includes("已抽取"),"bootstrap step missing");
+  await jump(chapterPage,117);assert((await chapterPage.locator(".ext-feedback").innerText()).includes("10/10"),"original bagging ensemble mismatch");
+  await jump(chapterPage,124);await chapterPage.getByRole("button",{name:"训练下一轮",exact:true}).click();assert(await chapterPage.locator(".ext-table").count()>0,"boosting table missing");
+  await jump(chapterPage,134);assert((await chapterPage.locator(".ext-graphic").innerText()).includes("18.18%"),"F1 example incorrect");
+  await jump(chapterPage,146);await chapterPage.getByRole("button",{name:"全正",exact:true}).click();assert((await chapterPage.locator(".ext-feedback").innerText()).includes("100%"),"ROC endpoint wrong");
+  await jump(chapterPage,149);assert((await chapterPage.locator(".ext-feedback").innerText()).includes("4900")&&(await chapterPage.locator(".ext-feedback").innerText()).includes("6850"),"original cost example mismatch");
+  await jump(chapterPage,44);await chapterPage.getByRole("button",{name:"< > Python 代码 ↗",exact:true}).click();await chapterPage.getByRole("textbox",{name:"Python 代码编辑器"}).waitFor();assert((await chapterPage.getByRole("textbox",{name:"Python 代码编辑器"}).inputValue()).includes("exp"),"extended editor unavailable");
+  console.log("Eight chapter entries, all extended scenes and representative calculations: passed");
 }catch(e){failures.push("chapter routing: "+e.message)}finally{await chapterPage.close()}
 
 }finally{await browser.close();server.close()}
-console.log("Layout checks completed:",checks,"/ 180");
+console.log("Layout checks completed:",checks,"/ 546");
 for(const failure of failures)console.error(failure);
 if(failures.length)process.exitCode=1;

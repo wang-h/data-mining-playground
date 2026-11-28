@@ -642,3 +642,99 @@ a{color:var(--green);text-decoration:underline;text-underline-offset:3px}
 .chapter-source-table table{min-width:100%;width:max-content}
 .chapter-source-table td,.chapter-source-table th{padding:5px 8px;font-size:15px}
 @media(max-width:800px){.chapter-source-scroll{max-height:none}.chapter-source-text{font-size:15px}.chapter-preview-status{font-size:12px}.chapter-source-table td,.chapter-source-table th{font-size:11px}}
+
+/* Extended chapter scenes: original course content, calculation and motion on one artboard. */
+.extended-lesson{font-size:17px;gap:0;width:100%}
+.ext-lesson-grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:22px;width:100%;align-items:start}
+.ext-main-column,.ext-knowledge{min-width:0}
+.ext-main-column{display:flex;flex-direction:column;gap:6px}
+.ext-visual{min-width:0;display:flex;flex-direction:column;gap:7px;border:1px solid #dce5ed;border-radius:8px;background:#fbfdfe;padding:10px 12px}
+.ext-visual-title,.ext-knowledge-title{font-size:16px;line-height:1.35;font-weight:700;color:#087f74}
+.ext-graphic{min-width:0;max-height:278px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;background:#fff;border:1px solid #e1e7ee;border-radius:5px;padding:4px}
+.experiment .ext-svg{border:0;border-radius:0;background:none;width:100%;height:auto;max-height:255px;touch-action:auto}
+.ext-graphic .ext-svg{display:block;margin:0 auto}
+.ext-controls{display:flex;flex-wrap:wrap;align-items:center;gap:5px 8px;font-size:13px}
+.experiment .ext-controls button,.experiment .ext-code-link{font-size:13px;padding:4px 8px;min-height:28px;line-height:1.3;white-space:nowrap}
+.ext-controls .ext-choice{display:flex;align-items:center;flex-wrap:wrap;gap:3px}
+.ext-choice-label{font-size:12px;font-weight:650;color:#526b80;margin-right:4px}
+.ext-controls .ext-range{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 5px;flex:1 1 170px;min-width:135px;max-width:250px}
+.ext-range-name{font-size:12px;font-weight:600;color:#465d71}
+.ext-range-value{font-size:12px;font-weight:700;color:#087f74;tabular-nums:tabular-nums}
+.ext-controls .ext-range input{grid-column:1/-1;margin:0;height:19px}
+.ext-controls .ext-check{font-size:12px!important;padding:4px 6px!important;gap:4px!important}
+.ext-controls .ext-check input{width:15px;height:15px}
+.ext-stepper{width:100%;display:flex;flex-direction:column;gap:4px}
+.ext-step-chips,.ext-step-actions{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.experiment .ext-step{font-size:12px;min-height:27px;padding:4px 7px;border-color:#dfe7ee;background:#f1f5f8;color:#607487}
+.experiment .ext-step.active{background:#087f74;border-color:#087f74;color:white}
+.ext-step-count{font-size:11px;color:#6d8091;margin-left:auto}
+.ext-feedback{display:flex;flex-direction:column;gap:4px}
+.ext-facts{display:flex;flex-wrap:wrap;gap:5px}
+.ext-fact{flex:1 1 82px;min-width:0;background:#f0f5f8;border:1px solid #e1e9ef;border-radius:5px;padding:4px 7px}
+.ext-fact small{display:block;font-size:11px;color:#627589}
+.ext-fact strong{display:block;font-size:18px;line-height:1.25;color:#24374a;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.ext-feedback-text,.ext-note{font-size:13px!important;line-height:1.45!important;margin:0!important;color:#52677b}
+.ext-formula{display:flex;flex-direction:column;gap:2px;padding:7px 10px;background:#f1f8f6;border-left:3px solid #087f74;border-radius:5px;min-width:0}
+.ext-formula-label{font-size:12px;font-weight:650;color:#087f74}
+.ext-formula-math{overflow-x:auto;max-width:100%;text-align:center}
+.ext-formula math{font-size:21px;color:#234251}
+.ext-knowledge{border-left:1px solid #dce5ed;display:flex;flex-direction:column;gap:8px;padding-left:16px;min-height:0}
+.ext-knowledge-title{border-bottom:1px solid #e1e8ef;padding:2px 0 7px}
+.ext-knowledge-scroll{max-height:420px;min-width:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-right:6px;overflow-wrap:anywhere}
+.ext-explain{font-size:17px!important;line-height:1.6!important;color:#24374a;margin:0 0 10px!important}
+.ext-original-heading{font-size:13px;font-weight:700;color:#73869a;border-top:1px solid #e4eaf0;padding-top:8px;margin:8px 0}
+.ext-source-paragraph{font-size:16px;line-height:1.55;white-space:pre-wrap;margin:0 0 8px}
+.ext-source-table{overflow:auto;margin:5px 0;max-width:100%}
+.ext-source-table table{min-width:100%;width:max-content}
+.ext-source-table td,.ext-source-table th{font-size:13px!important;padding:4px 6px!important}
+.ext-knowledge-foot{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.ext-provenance{font-size:10px;line-height:1.3;color:#8795a5}
+.experiment .ext-code-link{font-family:ui-monospace,SFMono-Regular,monospace;font-size:12px;background:#e7f2ef;color:#087f74;border-color:#c4e2d9}
+.ext-table{width:100%;border-collapse:collapse;font-size:13px!important;line-height:1.35}
+.experiment .ext-table td,.experiment .ext-table th{font-size:13px;padding:3px 6px;border:1px solid #e0e7ed;text-align:center}
+.experiment .ext-table th{color:#314e66;background:#e9f0f5;font-weight:650}
+.ext-table tr.ext-current-row{background:#dceee7;color:#087f74}
+.ext-table .ext-match{background:#e0f0e9;color:#087f74;font-weight:700}
+.ext-positive{color:#b5751c;font-weight:700}.ext-negative{color:#1773a6;font-weight:700}
+.ext-small-scroll{max-height:140px;overflow:auto;scrollbar-width:thin}
+.ext-loan-grid,.ext-animal-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:8px;align-items:start}
+.ext-loan-grid .ext-table td,.ext-loan-grid .ext-table th,.ext-animal-grid .ext-table td,.ext-animal-grid .ext-table th{font-size:11px;padding:3px 3px}
+.ext-loan-factors{display:flex;flex-direction:column;gap:6px;font-size:12px;min-width:0}
+.ext-loan-factors strong{font-size:13px}
+.ext-prob-bars,.ext-confusion-bars{display:flex;flex-direction:column;gap:7px}
+.ext-prob-row{display:grid;grid-template-columns:65px minmax(0,1fr) 67px;gap:7px;align-items:center;font-size:12px}
+.ext-prob-track{height:9px;background:#e4eaf0;border-radius:4px;overflow:hidden}
+.ext-prob-track i{display:block;height:100%;background:#087f74;border-radius:4px;transition:width .25s ease}
+.ext-prob-row b{text-align:right;font-variant-numeric:tabular-nums;font-size:12px}
+.ext-confusion-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:center}
+.ext-confusion-matrix{display:grid;grid-template-columns:74px repeat(2,minmax(0,1fr));gap:3px;font-size:12px;align-items:stretch}
+.ext-matrix-axis{display:flex;align-items:center;justify-content:center;text-align:center;padding:4px;background:#e9eff4;color:#4f6578;border-radius:3px;font-size:11px;font-weight:650}
+.ext-matrix-cell{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:55px;padding:5px;background:#e0f0e8;border-radius:4px;color:#176d5c}
+.ext-matrix-cell.bad{background:#fae6d9;color:#a95d35}
+.ext-matrix-cell strong{font-size:24px;line-height:1.05;font-variant-numeric:tabular-nums}.ext-matrix-cell small{font-size:11px}
+.ext-cost-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ext-cost-card{border:1px solid #e1e7ee;border-radius:6px;padding:7px;min-width:0}
+.ext-cost-card.winner{border:2px solid #87c5b7;background:#f2faf7}
+.ext-cost-card h3{font-size:15px;color:#2a4c60;margin:0 0 4px}
+.ext-cost-card .ext-confusion-matrix{grid-template-columns:58px repeat(2,minmax(0,1fr))}
+.ext-cost-card .ext-matrix-cell{min-height:42px}
+.ext-cost-card .ext-matrix-cell strong{font-size:19px}
+.ext-cost-formula{font-size:11px;margin:6px 0;overflow-wrap:anywhere}
+.ext-cost-number{font-size:14px;color:#087f74}
+.ext-next-lecture{font-size:15px;color:#087f74;font-weight:650}
+.ext-training-plot{max-height:175px;overflow:hidden}.ext-training-plot .ext-svg{max-height:175px}
+.ext-reveal{animation:slideReveal .36s ease-out both}
+.ext-bar-grow{animation:extBar .45s ease-out both}
+@keyframes extBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media(max-width:800px){
+ .ext-lesson-grid{grid-template-columns:minmax(0,1fr);gap:12px}
+ .ext-knowledge{border-left:0;padding-left:0;border-top:1px solid #dce5ed;padding-top:8px}
+ .ext-knowledge-scroll{max-height:none}
+ .ext-graphic{max-height:none}
+ .experiment .ext-svg{max-height:none}
+ .ext-controls .ext-range{max-width:none}
+ .ext-source-paragraph,.ext-explain{font-size:14px!important}
+ .ext-formula math{font-size:17px}
+ .ext-confusion-layout,.ext-loan-grid,.ext-animal-grid,.ext-cost-layout{grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){.ext-reveal,.ext-bar-grow{animation:none!important}.ext-prob-track i{transition:none}}

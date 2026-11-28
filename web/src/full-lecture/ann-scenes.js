@@ -2,7 +2,7 @@ import {E,stageExt,rangeExt,chooseExt,buttonExt,checkboxExt,stepsExt,svgExt,txtE
 const {r,i,n,o,frac,sup,sub,par}=M;
 const eq=o("="),plus=o("+"),minus=o("−");
 const sigmoid=z=>1/(1+Math.exp(-z)),relu=z=>Math.max(0,z);
-const xs=Array.from({length:8},(_,j)=>[(j>>2)&1,(j>>1)&1,j&1]),ys=xs.map(x=>x.reduce((s,v)=>s+v,0)>=2?1:-1);
+const xs=[[1,0,0],[1,0,1],[1,1,0],[1,1,1],[0,0,1],[0,1,0],[0,1,1],[0,0,0]],ys=xs.map(x=>x.reduce((s,v)=>s+v,0)>=2?1:-1);
 function traceTrain(eta,epochs=6){
  let w=[0,0,0],b=0,trace=[{w:w.slice(),b,epoch:0,errors:0,idx:-1}];
  for(let epoch=1;epoch<=epochs;epoch++){
@@ -19,7 +19,7 @@ function neuralTraining(host,page){
   const trace=traceTrain(eta),cur=trace[step],series=trace.slice(0,step+1),co=[C.ink,C.blue,C.orange,C.green],vals=trace.flatMap(v=>[v.b,...v.w]),lo=Math.min(-.5,...vals),hi=Math.max(.5,...vals),map=plotFrameExt({xMin:0,xMax:48,yMin:lo,yMax:hi,xlabel:"处理样本次数",ylabel:"权重",height:150});
   let art=map.s;for(let j=0;j<4;j++){art+='<path d="'+series.map((v,k)=>(k?"L":"M")+map.px(k)+" "+map.py([v.b,...v.w][j])).join(" ")+'" stroke="'+co[j]+'" stroke-width="2.5" fill="none"/>'+txtExt(85+j*140,12,["b","w₁","w₂","w₃"][j],'fill="'+co[j]+'" font-weight="700"')}
   const plot=E("div","ext-training-plot");plot.innerHTML=svgExt(art,"0 0 620 220","参数轨迹");s.graphic.replaceChildren(plot,tableExt(["输入","真实","当前预测"],xs.map((x,j)=>[x.join(" "),ys[j],cur.w.reduce((a,v,k)=>a+v*x[k],cur.b)>=-1e-10?1:-1]),{active:cur.idx}));
-  feedbackExt(s,step?"本轮样本 "+(cur.idx+1)+"：e = "+cur.e+"；"+(cur.e?"更新参数。":"参数保持。"):"从零初始化；按第29页示例的样本顺序重算。",[["Epoch",cur.epoch],["b",fmtExt(cur.b)],["w",cur.w.map(v=>fmtExt(v)).join(" / ")]]);
+  feedbackExt(s,step?"本轮样本 "+(cur.idx+1)+"：e = "+cur.e+"；"+(cur.e?"更新参数。":"参数保持。"):"按原课件第31页的八个样本顺序、从零初始化重算。",[["Epoch",cur.epoch],["b",fmtExt(cur.b)],["w",cur.w.map(v=>fmtExt(v)).join(" / ")]]);
  }
  formulaExt(host,"感知机更新",r(sup(i("w"),o("′")),eq,i("w"),plus,i("λ"),par(r(i("y"),minus,i("ŷ"))),i("x")));draw();return ()=>steps.stop();
 }
@@ -92,6 +92,22 @@ function capacityScene(host,page){
  function solve(A,b){let a=A.map((r,j)=>[...r,b[j]]);for(let k=0;k<a.length;k++){let best=k;for(let j=k+1;j<a.length;j++)if(Math.abs(a[j][k])>Math.abs(a[best][k]))best=j;[a[k],a[best]]=[a[best],a[k]];let d=a[k][k]||1e-10;for(let l=k;l<=a.length;l++)a[k][l]/=d;for(let j=0;j<a.length;j++)if(j!==k){let q=a[j][k];for(let l=k;l<=a.length;l++)a[j][l]-=q*a[k][l]}}return a.map(r=>r.at(-1))}
  function draw(){if(page===50){const rng=seededExt(seed),mask=Array.from({length:10},()=>training&&rng()<prob?0:1);let art="";mask.forEach((m,j)=>{let y=27+j*23;art+=circleExt(110,y,9,m?C.blue:"#cad4dd")+lineExt(122,y,450,137,m?C.blue:"#e0e5ea",'opacity="'+(m?.5:.25)+'"')+txtExt(80,y+4,m?"1":"0")});art+=circleExt(460,137,22,C.green)+txtExt(460,141,"Σ",'fill="white" font-weight="700"')+txtExt(306,18,training?"训练：随机失活":"推理：全部保留");s.graphic.innerHTML=svgExt(art,"0 0 620 265","Dropout 掩码");feedbackExt(s,"训练时激活按1/(1−p)缩放；推理关闭 Dropout。预训练提供可迁移初始化。",[["保留单元",mask.reduce((a,b)=>a+b,0)+"/10"],["单元缩放",training?fmtExt(1/(1-prob)):1]])}else{const rng=seededExt(13),train=Array.from({length:11},(_,j)=>{const x=-1+j/5;return [x,Math.sin(3*x)*.6+(rng()-.5)*.45]}),A=Array.from({length:degree+1},(_,i)=>Array.from({length:degree+1},(_,j)=>train.reduce((s,p)=>s+p[0]**(i+j),0)+(i===j?1e-8:0))),B=A.map((_,i)=>train.reduce((s,p)=>s+p[1]*p[0]**i,0)),w=solve(A,B),f=x=>w.reduce((s,v,j)=>s+v*x**j,0),map=plotFrameExt({xMin:-1,xMax:1,yMin:-1.3,yMax:1.3,xlabel:"x",ylabel:"y",height:220});let art=map.s+curveExt(x=>.6*Math.sin(3*x),[-1,1],map,C.gray,'stroke-dasharray="4 3"')+curveExt(f,[-1,1],map,C.green);train.forEach(([x,y])=>art+=circleExt(map.px(x),map.py(y),5,C.blue));s.graphic.innerHTML=svgExt(art,"0 0 620 295","容量与泛化");const mse=train.reduce((s,[x,y])=>s+(f(x)-y)**2,0)/train.length,val=Array.from({length:41},(_,j)=>-1+j/20).reduce((s,x)=>s+(f(x)-.6*Math.sin(3*x))**2,0)/41;feedbackExt(s,"多项式回归模拟容量变化，不是实际训练 MLP。",[["训练 MSE",fmtExt(mse,5)],["参考 MSE",fmtExt(val,5)]])}}draw();
 }
+
+function planeScene(host){
+ const s=stageExt(host,"三维输入空间中的线性分类平面");let w=[.4,.4,.2],b=-.5;
+ for(let j=0;j<3;j++)rangeExt(s.controls,"权重 w"+(j+1),-.8,1,.05,w[j],v=>{w[j]=v;draw()});rangeExt(s.controls,"偏置 b",-1.5,.5,.05,b,v=>{b=v;draw()});
+ const project=([x,y,z])=>[100+x*250+y*150,225-x*45-y*80-z*145],edges=[];
+ const verts=Array.from({length:8},(_,j)=>[(j>>2)&1,(j>>1)&1,j&1]);
+ verts.forEach((p,j)=>verts.forEach((q,k)=>{if(k>j&&p.filter((v,i)=>v!==q[i]).length===1)edges.push([p,q])}));
+ const score=p=>p.reduce((v,x,j)=>v+w[j]*x,b);
+ function draw(){let art="";edges.forEach(([p,q])=>art+=lineExt(...project(p),...project(q),"#a7bac8",'stroke-dasharray="4 3"'));
+ const inter=[];for(const [p,q] of edges){const a=score(p),c=score(q);if(a*c<=0&&Math.abs(a-c)>1e-10){const t=a/(a-c),u=p.map((v,j)=>v+t*(q[j]-v));if(!inter.some(v=>Math.hypot(...u.map((x,j)=>x-v[j]))<1e-5))inter.push(u)}}
+ if(inter.length>=3){const projected=inter.map(project),cx=projected.reduce((s,p)=>s+p[0]/projected.length,0),cy=projected.reduce((s,p)=>s+p[1]/projected.length,0);projected.sort((a,b)=>Math.atan2(a[1]-cy,a[0]-cx)-Math.atan2(b[1]-cy,b[0]-cx));art+='<polygon points="'+projected.map(p=>p.join(",")).join(" ")+'" fill="#69ad9b" fill-opacity=".35" stroke="#087f74" stroke-width="2.5" class="ext-reveal"/>'}
+ let correct=0;xs.forEach((p,j)=>{const [x,y]=project(p),pred=score(p)>=-1e-10?1:-1;correct+=pred===ys[j];art+=circleExt(x,y,7,ys[j]===1?C.blue:C.orange,'stroke="white" stroke-width="2"')+txtExt(x,y-11,p.join(""),'font-size="10"');if(pred!==ys[j])art+=circleExt(x,y,11,"none",'stroke="#bd5456" stroke-width="2"')});
+ art+=txtExt(520,25,"蓝：+1  橙：−1",'font-weight="700"');s.graphic.innerHTML=svgExt(art,"0 0 620 260","立方体中的感知机分割平面");feedbackExt(s,"半透明区域是 wᵀx+b=0 与立方体的真实交面，红环表示误分类。",[["正确",correct+"/8"],["w",w.map(v=>fmtExt(v,2)).join(" / ")],["b",fmtExt(b,2)]])}
+ formulaExt(host,"线性超平面",'<mrow><msup><mi>w</mi><mi>T</mi></msup><mi>x</mi><mo>+</mo><mi>b</mi><mo>=</mo><mn>0</mn></mrow>');draw();
+}
+
 export function renderAnn(host,plan){
- switch(plan.scene){case "perceptron":return neuralTraining(host,plan.page);case "xor":case "xor-network":return xorScene(host,plan.page);case "network":case "backprop":return networkScene(host,plan.page);case "features":return featureScene(host,plan.page);case "activation":return activationScene(host,plan.page);case "gradient":return gradientScene(host,plan.page);case "architecture":return architectureScene(host);case "regularization":case "dropout":return capacityScene(host,plan.page);default:throw Error("Unknown ANN scene "+plan.scene)}
+ switch(plan.scene){case "perceptron":return plan.page===32?planeScene(host):neuralTraining(host,plan.page);case "xor":case "xor-network":return xorScene(host,plan.page);case "network":case "backprop":return networkScene(host,plan.page);case "features":return featureScene(host,plan.page);case "activation":return activationScene(host,plan.page);case "gradient":return gradientScene(host,plan.page);case "architecture":return architectureScene(host);case "regularization":case "dropout":return capacityScene(host,plan.page);default:throw Error("Unknown ANN scene "+plan.scene)}
 }

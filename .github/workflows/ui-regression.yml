@@ -1,4 +1,4 @@
-name: UI regression (legacy slides and chapter routing)
+name: UI regression (152 slides and chapter routing)
 on:
   push:
     branches: [main, full-lecture-152]
@@ -8,7 +8,7 @@ permissions:
 jobs:
   browser:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

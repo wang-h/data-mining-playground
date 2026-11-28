@@ -35,13 +35,15 @@ for(const version of ["static","react"]){
     const page=await browser.newPage({viewport:size});
     const errors=[];page.on("pageerror",e=>errors.push(e.message));
     await page.goto(url+"#p1");
+    for(const mode of ["课程正文","交互实验"]){
+    await page.getByRole("button",{name:mode,exact:true}).click();
     for(let n=1;n<=30;n++){
       try{
         await jump(page,n);
-        await page.waitForFunction(n=>location.hash==="#p"+n&&document.querySelector(".lab-body")?.children.length>0,n);
+        await page.waitForFunction(n=>location.hash==="#p"+n&&document.querySelector(".lab-body:not([hidden])")?.children.length>0,n);
         await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(r)))));
         const info=await page.evaluate(()=>{
-          const st=document.querySelector(".slidewrap"),sl=document.querySelector(".slide"),lab=document.querySelector(".experiment"),body=document.querySelector(".lab-body"),d=document.querySelector(".dock");
+          const st=document.querySelector(".slidewrap"),sl=document.querySelector(".slide"),lab=document.querySelector(".experiment"),body=document.querySelector(".lab-body:not([hidden])"),d=document.querySelector(".dock");
           const r=x=>{const t=x.getBoundingClientRect();return {x:t.x,y:t.y,width:t.width,height:t.height,right:t.right,bottom:t.bottom}};
           return {stage:r(st),slide:r(sl),lab:r(lab),body:r(body),dock:r(d),viewport:innerWidth,docWidth:document.documentElement.scrollWidth}
         });
@@ -54,9 +56,11 @@ for(const version of ["static","react"]){
           assert(info.body.y>=info.lab.y-2&&info.body.bottom<=info.lab.bottom+3,"experiment vertical overflow");
           assert(info.body.x>=info.lab.x-2&&info.body.right<=info.lab.right+3,"experiment horizontal overflow");
         }
-        if(size.width===1440)await page.screenshot({path:"test-results/"+version+"-"+String(n).padStart(2,"0")+".png"});
+        if(mode==="课程正文")assert(await page.locator(".course-source:not([hidden])").getAttribute("data-source-page")===String(n),"original lecture page missing");
+        if(size.width===1440)await page.screenshot({path:"test-results/"+version+"-"+(mode==="课程正文"?"source":"lab")+"-"+String(n).padStart(2,"0")+".png"});
         checks++;
       }catch(e){failures.push(version+" "+size.width+"x"+size.height+" slide "+n+": "+e.message)}
+    }
     }
     if(size.width===1440){
       try{
@@ -71,7 +75,7 @@ for(const version of ["static","react"]){
         const h0=await page.locator(".dockbody").evaluate(e=>e.getBoundingClientRect().height);
         await page.mouse.move(db.x+db.width/2,db.y+db.height/2);await page.mouse.down();await page.mouse.move(db.x+db.width/2,db.y+db.height/2-75,{steps:8});await page.mouse.up();
         const h1=await page.locator(".dockbody").evaluate(e=>e.getBoundingClientRect().height);assert(h1>h0+40,"dock height did not increase");
-        await page.reload();await page.waitForFunction(()=>parseFloat(getComputedStyle(document.querySelector(".workbench")).getPropertyValue("--sidebar-width"))>280);
+        await page.reload();await page.getByRole("button",{name:"交互实验",exact:true}).click();await page.waitForFunction(()=>parseFloat(getComputedStyle(document.querySelector(".workbench")).getPropertyValue("--sidebar-width"))>280);
         assert(Math.abs(await page.locator(".dockbody").evaluate(e=>e.getBoundingClientRect().height)-h1)<3,"dock height not persisted");
         await side.dblclick();await dock.dblclick();
         // Select menus must be visible, outside slide clipping, and update data.
@@ -98,7 +102,7 @@ for(const version of ["static","react"]){
         assert((await page.locator(".editor-paint").textContent()).includes("classroom draft"),"live highlighting not updated");
         await editor.press("End");await editor.press("Tab");
         const edited=await editor.inputValue();assert(edited.includes("classroom draft"),"edit was lost");
-        await page.reload();await page.getByText("Code / 代码",{exact:true}).click();
+        await page.reload();await page.getByRole("button",{name:"交互实验",exact:true}).click();await page.getByText("Code / 代码",{exact:true}).click();
         await editor.waitFor();assert(await editor.inputValue()===edited,"code draft not restored");
         await page.getByRole("button",{name:"恢复原始代码"}).click();assert(await editor.inputValue()===original,"reset code failed");
         await page.getByText("课堂问题",{exact:true}).click();
@@ -106,6 +110,21 @@ for(const version of ["static","react"]){
         await jump(page,27);await page.getByText("Code / 代码",{exact:true}).click();
         assert(await page.getByRole("button",{name:"本地 PyTorch"}).isDisabled(),"unsupported PyTorch browser execution enabled");
         await jump(page,30);assert(await page.locator(".formula-panel math").count()===3,"weight update formulas missing");
+        // Source-specific content, original code variants and view state.
+        await page.getByRole("button",{name:"课程正文",exact:true}).click();
+        await jump(page,3);assert(await page.locator(".course-source .source-table tbody tr").count()===6,"classifier overview lost");
+        await jump(page,11);assert((await page.locator(".course-source").textContent()).includes("权重为"),"original inverse-square weighting missing");
+        await jump(page,19);assert((await page.locator(".course-source").textContent()).includes("训练集压缩"),"training-set compression missing");
+        await jump(page,21);assert(await page.locator(".course-source .source-table tbody tr").count()===8,"truth table missing");
+        await jump(page,27);
+        assert(await page.locator(".source-code-options button").count()===3,"original code versions missing");
+        await page.getByRole("button",{name:"感知机 · 自定义",exact:true}).click();
+        await page.getByRole("button",{name:"在 Code 面板中编辑 ↗",exact:true}).click();
+        await page.getByRole("textbox",{name:"Python 代码编辑器"}).waitFor();
+        assert((await page.getByRole("textbox",{name:"Python 代码编辑器"}).inputValue()).includes("torch.matmul"),"original custom implementation not loaded");
+        await page.getByText("课堂问题",{exact:true}).click();
+        await jump(page,29);assert((await page.locator(".source-code-raw").textContent()).includes("train_perceptron"),"original training function missing");
+        await page.getByRole("button",{name:"交互实验",exact:true}).click();
         await jump(page,10);
         await page.waitForSelector("#k");await page.locator("#k").press("Home");await page.locator("#k").press("ArrowRight");await page.locator("#k").press("ArrowRight");
         await page.waitForFunction(()=>document.querySelector("#res .stat:last-child strong")?.textContent==="B");
@@ -126,6 +145,6 @@ for(const version of ["static","react"]){
   }
 }
 }finally{await browser.close();server.close()}
-console.log("Layout checks completed:",checks,"/ 180");
+console.log("Layout checks completed:",checks,"/ 360");
 for(const failure of failures)console.error(failure);
 if(failures.length)process.exitCode=1;

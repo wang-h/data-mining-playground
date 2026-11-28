@@ -104,6 +104,21 @@ export function setCourseMode(root,mode){
   if(!root)return;const chosen=mode==="source"?"source":"experiment";root.dataset.courseMode=chosen;
   root.querySelectorAll(".lab-body").forEach(el=>el.hidden=(el.classList.contains("course-source")?"source":"experiment")!==chosen);
 }
+function sourceHighlight(code){
+  const keywordSet=new Set("False None True and as assert break class continue def elif else for from if import in is not or pass return try with while".split(" "));
+  const builtinSet=new Set("range print sum len abs zip enumerate super".split(" "));
+  const token=/(#.*$)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(\b\d[\d_]*(?:\.\d*)?\b)|([A-Za-z_]\w*)|([^\w\s])/g;
+  return code.split("\n").map((line,i)=>{
+    let result="",last=0,nameNext=false;
+    for(const m of line.matchAll(token)){
+      result+=esc(line.slice(last,m.index));const t=m[0];
+      let kind=m[1]?"comment":m[2]?"string":m[3]?"number":m[4]?(keywordSet.has(t)?"keyword":nameNext?"function":builtinSet.has(t)?"builtin":"identifier"):"operator";
+      if(m[4])nameNext=t==="def"||t==="class";
+      result+='<span class="syn-'+kind+'">'+esc(t)+'</span>';last=m.index+t.length;
+    }
+    return '<div class="code-line"><span class="code-num">'+(i+1)+'</span><code>'+result+esc(line.slice(last))+'</code></div>';
+  }).join("");
+}
 export function mountCourseSource(root,page,mode="source"){
   if(!root||!pages[page])return;
   root.querySelector(".course-source")?.remove();
@@ -113,11 +128,11 @@ export function mountCourseSource(root,page,mode="source"){
   if(marker){
     const variants=sourceCodeVariants[page]||[];
     const buttons=document.createElement("div");buttons.className="source-code-options";
-    const preview=document.createElement("div");preview.className="source-code-container";
-    const code=document.createElement("pre");code.className="source-code-raw";
+    const preview=document.createElement("div");preview.className="source-code-container code-preview";
+    const code=document.createElement("div");code.className="source-code-raw code-preview-body";code.setAttribute("role","region");code.setAttribute("aria-label","原课件代码");code.tabIndex=0;
     const actions=document.createElement("div");actions.className="source-code-actions";
     const edit=document.createElement("button");edit.type="button";edit.textContent="在 Code 面板中编辑 ↗";
-    let selected=0;function show(i){selected=i;code.textContent=variants[i].code;code.dataset.originalCode=variants[i].id;buttons.querySelectorAll("button").forEach((b,j)=>b.setAttribute("aria-pressed",String(i===j)))}
+    let selected=0;function show(i){selected=i;code.innerHTML=sourceHighlight(variants[i].code);code.scrollTop=0;code.dataset.originalCode=variants[i].id;code.setAttribute("aria-label",variants[i].label);buttons.querySelectorAll("button").forEach((b,j)=>b.setAttribute("aria-pressed",String(i===j)))}
     variants.forEach((v,i)=>{const b=document.createElement("button");b.type="button";b.textContent=v.label;b.addEventListener("click",()=>show(i));buttons.append(b)});
     edit.addEventListener("click",()=>document.querySelector(".workbench")?.dispatchEvent(new CustomEvent("lesson:open-code",{detail:{variant:variants[selected].id}})));
     actions.append(edit);preview.append(code);marker.append(buttons,preview,actions);show(0);

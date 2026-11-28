@@ -1,4 +1,6 @@
 import {lessonFormulas,lessonCode} from "./lesson-materials.js";
+import {sourceCodeVariants} from "./course-source.js";
+import {mountSelect} from "./controls.js";
 const workerSource="self.onmessage=async({data})=>{\n  try {\n    self.postMessage({kind:\"state\",text:\"正在加载 Python 运行时…\"});\n    importScripts(\"https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js\");\n    const py=await loadPyodide({indexURL:\"https://cdn.jsdelivr.net/pyodide/v0.27.7/full/\"});\n    py.setStdout({batched:text=>self.postMessage({kind:\"stdout\",text})});\n    py.setStderr({batched:text=>self.postMessage({kind:\"stderr\",text})});\n    self.postMessage({kind:\"state\",text:\"正在加载示例依赖…\"});\n    await py.loadPackagesFromImports(data.code);\n    self.postMessage({kind:\"state\",text:\"运行中…\"});\n    await py.runPythonAsync(data.code);\n    self.postMessage({kind:\"done\",text:\"运行结束\"});\n  } catch(error) {self.postMessage({kind:\"error\",text:String(error)})}\n};";
 
 // Shared by the React and standalone editions; no editor dependency is required.
@@ -62,15 +64,22 @@ export function enhanceTeachingMaterials(root,page){
   }
 }
 // Python is optional, initialized only on explicit Run; all editing is offline.
-export function mountCodeEditor(root,page){
+export function mountCodeEditor(root,page,variant=""){
+  if(!root)return ()=>{};
+  const originals=sourceCodeVariants[page]||[];
+  const choices=[...originals,...(lessonCode[page]?[{...lessonCode[page],id:"supplement",label:"课堂实验 · "+lessonCode[page].file}]:[])];
+  let cleanup=()=>{};
+  const open=id=>{cleanup();const sample=choices.find(v=>v.id===id)||choices.find(v=>v.id==="supplement")||choices[0];cleanup=mountEditorInstance(root,page,sample,choices,open)};
+  open(variant);return ()=>cleanup();
+}
+function mountEditorInstance(root,page,sample,choices,onChoice){
   if(!root)return ()=>{};
   root.replaceChildren();
-  const sample=lessonCode[page];
   if(!sample){
     const empty=document.createElement("div");empty.className="code-empty";empty.textContent="本页以概念或图解为主，暂未配置独立的 Python 示例。";
     root.append(empty);return ()=>root.replaceChildren();
   }
-  const storageKey="hint-code-draft-v1:"+page;
+  const storageKey="hint-code-draft-v1:"+page+(sample.id&&sample.id!=="supplement"?":"+sample.id:"");
   let draft=sample.code;
   try{const value=localStorage.getItem(storageKey);if(value!==null)draft=value}catch{}
   let worker=null,workerUrl=null,timer=0,disposed=false;
@@ -140,7 +149,10 @@ export function mountCodeEditor(root,page){
     try{await navigator.clipboard.writeText(input.value);status.textContent="已复制"}catch{input.focus();input.select();status.textContent="已选中，请使用 Ctrl/Cmd + C 复制"}
   });
   const reset=htmlButton("恢复原始代码","editor-button",()=>{stop();input.value=sample.code;input.scrollTop=0;input.scrollLeft=0;save();output.hidden=true;outputBody.textContent=""});
+  let disposeSelect=()=>{};
+  if(choices.length>1){const choose=document.createElement("select");choose.setAttribute("aria-label","代码版本");choose.dataset.wide="true";choices.forEach(v=>{const opt=document.createElement("option");opt.value=v.id;opt.textContent=v.label;choose.append(opt)});choose.value=sample.id;file.textContent="";file.append(choose);choose.addEventListener("change",()=>onChoice(choose.value));}
   commands.append(runButton,stopButton,copy,reset);toolbar.append(file,status,commands);editor.append(toolbar,area,hint,output);root.append(editor);
+  if(choices.length>1)disposeSelect=mountSelect(file.querySelector("select"));
   status.textContent=draft===sample.code?"原始示例":"已恢复草稿";redraw();
-  return ()=>{disposed=true;stop();root.replaceChildren()};
+  return ()=>{disposed=true;stop();disposeSelect();root.replaceChildren()};
 }

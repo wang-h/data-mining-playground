@@ -4,7 +4,7 @@ export function installSlideFit(stage){
   let raf=0,disposed=false;
   const fit=()=>{
     raf=0;if(disposed)return;
-    const frame=stage.querySelector(".slide-frame"),slide=stage.querySelector(".slide"),lab=stage.querySelector(".experiment"),body=stage.querySelector(".lab-body");
+    const frame=stage.querySelector(".slide-frame"),slide=stage.querySelector(".slide"),lab=stage.querySelector(".experiment"),body=stage.querySelector(".lab-body:not([hidden])");
     if(!frame||!slide)return;
     if(window.innerWidth<=800){frame.style.removeProperty("width");frame.style.removeProperty("height");slide.style.removeProperty("--fit-scale");if(body){body.style.transform="";body.style.top="";body.style.left=""}return}
     const cs=getComputedStyle(stage),w=Math.max(1,stage.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)),h=Math.max(1,stage.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom));
@@ -20,7 +20,7 @@ export function installSlideFit(stage){
   };
   const schedule=()=>{if(!disposed&&!raf)raf=requestAnimationFrame(fit)};
   const ro=new ResizeObserver(schedule);ro.observe(stage);
-  const mo=new MutationObserver(schedule);mo.observe(stage,{childList:true,subtree:true,characterData:true});
+  const mo=new MutationObserver(schedule);mo.observe(stage,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["hidden"]});
   window.addEventListener("resize",schedule);document.addEventListener("fullscreenchange",schedule);
   schedule();
   return ()=>{disposed=true;ro.disconnect();mo.disconnect();window.removeEventListener("resize",schedule);document.removeEventListener("fullscreenchange",schedule);if(raf)cancelAnimationFrame(raf)};

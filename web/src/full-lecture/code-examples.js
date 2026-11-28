@@ -174,4 +174,74 @@ const annPageExamples={
     "import random\ntarget=1.1\nfor label,w in [(\"pretrained\",1.),(\"random\",-.6)]:\n    for _ in range(4):\n        w-=.2*2*(w-target)\n    print(label,w,(w-target)**2)\nrandom.seed(1)\np=.3\nmask=[int(random.random()>=p) for _ in range(10)]\nprint(\"train\", [v/(1-p) for v in mask])\nprint(\"eval\", [1.]*10)\n"
   ]
 };
-export function sampleFor(plan){const exact=annPageExamples[plan.page];if(exact)return {file:exact[0],code:exact[1],challenge:"与本页计算过程对应的教学补充代码。修改参数，观察数值变化。"};const alias={"svm-compare":"svm",regularization:"gradient","xor-bayes":"xor",imbalance:"confusion","roc-compare":"roc","tree-score":"roc","animal-bayes":"bayes",bbn:"bayes",confound:"bayes","ensemble-flow":"ensemble"};const s=examples[alias[plan.scene]||plan.scene];return s?{file:s[0],code:s[1],challenge:"教学补充代码：修改参数，观察计算结果并与本页交互比较。"}:null}
+const chapterPageExamples={
+  "59": [
+    "normalized_margin.py",
+    "from math import hypot\nw,b=[1.,1.],0.\ndata=[(-2,-1,-1),(-1,-1,-1),(1,.5,1),(2,1,1)]\nm=min(y*(w[0]*x+w[1]*z+b) for x,z,y in data)\nw,b=[v/m for v in w],b/m\nprint(\"d\",1/hypot(*w),\"margin\",2/hypot(*w))\n"
+  ],
+  "64": [
+    "support_vectors.py",
+    "data=[(.3858,.4687,1,65.5261),(.4871,.611,-1,65.5261),(.9218,.4103,-1,0),(.7382,.8936,-1,0),(.1763,.0579,1,0),(.4057,.3529,1,0),(.9355,.8132,-1,0),(.2146,.0099,1,0)]\nw=[sum(row[j]*row[2]*row[3] for row in data) for j in [0,1]]\nprint(w)\n# Rounded source coordinates imply small differences from the printed boundary.\n"
+  ],
+  "69": [
+    "radial_mapping.py",
+    "from math import hypot\nx1,x2,r=.65,.55,.2\nphi1,phi2=x1*x1-x1,x2*x2-x2\nprint(hypot(x1-.5,x2-.5)>r)\nprint(phi1+phi2>r*r-.5)\n"
+  ],
+  "70": [
+    "kernel_identity.py",
+    "from math import sqrt\ndef phi(x):\n    a,b=x\n    return a*a,b*b,sqrt(2)*a*b,sqrt(2)*a,sqrt(2)*b,1\nx,z=(.5,1),(1.5,-.5)\nprint(sum(a*b for a,b in zip(phi(x),phi(z))))\nprint((sum(a*b for a,b in zip(x,z))+1)**2)\n"
+  ],
+  "73": [
+    "kernel_psd.py",
+    "from math import exp\nx=[-1,0,1]; q=[1,0,-1]\nfor kernel in [lambda a,b:exp(-.7*(a-b)**2),lambda a,b:-a*b]:\n    K=[[kernel(a,b) for b in x] for a in x]\n    print(K,sum(q[i]*q[j]*K[i][j] for i in range(3) for j in range(3)))\n"
+  ],
+  "92": [
+    "smoothing.py",
+    "n,nc,v,m,p=7,0,3,3,1/3\nprint(\"frequency\",nc/n)\nprint(\"Laplace\",(nc+1)/(n+v))\nprint(\"m estimate\",(nc+m*p)/(n+m))\n"
+  ],
+  "100": [
+    "cpt_marginal.py",
+    "# Original slide 100: CP has two parents HD and Hb.\np_hb=.2  # given D=healthy\np_cp_hd=.8*p_hb+.6*(1-p_hb)\np_cp_no_hd=.4*p_hb+.1*(1-p_hb)\nprint(p_cp_hd,p_cp_no_hd)\n# Slide 101 separately provides different simplified likelihoods.\n"
+  ],
+  "109": [
+    "bootstrap_original.py",
+    "bag=[7,8,10,8,2,5,10,10,5,9]\nseen=[]\nfor x in bag:\n    seen.append(x)\n    print(seen, len(set(seen)), sorted(set(range(1,11))-set(seen)))\nprint(\"expected inclusion\",1-.9**10)\n"
+  ],
+  "110": [
+    "bagging_train.py",
+    "import random\nrng=random.Random(110)\ndata=[(i/10,1 if i<=3 or i>=8 else -1) for i in range(1,11)]\nmodels=[]\nfor j in range(5):\n    bag=rng.choices(data,k=len(data))\n    candidates=[(sum((l if x<=t else r)!=y for x,y in bag),t,l,r) for t in [i/10+.05 for i in range(11)] for l in [-1,1] for r in [-1,1]]\n    err,t,l,r=min(candidates)\n    models.append((t,l,r))\n    print(j+1,err,t,l,r)\nprint(\"vote\",sum(l if .5<=t else r for t,l,r in models))\n"
+  ],
+  "119": [
+    "hard_sample.py",
+    "bags=[[7,3,2,8,7,9,4,10,6,3],[5,4,9,4,2,5,1,7,4,2],[4,4,8,10,4,5,4,6,3,4]]\nfor j,bag in enumerate(bags):\n    print(j+1,bag.count(4))\n"
+  ],
+  "120": [
+    "weak_importance.py",
+    "from math import log\nepsilon=.3\nalpha=.5*log((1-epsilon)/epsilon)\nprint(alpha)\n"
+  ],
+  "121": [
+    "weight_update.py",
+    "from math import log,exp\ne=.3\na=.5*log((1-e)/e)\ncorrect,wrong=(1-e)*exp(-a),e*exp(a)\nz=correct+wrong\nprint(a,z,correct/z,wrong/z)\n"
+  ],
+  "125": [
+    "weighted_original.py",
+    "# Exact original slide 125 rules and alpha values.\nmodels=[(.75,-1,1,1.738),(.05,1,1,2.7784),(.3,1,-1,4.1195)]\nfor j in range(1,11):\n    x=j/10\n    score=sum(a*(l if x<=t else r) for t,l,r,a in models)\n    print(x,round(score,4),1 if score>0 else -1 if score<0 else 0)\n"
+  ],
+  "135": [
+    "base_rate.py",
+    "for neg in [50,5000]:\n    tp,fn=40,10\n    fp,tn=round(.2*neg),round(.8*neg)\n    print(neg,(tp+tn)/(tp+fn+fp+tn),tp/(tp+fp),tp/(tp+fn))\n"
+  ],
+  "142": [
+    "original_thresholds.py",
+    "for a,(tp,fn,fp,tn) in [(.3,(948,298,209,645)),(.7,(1168,78,673,181))]:\n    print(a,tp/(tp+fn),fp/(fp+tn))\n"
+  ],
+  "146": [
+    "original_roc_counts.py",
+    "pairs=[(5,5),(4,5),(4,4),(3,4),(3,3),(3,2),(3,1),(2,1),(2,0),(1,0),(0,0)]\nfor tp,fp in pairs:\n    print(tp,fp,5-fp,5-tp,tp/5,fp/5)\n# Original count path; not all intermediate points are distinct thresholds.\n"
+  ],
+  "148": [
+    "cost_matrix.py",
+    "f=[150,50,50,250]\nC=[-1,100,1,0]\nterms=[a*b for a,b in zip(f,C)]\nprint(terms,sum(terms))\n"
+  ]
+};
+export function sampleFor(plan){if([51,76,96,102,126,152].includes(plan.page))return null;const exact=chapterPageExamples[plan.page]||annPageExamples[plan.page];if(exact)return {file:exact[0],code:exact[1],challenge:"与本页计算过程对应的教学补充代码。修改参数，观察数值变化。"};const alias={"svm-compare":"svm",regularization:"gradient","xor-bayes":"xor",imbalance:"confusion","roc-compare":"roc","tree-score":"roc","animal-bayes":"bayes",bbn:"bayes",confound:"bayes","ensemble-flow":"ensemble"};const s=examples[alias[plan.scene]||plan.scene];return s?{file:s[0],code:s[1],challenge:"教学补充代码：修改参数，观察计算结果并与本页交互比较。"}:null}

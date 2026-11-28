@@ -56,7 +56,7 @@ for(const version of ["static","react"]){
         }
         assert(await page.locator(".course-source.integrated-lesson:not([hidden])").getAttribute("data-source-page")===String(n),"integrated lecture missing");
         assert(await page.locator(".experiment > .lab-body").count()===1,"separate lesson bodies remain");
-        if(n>30){assert(await page.locator(".extended-lesson[data-status=interactive]").count()===1,"extended page is not interactive");assert(await page.locator(".ext-graphic").count()===1,"missing visual scene");assert(await page.locator(".ext-controls button,.ext-controls input").count()>0,"missing teaching controls");assert(await page.locator(".chapter-preview").count()===0,"placeholder still present");}
+        if(n>=30&&n<=50){assert(await page.locator(".ann-studio[data-studio-page=\""+n+"\"]").count()===1,"ANN studio not rendered");assert(await page.locator(".ext-knowledge,.ext-original-text,.chapter-source-scroll").count()===0,"raw PPT column remains");assert(await page.locator(".ann-graphic").count()===1,"missing ANN visual narrative");}if(n>30){assert(await page.locator(".extended-lesson[data-status=interactive]").count()===1,"extended page is not interactive");assert(await page.locator(".ext-graphic").count()===1,"missing visual scene");assert(await page.locator(".ext-controls button,.ext-controls input").count()>0,"missing teaching controls");assert(await page.locator(".chapter-preview").count()===0,"placeholder still present");}
         if(size.width===1440)await page.screenshot({path:"test-results/"+version+"-integrated-"+String(n).padStart(2,"0")+".png"});
         checks++;
       }catch(e){failures.push(version+" "+size.width+"x"+size.height+" slide "+n+": "+e.message)}
@@ -123,7 +123,7 @@ for(const version of ["static","react"]){
         await page.waitForFunction(()=>document.querySelector(".dockbody").clientHeight<200);
         await jump(page,27);await page.getByText("Code / 代码",{exact:true}).click();
         assert(await page.getByRole("button",{name:"本地 PyTorch"}).isDisabled(),"unsupported PyTorch browser execution enabled");
-        await jump(page,30);assert(await page.locator(".course-source .source-equation math,.course-source .formula-panel math").count()>=3,"weight update formulas missing");
+        await jump(page,30);assert(await page.locator(".ann-studio math").count()>=3,"weight update formulas missing");
         // Source-specific content, original code variants and view state.
         
         await jump(page,3);assert(await page.locator(".course-source .source-table tbody tr").count()===6,"classifier overview lost");
@@ -197,7 +197,18 @@ try{
   // Actual content checks beyond route availability.
   await jump(chapterPage,33);await chapterPage.getByRole("button",{name:"尝试分类",exact:true}).click();assert((await chapterPage.locator(".ext-feedback").innerText()).includes("/4"),"XOR evaluation missing");
   await jump(chapterPage,35);await chapterPage.getByRole("button",{name:"下一步 →",exact:true}).click();await chapterPage.getByRole("button",{name:"下一步 →",exact:true}).click();assert((await chapterPage.locator(".ext-feedback").innerText()).includes("4/4"),"XOR hidden map not separable");
-  await jump(chapterPage,44);assert((await chapterPage.locator(".ext-feedback").innerText()).includes("0.25"),"sigmoid derivative wrong");
+  await jump(chapterPage,44);await chapterPage.getByRole("button",{name:"下一步 →",exact:true}).click();assert((await chapterPage.locator(".ext-feedback").innerText()).includes("0.25"),"sigmoid derivative wrong");
+
+  await jump(chapterPage,30);await chapterPage.getByRole("button",{name:"4 · 验证新内积",exact:true}).click();assert((await chapterPage.locator(".ann-feedback").innerText()).includes("0.5"),"weight update dot-product identity not rendered");
+  await jump(chapterPage,31);await chapterPage.getByRole("button",{name:"5 · 第6轮结束",exact:true}).click();assert(await chapterPage.locator(".ann-three-tables table").count()===3,"original three training tables missing");assert((await chapterPage.locator(".ann-three-tables").innerText()).includes("-0.6"),"sixth epoch weight missing");
+  await jump(chapterPage,34);await chapterPage.getByRole("button",{name:"4 · 输出层",exact:true}).click();assert((await chapterPage.locator(".ann-feedback").innerText()).includes("ŷ"),"MLP forward result missing");
+  await jump(chapterPage,37);assert(await chapterPage.locator(".ann-act-card").count()===5,"original activation gallery missing");
+  await jump(chapterPage,40);await chapterPage.getByRole("button",{name:"走一步",exact:true}).click();assert((await chapterPage.locator(".ann-feedback").innerText()).includes("∂E/∂b"),"bias gradient missing");
+  await jump(chapterPage,42);await chapterPage.getByRole("button",{name:"5 · 三项相乘",exact:true}).click();assert(!(await chapterPage.locator(".ann-feedback").innerText()).includes("待相乘"),"chain product not revealed");
+  await jump(chapterPage,45);await chapterPage.getByRole("button",{name:"5 · 数值校验",exact:true}).click();assert((await chapterPage.locator(".ann-feedback").innerText()).includes("绝对差"),"numerical gradient check missing");
+  await chapterPage.getByRole("button",{name:"执行一次更新",exact:true}).click();assert((await chapterPage.locator(".ann-feedback").innerText()).includes("更新后 Loss"),"training update missing");
+  await jump(chapterPage,47);await chapterPage.getByRole("button",{name:"缺失值",exact:true}).click();await chapterPage.getByRole("checkbox",{name:"删除第二个属性",exact:true}).check();assert((await chapterPage.locator(".ann-feedback").innerText()).includes("不能直接处理"),"missing input scenario missing");
+  await jump(chapterPage,50);await chapterPage.getByRole("button",{name:"4 · Dropout 正则化",exact:true}).click();assert((await chapterPage.locator(".ann-feedback").innerText()).includes("保留节点"),"dropout feedback missing");
   await jump(chapterPage,57);await chapterPage.getByRole("button",{name:"寻找最大间隔",exact:true}).click();assert((await chapterPage.locator(".ext-feedback").innerText()).includes("单侧最小间隔"),"margin not computed");
   await jump(chapterPage,88);assert((await chapterPage.locator(".ext-feedback").innerText()).includes("No"),"loan prediction missing");
   await jump(chapterPage,91);assert((await chapterPage.locator(".ext-feedback").innerText()).includes("未定义"),"zero probability failure not represented");

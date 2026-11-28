@@ -172,3 +172,67 @@ a{color:var(--green);text-decoration:underline;text-underline-offset:3px}
 /* Prevent the unscaled artboard from enlarging the scrolling container. */
 .slide-frame{overflow:clip}
 @media(max-width:800px),print{.slide-frame{overflow:visible}}
+
+/* Resizable panels and shared controls, scoped to the teaching workbench. */
+.workbench{--sidebar-width:238px;--dock-height:116px;color-scheme:light}
+.workbench:not(.sidebar-closed):not(.projector)>.shell{grid-template-columns:var(--sidebar-width) minmax(0,1fr)}
+.sidebar,.dock{position:relative}
+.resize-handle{position:absolute;z-index:25;touch-action:none;background:transparent;outline:none}
+.resize-handle::after{content:"";position:absolute;background:transparent;transition:background .13s}
+.resize-handle:hover::after,.resize-handle:focus-visible::after,.panel-resizing .resize-handle::after{background:#15978a}
+.resize-handle.vertical{right:-5px;top:0;bottom:0;width:10px;cursor:col-resize}
+.resize-handle.vertical::after{top:0;bottom:0;left:4px;width:2px}
+.resize-handle.horizontal{top:-5px;left:0;right:0;height:10px;cursor:row-resize}
+.resize-handle.horizontal::after{left:0;right:0;top:4px;height:2px}
+.panel-resizing,.panel-resizing *{user-select:none!important}
+.sidebar-resizing,.sidebar-resizing *{cursor:col-resize!important}
+.dock-resizing,.dock-resizing *{cursor:row-resize!important}
+.dock.collapsed .resize-handle{display:none}
+.dockbody{height:var(--dock-height);min-height:0;max-height:none;overflow:auto;overscroll-behavior:contain}
+.workspace{min-height:0;isolation:isolate}
+.control-portal{position:absolute;inset:0;z-index:70;pointer-events:none}
+.ui-select-host{display:inline-flex;position:relative;min-width:0;max-width:100%;vertical-align:middle}
+.ui-select-native{display:none!important}
+.ui-select-field{display:flex;align-items:center;gap:9px;flex-wrap:wrap;min-width:0}
+.ui-field-label{font-size:15px;color:#536175;font-weight:500}
+.ui-select-trigger,.experiment .ui-select-trigger{display:inline-flex;align-items:center;justify-content:space-between;gap:12px;height:38px;min-height:38px;min-width:126px;max-width:100%;padding:0 12px;border:1px solid #d5dee7;border-radius:6px;background:#fff;color:#243247;font-size:16px;font-weight:500;line-height:1.25;white-space:nowrap;cursor:pointer}
+.lesson-tools .ui-select-trigger{height:29px;min-height:29px;min-width:64px;padding:0 8px;font-size:12px;gap:9px;font-variant-numeric:tabular-nums}
+.ui-select-value{min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.ui-select-chevron{width:7px;height:7px;flex:none;border-right:1.6px solid #65758a;border-bottom:1.6px solid #65758a;transform:rotate(45deg) translateY(-2px)}
+.ui-select-trigger[aria-expanded="true"] .ui-select-chevron{transform:rotate(225deg) translate(-1px,-1px)}
+.ui-select-trigger:hover:not(:disabled),.experiment .ui-select-trigger:hover:not(:disabled){background:#f7fafb;border-color:#a7c9c3}
+.ui-select-trigger[aria-expanded="true"]{border-color:#087f74;box-shadow:0 0 0 2px #087f7420}
+.ui-select-menu{position:fixed;pointer-events:auto;overflow:auto;overscroll-behavior:contain;z-index:100;border:1px solid #d7dfe8;border-radius:8px;background:white;padding:4px;box-shadow:0 9px 28px #20293826;color:#243247;scrollbar-width:thin;font-size:14px;line-height:1.4}
+.ui-select-option{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 10px;min-height:34px;border-radius:4px;cursor:pointer;white-space:nowrap}
+.ui-select-option>span:first-child{overflow:hidden;text-overflow:ellipsis}
+.ui-select-option.highlighted{background:#edf5f3}
+.ui-select-option[aria-selected="true"]{color:#087f74;font-weight:650}
+.ui-select-option[aria-disabled="true"]{opacity:.4;cursor:not-allowed}
+.ui-option-check{color:#087f74;min-width:16px;text-align:right}
+.experiment .controls{gap:10px}
+.experiment .controls button:not(.ui-select-trigger){min-height:38px;display:inline-flex;align-items:center;justify-content:center;border-color:#d5dee7;font-weight:500;transition:background .1s,border-color .1s}
+.experiment button[aria-pressed="true"]{background:#087f74;border-color:#087f74;color:#fff}
+.experiment button:disabled{opacity:.42;background:#eef1f4;color:#68788c;border-color:#e0e5eb}
+.experiment button:focus-visible,.ui-select-trigger:focus-visible{outline:2px solid #15978a;outline-offset:2px}
+.experiment input[type="range"]{appearance:none;-webkit-appearance:none;width:100%;height:26px;min-width:0;background:transparent;margin:4px 0;cursor:pointer;outline-offset:2px}
+.experiment input[type="range"]::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:linear-gradient(to right,#087f74 0%,#087f74 var(--range-progress,0%),#e0e7ed var(--range-progress,0%),#e0e7ed 100%)}
+.experiment input[type="range"]::-moz-range-track{height:6px;border-radius:99px;background:#e0e7ed}
+.experiment input[type="range"]::-moz-range-progress{height:6px;border-radius:99px;background:#087f74}
+.experiment input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-6px;border:2px solid #087f74;background:#fff;border-radius:50%;box-shadow:0 1px 4px #17203322}
+.experiment input[type="range"]::-moz-range-thumb{width:15px;height:15px;border:2px solid #087f74;background:white;border-radius:50%}
+.experiment input[type="range"]:focus-visible{outline:2px solid #15978a;border-radius:6px}
+.experiment .sliderrow output{min-width:40px;text-align:right;font-variant-numeric:tabular-nums}
+.experiment input[type="checkbox"]{appearance:none;-webkit-appearance:none;display:inline-grid;place-content:center;flex:none;width:18px;height:18px;margin:0;border:1.5px solid #a7b4c1;border-radius:4px;background:white;cursor:pointer;vertical-align:middle}
+.experiment input[type="checkbox"]:checked{background:#087f74;border-color:#087f74}
+.experiment input[type="checkbox"]:checked::before{content:"";width:8px;height:5px;border-left:2px solid white;border-bottom:2px solid white;transform:rotate(-45deg) translateY(-1px)}
+.experiment label.ui-check-field{display:flex!important;align-items:center;gap:8px;padding:7px 9px;border:1px solid #e1e7ee;border-radius:6px;background:#fafbfc;cursor:pointer}
+.docktab:focus-visible,.resize-handle:focus-visible{outline:2px solid #15978a;outline-offset:-2px}
+@media(max-width:800px){
+  .workbench:not(.sidebar-closed):not(.projector)>.shell{grid-template-columns:minmax(0,1fr)}
+  .workbench:not(.sidebar-closed):not(.projector) .sidebar{width:min(var(--sidebar-width),84vw)}
+  .resize-handle.vertical{display:none}
+  .experiment .ui-select-trigger{font-size:14px;min-height:36px;height:36px}
+  .experiment .ui-field-label{font-size:13px}
+  .ui-select-menu{font-size:14px}
+}
+@media print{.resize-handle,.control-portal{display:none}.dockbody{height:auto}}

@@ -3,6 +3,17 @@ import {createServer} from "node:http";
 import {readFile,mkdir,stat} from "node:fs/promises";
 import {resolve,extname} from "node:path";
 import assert from "node:assert/strict";
+async function selectValue(page,label,value){
+  const combo=page.getByRole("combobox",{name:label,exact:true});
+  await combo.click();
+  const box=page.getByRole("listbox",{name:label,exact:true});
+  await box.waitFor({state:"visible"});
+  const option=box.locator('[data-value="'+value+'"]');
+  await option.click();
+  await box.waitFor({state:"detached"});
+}
+async function jump(page,n){await selectValue(page,"跳转页码",String(n));await page.waitForFunction(n=>location.hash==="#p"+n,n)}
+
 const root=process.cwd();
 const server=createServer(async(req,res)=>{
   try{
@@ -26,7 +37,7 @@ for(const version of ["static","react"]){
     await page.goto(url+"#p1");
     for(let n=1;n<=30;n++){
       try{
-        await page.locator('select[aria-label="跳转页码"]').selectOption(String(n));
+        await jump(page,n);
         await page.waitForFunction(n=>location.hash==="#p"+n&&document.querySelector(".lab-body")?.children.length>0,n);
         await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(r)))));
         const info=await page.evaluate(()=>{
@@ -49,10 +60,36 @@ for(const version of ["static","react"]){
     }
     if(size.width===1440){
       try{
-        await page.locator('select[aria-label="跳转页码"]').selectOption("10");
+        // Resize the left and bottom panels with real mouse gestures.
+        const side=page.getByRole("separator",{name:"调整左侧目录宽度"});
+        const sb=await side.boundingBox();assert(sb,"sidebar splitter missing");
+        const w0=await page.locator(".sidebar").evaluate(e=>e.getBoundingClientRect().width);
+        await page.mouse.move(sb.x+sb.width/2,sb.y+sb.height/2);await page.mouse.down();await page.mouse.move(sb.x+sb.width/2+75,sb.y+sb.height/2,{steps:8});await page.mouse.up();
+        const w1=await page.locator(".sidebar").evaluate(e=>e.getBoundingClientRect().width);assert(w1>w0+40,"sidebar width did not increase");
+        const dock=page.getByRole("separator",{name:"调整底部面板高度"});
+        const db=await dock.boundingBox();assert(db,"dock splitter missing");
+        const h0=await page.locator(".dockbody").evaluate(e=>e.getBoundingClientRect().height);
+        await page.mouse.move(db.x+db.width/2,db.y+db.height/2);await page.mouse.down();await page.mouse.move(db.x+db.width/2,db.y+db.height/2-75,{steps:8});await page.mouse.up();
+        const h1=await page.locator(".dockbody").evaluate(e=>e.getBoundingClientRect().height);assert(h1>h0+40,"dock height did not increase");
+        await page.reload();await page.waitForFunction(()=>parseFloat(getComputedStyle(document.querySelector(".workbench")).getPropertyValue("--sidebar-width"))>280);
+        assert(Math.abs(await page.locator(".dockbody").evaluate(e=>e.getBoundingClientRect().height)-h1)<3,"dock height not persisted");
+        await side.dblclick();await dock.dblclick();
+        // Select menus must be visible, outside slide clipping, and update data.
+        await jump(page,5);await selectValue(page,"已购买商品","3");
+        assert(await page.locator("#item").inputValue()==="3","recommendation select not updated");
+        await jump(page,6);await selectValue(page,"未知对象","2");
+        assert(await page.locator("#animal").inputValue()==="2","animal select not updated");
+        await page.locator("#f1").uncheck();assert(await page.locator("#f1").isChecked()===false,"checkbox not updated");
+        await jump(page,14);await selectValue(page,"添加样本类别","1");
+        assert(await page.locator("#label").inputValue()==="1","sample class not updated");
+        await jump(page,19);await selectValue(page,"向量维度","1536");
+        assert(await page.locator("#d").inputValue()==="1536","dimension not updated");
+        const combo=page.getByRole("combobox",{name:"跳转页码",exact:true});
+        await combo.focus();await combo.press("ArrowDown");await page.getByRole("listbox",{name:"跳转页码"}).waitFor();await combo.press("Home");await combo.press("Enter");await page.waitForFunction(()=>location.hash==="#p1");
+        await jump(page,10);
         await page.waitForSelector("#k");await page.locator("#k").press("Home");await page.locator("#k").press("ArrowRight");await page.locator("#k").press("ArrowRight");
         await page.waitForFunction(()=>document.querySelector("#res .stat:last-child strong")?.textContent==="B");
-        await page.locator('select[aria-label="跳转页码"]').selectOption("29");
+        await jump(page,29);
         await page.waitForSelector("#run");await page.locator("#run").click();
         await page.waitForFunction(()=>document.querySelector("#res")?.textContent?.includes("已收敛"));
         await page.locator('.lesson-tools button[title="投影模式 (F)"]').click();
@@ -60,6 +97,8 @@ for(const version of ["static","react"]){
         await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
         const fullscreenOk=await page.evaluate(()=>{const el=document.querySelector(".workspace");const r=el.getBoundingClientRect();return r.width>=innerWidth-3&&r.height>=innerHeight-3});
         assert(fullscreenOk,"projection workspace does not fill the viewport");
+        await jump(page,19);await selectValue(page,"向量维度","128");assert(await page.locator("#d").inputValue()==="128","fullscreen menu does not update");
+        await page.getByRole("separator",{name:"调整底部面板高度"}).focus();await page.keyboard.press("ArrowUp");
       }catch(e){failures.push(version+" interaction: "+e.message)}
     }
     if(errors.length)failures.push(version+" "+size.width+": page errors: "+errors.join("; "));

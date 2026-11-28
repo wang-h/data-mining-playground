@@ -24,3 +24,7 @@ GitHub Pages 的正式 React 构建可通过 Actions 发布 dist/；若仍使用
 ### 样式与回归测试
 
 统一 1280×720 逻辑画布，自适应工作区尺寸；移动端采用自然滚动布局。按实验类型分栏。运行 `npm run build`、`npx playwright install chromium`、`npm run test:ui` 可测试静态与 React 两版的 30 页、三种视口（共 180 项），截图保存在 `test-results/`。
+
+### V0.6 工作区和控件
+
+拖动左侧和底部的分隔线调整尺寸，双击恢复默认，尺寸保存在本地。分隔线支持方向键、Home/End。下拉菜单使用统一可访问控件，挂载到全屏工作区内而非被裁切的 Slide，支持键盘选择。滑块、复选框及按钮状态统一。

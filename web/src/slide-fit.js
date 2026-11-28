@@ -11,10 +11,10 @@ export function installSlideFit(stage){
     const zoom=Number(stage.dataset.zoom||100)/100,s=Math.min(w/1280,h/720)*zoom;
     frame.style.width=(1280*s)+"px";frame.style.height=(720*s)+"px";slide.style.setProperty("--fit-scale",String(s));
     if(lab&&body){
-      const height=Math.max(1,body.scrollHeight,body.offsetHeight),width=lab.clientWidth;
-      const ratio=Math.min(1,lab.clientHeight/height);
+      const height=Math.max(1,body.scrollHeight,body.offsetHeight),width=lab.clientWidth,naturalWidth=Math.max(1,body.scrollWidth,body.offsetWidth);
+      const ratio=Math.min(1,lab.clientHeight/height,width/naturalWidth);
       body.style.transform="scale("+ratio+")";
-      body.style.left=Math.max(0,(width-width*ratio)/2)+"px";
+      body.style.left=Math.max(0,(width-naturalWidth*ratio)/2)+"px";
       body.style.top=Math.max(0,(lab.clientHeight-height*ratio)/2)+"px";
     }
   };

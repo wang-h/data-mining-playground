@@ -168,3 +168,7 @@ a{color:var(--green);text-decoration:underline;text-underline-offset:3px}
   .dockbody{max-height:26vh;padding:8px 12px}.dockbody .question{font-size:14px}.statusbar span:last-child{display:none}
 }
 @media print{body{overflow:visible}.workbench,.shell,.workspace,.slidewrap{display:block;height:auto;overflow:visible}.sidebar,.topbar,.statusbar,.editorbar,.dockbar{display:none}.slide-frame{width:100%!important;height:auto!important}.slide{width:100%;height:auto;position:relative;transform:none!important;box-shadow:none;overflow:visible}.experiment{overflow:visible}.lab-body{position:static;transform:none!important}.dockbody{max-height:none}}
+
+/* Prevent the unscaled artboard from enlarging the scrolling container. */
+.slide-frame{overflow:clip}
+@media(max-width:800px),print{.slide-frame{overflow:visible}}

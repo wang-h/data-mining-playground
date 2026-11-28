@@ -50,11 +50,16 @@ for(const version of ["static","react"]){
     if(size.width===1440){
       try{
         await page.locator('select[aria-label="跳转页码"]').selectOption("10");
-        await page.waitForSelector("#k");await page.locator("#k").fill("3");
-        await page.waitForFunction(()=>document.querySelector("#res")?.textContent?.includes("B"));
+        await page.waitForSelector("#k");await page.locator("#k").press("Home");await page.locator("#k").press("ArrowRight");await page.locator("#k").press("ArrowRight");
+        await page.waitForFunction(()=>document.querySelector("#res .stat:last-child strong")?.textContent==="B");
         await page.locator('select[aria-label="跳转页码"]').selectOption("29");
         await page.waitForSelector("#run");await page.locator("#run").click();
         await page.waitForFunction(()=>document.querySelector("#res")?.textContent?.includes("已收敛"));
+        await page.locator('.lesson-tools button[title="投影模式 (F)"]').click();
+        await page.waitForFunction(()=>document.querySelector(".workbench")?.classList.contains("projector"));
+        await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+        const fullscreenOk=await page.evaluate(()=>{const el=document.querySelector(".workspace");const r=el.getBoundingClientRect();return r.width>=innerWidth-3&&r.height>=innerHeight-3});
+        assert(fullscreenOk,"projection workspace does not fill the viewport");
       }catch(e){failures.push(version+" interaction: "+e.message)}
     }
     if(errors.length)failures.push(version+" "+size.width+": page errors: "+errors.join("; "));

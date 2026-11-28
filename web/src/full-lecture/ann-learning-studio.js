@@ -38,9 +38,9 @@ function featureLesson(host){
 function activationGallery(host){
  const s=scene(host,"激活函数决定网络是否真的非线性","wide");let z=1,showGrad=false,selected="ReLU";
  const names=["Linear","Sigmoid","Tanh","Sign","ReLU"];
- chooseExt(s.controls,"聚焦",names,selected,v=>{selected=v;draw()});rangeExt(s.controls,"共同输入 z",-3,3,.1,z,v=>{z=v;draw()});checkboxExt(s.controls,"显示导数",false,v=>{showGrad=v;draw()});
+ const pick=chooseExt(s.controls,"聚焦",names,selected,v=>{selected=v;draw()});rangeExt(s.controls,"共同输入 z",-3,3,.1,z,v=>{z=v;draw()});checkboxExt(s.controls,"显示导数",false,v=>{showGrad=v;draw()});
  function draw(){const gallery=E("div","ann-activation-gallery");
- names.forEach(name=>{const a=act[name],item=E("div","ann-act-card"+(name===selected?" selected":""));const title=E("div","ann-act-title",name),m=plotFrameExt({left:34,top:14,width:175,height:105,xMin:-3,xMax:3,yMin:name==="Linear"?-3:-1.2,yMax:name==="Linear"||name==="ReLU"?3:1.2,xlabel:"z",ylabel:"f",grid:2});let art=m.s+curveExt(a.fn,[-3,3],m,C.blue);if(showGrad)art+=curveExt(x=>derivative(a,x),[-3,3],m,C.orange,'stroke-dasharray="4 3"');art+=circleExt(m.px(z),m.py(a.fn(z)),5,C.green);const pic=E("div","ann-act-plot");pic.innerHTML=svgExt(art,"0 0 230 160",name+" 函数曲线");item.append(title,pic,E("small","",a.formula));item.addEventListener("click",()=>{selected=name;draw()});gallery.append(item)});
+ names.forEach(name=>{const a=act[name],item=E("div","ann-act-card"+(name===selected?" selected":""));const title=E("div","ann-act-title",name),m=plotFrameExt({left:34,top:14,width:175,height:105,xMin:-3,xMax:3,yMin:name==="Linear"?-3:-1.2,yMax:name==="Linear"||name==="ReLU"?3:1.2,xlabel:"z",ylabel:"f",grid:2});let art=m.s+curveExt(a.fn,[-3,3],m,C.blue);if(showGrad)art+=curveExt(x=>derivative(a,x),[-3,3],m,C.orange,'stroke-dasharray="4 3"');art+=circleExt(m.px(z),m.py(a.fn(z)),5,C.green);const pic=E("div","ann-act-plot");pic.innerHTML=svgExt(art,"0 0 230 160",name+" 函数曲线");item.append(title,pic,E("small","",a.formula));item.addEventListener("click",()=>pick.set(name));gallery.append(item)});
  s.graphic.replaceChildren(gallery);const a=act[selected];s.formula.replaceChildren();plainFormula(s,selected,a.formula);
  info(s,selected==="Linear"?"线性层连续复合仍为仿射映射，深度本身无法产生非线性边界。":selected==="ReLU"?"ReLU（线性整流函数）正区间不饱和，负区间输出0；是常用基准激活。":"比较函数的输出与导数；非线性改变网络的表达能力。",[["输入 z",f(z)],["f(z)",f(a.fn(z))],["f′(z)",f(derivative(a,z))]]);
  }draw();
@@ -105,8 +105,8 @@ function gradientLesson(host){
 function aggregateLesson(host){
  const s=scene(host,"一次参数更新之前，先把每个样本的梯度加起来","wide");let p={...netDefault},count=0,lr=.5;
  const examples=[{x:.2,y:0},{x:.8,y:1},{x:1.4,y:1},{x:1.8,y:0}];const st=stepControl(s,["观察总损失","第1个样本","前2个样本","累加全部梯度"],n=>{count=[0,1,2,4][n];draw()});
- rangeExt(s.controls,"w₁",-2,2,.05,p.w1,v=>{p.w1=v;draw()});rangeExt(s.controls,"学习率 λ",.05,1,.05,lr,v=>{lr=v;draw()});
- buttonExt(s.controls,"执行总梯度更新",()=>{const sum=examples.reduce((a,d)=>a+2*evaluate({...p,...d}).g1,0);p.w1-=lr*sum;st.go(3)});
+ const weightControl=rangeExt(s.controls,"w₁",-2,2,.05,p.w1,v=>{p.w1=v;draw()});rangeExt(s.controls,"学习率 λ",.05,1,.05,lr,v=>{lr=v;draw()});
+ buttonExt(s.controls,"执行总梯度更新",()=>{const sum=examples.reduce((a,d)=>a+2*evaluate({...p,...d}).g1,0);p.w1-=lr*sum;if(p.w1>=-2&&p.w1<=2)weightControl.set(p.w1,false);st.go(3)});
  eq(s,"总损失对某个权重的梯度",'<mfrac><mrow><mo>∂</mo><mi>E</mi></mrow><mrow><mo>∂</mo><msubsup><mi>w</mi><mrow><mi>i</mi><mi>j</mi></mrow><mi>l</mi></msubsup></mrow></mfrac><mo>=</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mfrac><mrow><mo>∂</mo><mi>Loss</mi><mo>(</mo><msub><mi>y</mi><mi>k</mi></msub><mo>,</mo><msub>'+yh+'<mi>k</mi></msub><mo>)</mo></mrow><mrow><mo>∂</mo><msubsup><mi>w</mi><mrow><mi>i</mi><mi>j</mi></mrow><mi>l</mi></msubsup></mrow></mfrac>');
  eq(s,"预测值",yh+'<mo>=</mo><msup><mi>h</mi><mi>L</mi></msup>');
  function draw(){const vals=examples.map(d=>evaluate({...p,...d})),gr=vals.map(v=>2*v.g1),sum=gr.slice(0,count).reduce((a,b)=>a+b,0),loss=vals.reduce((a,v)=>a+2*v.loss,0);let art="";
@@ -145,14 +145,15 @@ function sigmoidLesson(host){
  setGraph(s,art,"Sigmoid 与局部导数","0 0 620 260");s.formula.replaceChildren();eq(s,"激活函数",'<mi>h</mi><mo>=</mo><mi>σ</mi><mo>(</mo><mi>z</mi><mo>)</mo><mo>=</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>z</mi></mrow></msup></mrow></mfrac>');
  if(phase>=1)eq(s,"直接求导",'<msup><mi>σ</mi><mo>′</mo></msup><mo>=</mo><mfrac><msup><mi>e</mi><mrow><mo>−</mo><mi>z</mi></mrow></msup><msup><mrow><mo>(</mo><mn>1</mn><mo>+</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>z</mi></mrow></msup><mo>)</mo></mrow><mn>2</mn></msup></mfrac>');
  if(phase>=2)eq(s,"化简后的局部导数",'<mfrac><mrow><mo>∂</mo><mi>h</mi></mrow><mrow><mo>∂</mo><mi>z</mi></mrow></mfrac><mo>=</mo><mi>h</mi><mo>(</mo><mn>1</mn><mo>−</mo><mi>h</mi><mo>)</mo>');
+ if(phase>=2)plainFormula(s,"代入链式法则","∂Loss/∂wᶫᵢⱼ = δᶫᵢ · hᶫᵢ(1−hᶫᵢ) · hⱼ⁽ˡ⁻¹⁾");
  if(phase===3){const a=E("div","ann-gradient-chain");Array.from({length:depth},(_,j)=>{const cell=E("div","ann-chain-unit");cell.append(E("small","","层 "+(j+1)),E("b","",f(d**(j+1),8)));a.append(cell)});s.graphic.append(a)}
- info(s,["把 z 映射到0与1之间。z 接近0时曲线较陡。","导数曲线最大值为0.25。","σ′=σ(1−σ)；加权输入求导得到前层激活，两个局部因子与上游梯度相乘。","这里只连乘激活导数、假设连接权重为1；真实深层梯度还取决于权重矩阵。"][phase],[["h",f(h,5)],["σ′(z)",f(d,5)],...(phase===3?[["局部导数连乘",f(d**depth,10)]]:[])]);
+ info(s,["把 z 映射到0与1之间。z 接近0时曲线较陡。","导数曲线最大值为0.25。","σ′=σ(1−σ)；加权输入求导得到前层激活，两个局部因子与上游梯度相乘。","这里只连乘激活导数、假设连接权重为1；真实深层梯度还取决于权重矩阵。"][phase],[["h",f(h,5)],["σ′(z)",phase>=1?f(d,5):"待求导"],...(phase===3?[["局部导数连乘",f(d**depth,10)]]:[])]);
  }draw();return ()=>st.stop();
 }
 function finalDerivation(host){
  const s=scene(host,"从总损失到实际更新：把梯度算完再检验","wide");let p={...netDefault},phase=0,rate=.5,last=null;
- const st=stepControl(s,["写出损失","确定激活","拆解导数","代入 Sigmoid","数值校验"],v=>{phase=v;draw()});rangeExt(s.controls,"输入 x",0,2,.1,p.x,v=>{p.x=v;last=null;draw()});rangeExt(s.controls,"学习率 λ",.05,1,.05,rate,v=>{rate=v;draw()});
- buttonExt(s.controls,"执行一次更新",()=>{const v=evaluate(p);p={...p,w1:p.w1-rate*v.g1,w2:p.w2-rate*v.g2,b1:p.b1-rate*v.d1,b2:p.b2-rate*v.d2};last=[v.loss,evaluate(p).loss];st.go(4)});buttonExt(s.controls,"重置",()=>{p={...netDefault};last=null;st.go(0)});
+ const st=stepControl(s,["写出损失","确定激活","拆解导数","代入 Sigmoid","数值校验"],v=>{phase=v;draw()});const xControl=rangeExt(s.controls,"输入 x",0,2,.1,p.x,v=>{p.x=v;last=null;draw()});rangeExt(s.controls,"学习率 λ",.05,1,.05,rate,v=>{rate=v;draw()});
+ buttonExt(s.controls,"执行一次更新",()=>{const v=evaluate(p);p={...p,w1:p.w1-rate*v.g1,w2:p.w2-rate*v.g2,b1:p.b1-rate*v.d1,b2:p.b2-rate*v.d2};last=[v.loss,evaluate(p).loss];st.go(4)});buttonExt(s.controls,"重置",()=>{p={...netDefault};xControl.set(p.x,false);last=null;st.go(0)});
  function draw(){const v=evaluate(p),eps=1e-5,numeric=(evaluate({...p,w1:p.w1+eps}).loss-evaluate({...p,w1:p.w1-eps}).loss)/(2*eps);
  let art=networkDrawing(p,v,{stage:phase?4:0,back:phase>=2});setGraph(s,art,"完整计算图与误差回传","0 0 620 220");
  const cards=E("div","ann-derivation-cards");

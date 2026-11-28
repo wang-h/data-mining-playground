@@ -98,7 +98,7 @@ export function mountExtended(root,page,transcript,renderScene){
  body.dataset.status="interactive";return ()=>{if(typeof dispose==="function")dispose()};
 }
 export function mountExtendedCode(root,page,variant){
- const plan=plans.get(page),sample=plan&&sampleFor(plan);let disposed=false,cleanup=()=>{};
+ const plan=page===30?{page:30,scene:"perceptron"}:plans.get(page),sample=plan&&sampleFor(plan);let disposed=false,cleanup=()=>{};
  if(!sample){root.replaceChildren(E("div","code-empty","本页以概念和图解为主，暂无独立 Python 示例。"));return ()=>root.replaceChildren()}
  root.replaceChildren(E("div","code-empty","加载 Python 编辑器…"));
  Promise.all([import("../teaching-materials.js"),import("../lesson-materials.js")]).then(([editor,data])=>{if(disposed)return;data.lessonCode[page]=sample;cleanup=editor.mountCodeEditor(root,page,variant||"supplement")||(()=>{})}).catch(error=>{if(!disposed)root.textContent="代码编辑器加载失败："+String(error?.message||error)});

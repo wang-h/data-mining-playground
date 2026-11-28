@@ -1,5 +1,8 @@
-import {E,buttonExt,rangeExt,chooseExt,checkboxExt,stepsExt,svgExt,txtExt,lineExt,circleExt,rectExt,motionLineExt,plotFrameExt,curveExt,tableExt,fmtExt,formulaExt,mathExt as M,paletteExt as C,seededExt,svgPointExt} from "./core.js";
-export {E,buttonExt,rangeExt,chooseExt,checkboxExt,stepsExt,svgExt,txtExt,lineExt,circleExt,rectExt,motionLineExt,plotFrameExt,curveExt,tableExt,fmtExt,formulaExt,M,C,seededExt,svgPointExt};
+import {E,buttonExt,rangeExt,chooseExt,checkboxExt,stepsExt,svgExt,escExt,circleExt,rectExt,motionLineExt,plotFrameExt,curveExt,tableExt,fmtExt,formulaExt,mathExt as M,paletteExt as C,seededExt,svgPointExt} from "./core.js";
+export {E,buttonExt,rangeExt,chooseExt,checkboxExt,stepsExt,svgExt,circleExt,rectExt,motionLineExt,plotFrameExt,curveExt,tableExt,fmtExt,formulaExt,M,C,seededExt,svgPointExt};
+// Avoid duplicated SVG attributes so explicit label styles take effect.
+export const txtExt=(x,y,text,opts="")=>'<text x="'+x+'" y="'+y+'" '+(!/\bfill=/.test(opts)?'fill="#40576c" ':"")+(!/\bfont-size=/.test(opts)?'font-size="15" ':"")+(!/\btext-anchor=/.test(opts)?'text-anchor="middle" ':"")+opts+'>'+escExt(text)+'</text>';
+export const lineExt=(x,y,x2,y2,color="#9baebe",opts="")=>'<line x1="'+x+'" y1="'+y+'" x2="'+x2+'" y2="'+y2+'" stroke="'+color+'" '+(!/\bstroke-width=/.test(opts)?'stroke-width="1.7" ':"")+opts+'/>';
 export const f=fmtExt;
 export const sig=z=>1/(1+Math.exp(-z));
 export const relu=z=>Math.max(0,z);

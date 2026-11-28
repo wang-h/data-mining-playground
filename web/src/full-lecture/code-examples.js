@@ -104,4 +104,74 @@ const examples={
     "import random\nrandom.seed(9)\na,b=(.5,.1),(1.1,.7)\nfor _ in range(5):\n    r=random.random()\n    print(tuple(x+r*(y-x) for x,y in zip(a,b)))\n"
   ]
 };
-export function sampleFor(plan){const alias={"svm-compare":"svm",regularization:"gradient","xor-bayes":"xor",imbalance:"confusion","roc-compare":"roc","tree-score":"roc","animal-bayes":"bayes",bbn:"bayes",confound:"bayes","ensemble-flow":"ensemble"};const s=examples[alias[plan.scene]||plan.scene];return s?{file:s[0],code:s[1],challenge:"教学补充代码：修改参数，观察计算结果并与本页交互比较。"}:null}
+const annPageExamples={
+  "30": [
+    "weight_update.py",
+    "x=[1,-.5]\ny,pred,eta=1,-1,.2\nw=[pred*.15*v for v in x]\ne=y-pred\nnew=[a+eta*e*v for a,v in zip(w,x)]\nold_z=sum(a*v for a,v in zip(w,x))\nnew_z=sum(a*v for a,v in zip(new,x))\nprint(\"old\",w,\"new\",new)\nprint(\"score\",old_z,new_z,\"delta\",new_z-old_z)\nprint(\"identity\",eta*e*sum(v*v for v in x))\n"
+  ],
+  "32": [
+    "plane.py",
+    "from itertools import product\nw=[.4,.4,.2]\nb=-.5\nfor x in product([0,1],repeat=3):\n    y=1 if sum(x)>=2 else -1\n    z=sum(a*v for a,v in zip(w,x))+b\n    print(x,y,1 if z>=0 else -1,z)\n"
+  ],
+  "34": [
+    "mlp_forward.py",
+    "from math import exp\nsig=lambda z:1/(1+exp(-z))\nx=[1,.5,0,.8,.2]\nW=[[.2,.8,-.5,.4,.6],[-.3,.1,.9,.7,-.2],[.8,-.5,.3,.1,.4]]\nb=[.1,-.2,.05]\nh=[sig(sum(a*v for a,v in zip(w,x))+c) for w,c in zip(W,b)]\nprint(\"hidden\",h)\nprint(\"output\",sig(sum(a*v for a,v in zip([.7,-.4,.8],h))+.1))\n"
+  ],
+  "36": [
+    "pixel_edges.py",
+    "# Finite differences, not learned CNN features.\nimage=[[int((x-5.5)**2+(y-5.5)**2<29 and not (y==4 and x in (3,8) or y==8 and 3<=x<=8)) for x in range(12)] for y in range(12)]\nfor y,row in enumerate(image):\n    print(\"\".join(\"#\" if abs(v-(row[x-1] if x else 0))+abs(v-(image[y-1][x] if y else 0)) else \".\" for x,v in enumerate(row)))\n"
+  ],
+  "38": [
+    "activation_choices.py",
+    "from math import exp,tanh,pi,sqrt,log1p\nsig=lambda x:1/(1+exp(-x))\nfor x in [-4,-2,-1,0,1,2,4]:\n    silu=x*sig(x)\n    gelu=.5*x*(1+tanh(sqrt(2/pi)*(x+.044715*x**3)))\n    mish=x*tanh(log1p(exp(x)))\n    print(x,max(0,x),silu,gelu,mish)\n"
+  ],
+  "39": [
+    "hidden_error.py",
+    "from math import exp\nsig=lambda z:1/(1+exp(-z))\nx,w1,b1,w2,b2,y=.8,.7,-.2,1.2,.1,1\nh=sig(w1*x+b1)\npred=sig(w2*h+b2)\nprint(\"output error\",y-pred)\nprint(\"hidden upstream gradient\",(pred-y)*pred*(1-pred)*w2)\n"
+  ],
+  "40": [
+    "gradient_w_b.py",
+    "data=[(0,.2),(1,1),(2,1.8)]\nw,b,eta=-.6,1.2,.1\nfor step in range(15):\n    errors=[w*x+b-y for x,y in data]\n    print(step,w,b,sum(e*e for e in errors))\n    gw=2*sum(x*e for (x,y),e in zip(data,errors))\n    gb=2*sum(errors)\n    w-=eta*gw\n    b-=eta*gb\n"
+  ],
+  "41": [
+    "sum_gradients.py",
+    "from math import exp\nsig=lambda z:1/(1+exp(-z))\nw1,b1,w2,b2=.7,-.2,1.2,.1\ndata=[(.2,0),(.8,1),(1.4,1),(1.8,0)]\ngrads=[]\nfor x,y in data:\n    h=sig(w1*x+b1)\n    pred=sig(w2*h+b2)\n    g=2*(pred-y)*pred*(1-pred)*w2*h*(1-h)*x\n    grads.append(g)\n    print(x,y,(pred-y)**2,g)\nprint(\"total gradient\",sum(grads))\n"
+  ],
+  "42": [
+    "chain_rule.py",
+    "from math import exp\nsig=lambda z:1/(1+exp(-z))\nx,w1,w2=.8,.7,1.2\nh=sig(w1*x-.2)\np=sig(w2*h+.1)\nupstream=(p-1)*p*(1-p)*w2\nlocal=h*(1-h)\nprint(upstream,local,x)\nprint(upstream*local*x)\n"
+  ],
+  "43": [
+    "hidden_activation.py",
+    "from math import exp\nh_prev=[.2,.8,.6]\nw=[.6,-.4,.5]\nb=.1\ncontributions=[a*v for a,v in zip(h_prev,w)]\nz=sum(contributions)+b\nprint(contributions,z,1/(1+exp(-z)))\n"
+  ],
+  "44": [
+    "sigmoid_derivative.py",
+    "from math import exp\nz,depth=0,4\nh=1/(1+exp(-z))\ndirect=exp(-z)/(1+exp(-z))**2\nsimplified=h*(1-h)\nprint(direct,simplified)\nfor layer in range(1,depth+1):\n    print(layer,simplified**layer)\n"
+  ],
+  "45": [
+    "gradient_check.py",
+    "from math import exp\nsig=lambda z:1/(1+exp(-z))\nx,y,w1,w2,b1,b2=.8,1,.7,1.2,-.2,.1\ndef loss(w1,w2,b1,b2):\n    return .5*(sig(w2*sig(w1*x+b1)+b2)-y)**2\nh=sig(w1*x+b1)\np=sig(w2*h+b2)\nd2=(p-y)*p*(1-p)\nd1=d2*w2*h*(1-h)\ne=1e-5\nprint(\"analytic\",d1*x)\nprint(\"numeric\",(loss(w1+e,w2,b1,b2)-loss(w1-e,w2,b1,b2))/(2*e))\nprint(\"before/after\",loss(w1,w2,b1,b2),loss(w1-.5*d1*x,w2-.5*d2*h,b1-.5*d1,b2-.5*d2))\n"
+  ],
+  "46": [
+    "architecture.py",
+    "numeric,k,embedding,depth,width,classes=3,4,False,2,5,3\ndims=[numeric+(2 if embedding else k)]+[width]*depth+[1 if classes==2 else classes]\nparams=sum((a+1)*b for a,b in zip(dims,dims[1:]))+(2*k if embedding else 0)\nprint(dims,params)\n"
+  ],
+  "47": [
+    "ann_properties.py",
+    "from math import exp\nx=[.9,.2,.9]\nw=[.8,.4,.2]\nprint(\"redundant contribution\",x[2]*w[2])\nprint(\"prediction\",1/(1+exp(-(sum(a*v for a,v in zip(x,w))-.3))))\n# Missing input needs preprocessing or a model designed for masks.\n"
+  ],
+  "48": [
+    "depth.py",
+    "depth=3\ndims=[8]+[5]*depth+[2]\nprint(\"layers\",dims)\nprint(\"parameters\",sum((a+1)*b for a,b in zip(dims,dims[1:])))\n"
+  ],
+  "49": [
+    "nonconvex.py",
+    "w,eta=-2.1,.1\ndef loss(x): return .12*x**4-.8*x*x+.25*x+1.6\ndef grad(x): return .48*x**3-1.6*x+.25\nfor step in range(20):\n    print(step,w,loss(w))\n    w-=eta*grad(w)\n"
+  ],
+  "50": [
+    "transfer_dropout.py",
+    "import random\ntarget=1.1\nfor label,w in [(\"pretrained\",1.),(\"random\",-.6)]:\n    for _ in range(4):\n        w-=.2*2*(w-target)\n    print(label,w,(w-target)**2)\nrandom.seed(1)\np=.3\nmask=[int(random.random()>=p) for _ in range(10)]\nprint(\"train\", [v/(1-p) for v in mask])\nprint(\"eval\", [1.]*10)\n"
+  ]
+};
+export function sampleFor(plan){const exact=annPageExamples[plan.page];if(exact)return {file:exact[0],code:exact[1],challenge:"与本页计算过程对应的教学补充代码。修改参数，观察数值变化。"};const alias={"svm-compare":"svm",regularization:"gradient","xor-bayes":"xor",imbalance:"confusion","roc-compare":"roc","tree-score":"roc","animal-bayes":"bayes",bbn:"bayes",confound:"bayes","ensemble-flow":"ensemble"};const s=examples[alias[plan.scene]||plan.scene];return s?{file:s[0],code:s[1],challenge:"教学补充代码：修改参数，观察计算结果并与本页交互比较。"}:null}

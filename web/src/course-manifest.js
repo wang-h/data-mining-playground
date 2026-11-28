@@ -65,5 +65,5 @@ export function getPage(){
 }
 // Explicit imports let Vite generate separate chunks rather than a 152-page monolith.
 const loaders={intro:()=>import("./chapters/legacy.js"),knn:()=>import("./chapters/legacy.js"),ann:()=>import("./chapters/ann.js"),svm:()=>import("./chapters/svm.js"),bayes:()=>import("./chapters/bayes.js"),ensemble:()=>import("./chapters/ensemble.js"),evaluation:()=>import("./chapters/evaluation.js"),summary:()=>import("./chapters/summary.js")};
-export function loadChapter(page){return page<=30?loaders.intro():loaders[chapterFor(page).slug]()}
+export function loadChapter(page){return page<30?loaders.intro():loaders[chapterFor(page).slug]()}
 export function defaultCodeVariant(page){return page===27?"torch-perceptron":page===29?"train-original":"supplement"}

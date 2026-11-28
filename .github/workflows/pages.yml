@@ -27,27 +27,14 @@ jobs:
           node-version: '22'
       - run: npm install --no-audit --no-fund
       - run: npm run build
-      # Build the tested, pinned 152-slide development snapshot in an isolated directory.
-      # The completed 30-slide edition stays at the public site root.
-      - name: Checkout course preview
-        uses: actions/checkout@v4
-        with:
-          ref: 'c23deaa9abf86757c70c8544414576a2c4be3dd5'
-          path: .lecture-preview
-      - name: Build separate chapter preview
-        working-directory: .lecture-preview
-        run: |
-          npm install --no-audit --no-fund
-          npm run build
-      - name: Publish both editions
+      - name: Preserve old entry points
         run: |
           mkdir -p dist/preview
-          cp -a .lecture-preview/dist/. dist/preview/
-          test -f dist/preview/index.html
+          cp preview/index.html dist/preview/index.html
+          cp legacy-30.html dist/legacy-30.html
           for chapter in intro knn ann svm bayes ensemble evaluation summary; do
-            test -f "dist/preview/chapters/$chapter/index.html"
+            test -f "dist/chapters/$chapter/index.html"
           done
-          printf '%s\n' 'c23deaa9abf86757c70c8544414576a2c4be3dd5' > dist/preview/revision.txt
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

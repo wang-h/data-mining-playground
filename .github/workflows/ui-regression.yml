@@ -1,7 +1,7 @@
-name: UI regression (all 30 slides)
+name: UI regression (legacy slides and chapter routing)
 on:
   push:
-    branches: [main]
+    branches: [main, full-lecture-152]
   workflow_dispatch:
 permissions:
   contents: read

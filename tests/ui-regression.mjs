@@ -12,13 +12,13 @@ async function selectValue(page,label,value){
   await option.click();
   await box.waitFor({state:"detached"});
 }
-async function jump(page,n){await selectValue(page,"跳转页码",String(n));await page.waitForFunction(n=>location.hash==="#p"+n,n)}
+async function jump(page,n){await selectValue(page,"跳转页码",String(n));await page.waitForFunction(n=>location.hash==="#p"+n&&!!document.querySelector(".course-source[data-source-page=\""+n+"\"]"),n)}
 
 const root=process.cwd();
 const server=createServer(async(req,res)=>{
   try{
     const path=new URL(req.url,"http://localhost").pathname;
-    const file=resolve(root,"."+ (path==="/"?"/index.html":path==="/dist/"?"/dist/index.html":path));
+    const file=resolve(root,"."+ (path.endsWith("/")?path+"index.html":path));
     if(!file.startsWith(root+"/")){res.writeHead(403).end();return}
     const ext=extname(file);const types={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".svg":"image/svg+xml"};
     res.writeHead(200,{"Content-Type":types[ext]||"application/octet-stream"});res.end(await readFile(file))
@@ -171,6 +171,30 @@ for(const version of ["static","react"]){
     await page.close();
   }
 }
+
+// Real chapter HTML entries and shared shell navigation.
+// This checks the architecture, not the still-unfinished extended slide quality.
+const chapterRanges=[{"slug":"intro","title":"导论","start":1,"end":3},{"slug":"knn","title":"最近邻分类器","start":4,"end":19},{"slug":"ann","title":"人工神经网络","start":20,"end":50},{"slug":"svm","title":"支持向量机","start":51,"end":75},{"slug":"bayes","title":"贝叶斯分类器","start":76,"end":101},{"slug":"ensemble","title":"集成学习","start":102,"end":125},{"slug":"evaluation","title":"类不平衡与评估","start":126,"end":150},{"slug":"summary","title":"全章总结","start":151,"end":152}];
+const chapterPage=await browser.newPage({viewport:{width:1440,height:900}});
+try{
+  for(const c of chapterRanges){
+    const response=await chapterPage.goto("http://127.0.0.1:4179/dist/chapters/"+c.slug+"/");
+    assert(response?.ok(),"chapter entry unavailable "+c.slug);
+    await chapterPage.waitForFunction(n=>document.querySelector("#experiment")?.dataset.renderedPage===String(n),c.start);
+    assert(chapterPage.url().endsWith("#p"+c.start),"default slide is wrong "+c.slug);
+    assert(await chapterPage.locator(".chapter-link.active").count()===1,"active chapter missing");
+  }
+  await chapterPage.goto("http://127.0.0.1:4179/dist/#p30");
+  await chapterPage.waitForFunction(()=>document.querySelector("#experiment")?.dataset.renderedPage==="30");
+  await chapterPage.evaluate(()=>{window.__chapterSession="preserved"});
+  await jump(chapterPage,51);
+  assert(chapterPage.url().includes("/chapters/svm/#p51"),"chapter URL not updated");
+  assert(await chapterPage.evaluate(()=>window.__chapterSession)==="preserved","cross-chapter navigation reloaded the shell");
+  await chapterPage.reload();await chapterPage.waitForFunction(()=>document.querySelector("#experiment")?.dataset.renderedPage==="51");
+  await jump(chapterPage,152);assert(chapterPage.url().includes("/chapters/summary/#p152"),"final page missing");
+  console.log("Eight chapter entries, direct reload and cross-chapter navigation: passed");
+}catch(e){failures.push("chapter routing: "+e.message)}finally{await chapterPage.close()}
+
 }finally{await browser.close();server.close()}
 console.log("Layout checks completed:",checks,"/ 180");
 for(const failure of failures)console.error(failure);

@@ -623,3 +623,22 @@ a{color:var(--green);text-decoration:underline;text-underline-offset:3px}
  .animal-card strong{font-size:16px}
 }
 @media(prefers-reduced-motion:reduce){.motion-edge,.clue-ring,.clue-pulse,.neighborhood-ring,.neighbor-halo,.motion-result .stat,.rank-chip,.neuron-result,.train-trace,.co-track i{animation:none!important;stroke-dashoffset:0}}
+
+/* Chapter MPA: one common workspace, independent chapter entry points. */
+.chapter-directory{display:flex;flex-direction:column;gap:2px;padding:5px 0 10px;border-bottom:1px solid #dce3eb}
+.chapter-link{display:flex;align-items:center;justify-content:space-between;gap:6px;border-radius:5px;padding:7px 8px;font-size:12px;line-height:1.3;color:#46576a;text-decoration:none;white-space:nowrap}
+.chapter-link span{overflow:hidden;text-overflow:ellipsis}
+.chapter-link small{flex:none;font-size:10px;color:#7e90a2;font-variant-numeric:tabular-nums}
+.chapter-link:hover{background:#edf0f4;color:#087f74;text-decoration:none}
+.chapter-link.active{background:#e0f0eb;color:#087f74;font-weight:700}
+.chapter-link.active small{color:#087f74}
+.chapter-loading{padding:18px;color:#617286;font-size:18px}
+.chapter-loading button{margin-left:12px}
+.chapter-preview{gap:10px}
+.chapter-preview-status{padding:9px 12px;border:1px solid #e0d7bf;background:#fbf5e8;color:#795a25;border-radius:5px;font-size:15px;font-weight:600}
+.chapter-source-scroll{max-height:405px;overflow:auto;min-width:0;overscroll-behavior:contain;padding:5px 8px;border:1px solid #e0e6ed;border-radius:6px;background:#fff}
+.chapter-source-text{white-space:pre-wrap;font-size:21px;line-height:1.55;overflow-wrap:anywhere}
+.chapter-source-table{overflow:auto;margin:8px 0}
+.chapter-source-table table{min-width:100%;width:max-content}
+.chapter-source-table td,.chapter-source-table th{padding:5px 8px;font-size:15px}
+@media(max-width:800px){.chapter-source-scroll{max-height:none}.chapter-source-text{font-size:15px}.chapter-preview-status{font-size:12px}.chapter-source-table td,.chapter-source-table th{font-size:11px}}

@@ -43,3 +43,7 @@ GitHub Pages 的正式 React 构建可通过 Actions 发布 dist/；若仍使用
 ### V0.10 视觉叙事与过程动画
 
 开发前阅读 [.agents/skills/interactive-lecture/SKILL.md](.agents/skills/interactive-lecture/SKILL.md)。本版第5页商品图卡与共购排序、第6页猜鸭嘴兽（原创SVG、猜测、逐步揭示、特征选择与距离）、第8–10/13页KNN四步演示、第11页动画路径、第29页逐样本自动训练/暂停，以及神经元信号和真值表联动已接入统一Slide。未改变其余原有公式、表格与代码编辑器；原商业截图仍未嵌入。专项浏览器测试检查分步揭示、预测不提前泄露、操作结果和重置。
+
+## 152 页扩展开发分支：章节 MPA 架构
+
+采用 Vite 多入口 + React 共享工作台。每章真实入口在 web/chapters/<slug>/index.html，build 后生成 dist/chapters/<slug>/index.html。页面之间通过 History API 导航并动态 import 章节模块，不刷新外壳，保持投影和面板状态；URL 保留 #p<全局页码>，旧根目录链接兼容。目录和少量逐页元数据共享，后续各章的正文、实验、图片等按章拆包。前30页 legacy 模块保留原交互。31–152页原文字提取和教学脚本已准备，尚未完成图、公式与交互；当前分支是开发预览，不部署为正式教材。根目录旧 index.html 为30页归档兼容版，新章节正式使用 Vite 产物，不再维护巨型内联 HTML 双份源码。

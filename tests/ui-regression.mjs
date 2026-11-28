@@ -82,6 +82,7 @@ for(const version of ["static","react"]){
         await jump(page,6);
         assert(await page.locator(".animal-scene").getAttribute("data-phase")==="0","animal scene must start without answer");
         assert(!(await page.locator("#mysteryName").textContent()).includes("鸭嘴兽"),"answer leaked in initial animal scene");
+        assert(!(await page.locator(".dockbody").innerText()).includes("鸭嘴兽"),"answer leaked in classroom question");
         assert(await page.locator(".animal-illustration").count()===3,"animal visual anchors missing");
         await page.getByRole("button",{name:"像鸟类",exact:true}).click();
         assert(await page.locator(".animal-scene").getAttribute("data-phase")==="1","guess did not reveal the next feature");

@@ -39,18 +39,39 @@ function missingLab(el){el.innerHTML=rows(["用户","科幻","悬疑","爱情","
 function renderRawExperiment(type,arg,page){let e=$("experiment");if(type==="knn")return knnLab(e,page);if(type==="metric")return metricLab(e);if(type==="cosine")return cosineLab(e);if(type==="boundary"||type==="voronoi")return areaLab(e,type==="voronoi");if(type==="units")return unitLab(e);if(type==="duplicate")return duplicateLab(e);if(type==="search")return searchLab(e);if(["blackbox","neuron","weights","update"].includes(type))return neuralLab(e,type);if(type==="train")return trainLab(e);if(type==="sign")return signLab(e);if(type==="amazon")return amazonLab(e);if(type==="duck")return duckLab(e);if(type==="missing")return missingLab(e);if(type==="flow"){e.innerHTML=drawFlow(arg.split("|"));return}if(type==="memory"){e.innerHTML="<h2>基于实例的记忆</h2>"+drawFlow(["历史样本","等待查询","检索并投票"])+"<h2>参数化知识</h2>"+drawFlow(["历史数据","拟合参数","前向预测"])+'<p class="caption">延伸阅读：<a href="https://arxiv.org/abs/1911.00172" target="_blank" rel="noopener">kNN-LM (ICLR 2020)</a> · <a href="https://arxiv.org/abs/2005.11401" target="_blank" rel="noopener">RAG (NeurIPS 2020)</a></p>';return}if(type==="overview"){e.innerHTML=rows(["方法","判断机制"],[["决策树","规则分支"],["KNN","相似实例"],["ANN","学习特征与映射"],["SVM","最大间隔"],["贝叶斯","证据更新概率"],["集成","组合判断"],["类不平衡与评估","关注错误代价"]]);return}if(type==="bias"){e.innerHTML='<div class="math">w·x + b = [b,w] · [1,x]</div>'+rows(["形式","代入","结果"],[["分开计算","0.3×1+0.3×0+0.3×1−0.4","0.2"],["扩展点积","−0.4×1+0.3×1+0.3×0+0.3×1","0.2"]]);return}if(type==="code"){e.innerHTML='<pre>import numpy as np\nfrom collections import Counter\n\ndef knn(X, y, x, k=3):\n    d = np.linalg.norm(X - x, axis=1)\n    ix = np.argsort(d)[:k]\n    return Counter(y[ix]).most_common(1)[0][0]</pre>'+drawFlow(["距离","排序","投票"]);return}if(type==="torch"){e.innerHTML='<div class="math">z = wᵀx + b</div><pre>import torch\nfrom torch import nn\nlayer = nn.Linear(3, 1)\nz = layer(torch.tensor([1., 0., 1.]))\ny = torch.where(z >= 0, 1, -1)\nprint(layer.weight, layer.bias)</pre><p class="caption">本页代码供教师现场运行，网页不内置 Python 解释器。</p><a href="https://doi.org/10.1037/h0042519" target="_blank" rel="noopener">Rosenblatt 1958 感知机论文 ↗</a>';return}}
 
 function arrangeExperiment(type){
-  const el=$("experiment");
-  if(!el)return;
-  el.classList.toggle("lab-wide",["knn","metric","boundary","voronoi","blackbox","neuron","weights","update","sign"].includes(type));
-  if(!el.classList.contains("lab-wide"))return;
+  const el=$("experiment");if(!el)return;
+  el.dataset.lab=type;
+  el.classList.remove("lab-wide");
+  const nodes=Array.from(el.childNodes),body=document.createElement("div");
+  body.className="lab-body";
+  const layout=(left,right,balanced=false)=>{
+    const row=document.createElement("div");row.className="lab-layout"+(balanced?" balanced":"");
+    const visual=document.createElement("div");visual.className="lab-visual";
+    const controls=document.createElement("div");controls.className="lab-controls";
+    left.forEach(n=>visual.appendChild(n));right.forEach(n=>controls.appendChild(n));row.append(visual,controls);body.appendChild(row);
+  };
   const plot=el.querySelector("#plot")||el.querySelector("canvas");
-  if(!plot)return;
-  const nodes=Array.from(el.childNodes);
-  const layout=document.createElement("div");layout.className="lab-layout";
-  const visual=document.createElement("div");visual.className="lab-visual";
-  const controls=document.createElement("div");controls.className="lab-controls";
-  visual.appendChild(plot);
-  nodes.filter(n=>n!==plot).forEach(n=>controls.appendChild(n));
-  layout.append(visual,controls);el.appendChild(layout);
+  if(["knn","metric","boundary","voronoi","blackbox","neuron","weights","update","sign"].includes(type)&&plot){
+    layout([plot],nodes.filter(n=>n!==plot));
+  }else if(type==="cosine"&&plot){
+    const first=nodes.findIndex(n=>n.nodeType===1&&n.classList.contains("sliderrow"));
+    layout(nodes.slice(0,first),nodes.slice(first),true);
+  }else if(type==="search"){
+    const first=nodes.findIndex(n=>n.nodeType===1&&n.tagName==="H2");
+    layout(nodes.slice(0,first),nodes.slice(first),true);
+  }else if(type==="duplicate"){
+    const split=nodes.findIndex(n=>n.nodeType===1&&n.tagName==="HR");
+    layout(nodes.slice(0,split),nodes.slice(split+1),true);
+    if(split>=0)nodes[split].remove();
+  }else if(type==="train"){
+    const data=el.querySelector("#data");layout(nodes.filter(n=>n!==data),[data],true);
+  }else if(["amazon","missing"].includes(type)){
+    const table=el.querySelector("table");layout([table],nodes.filter(n=>n!==table),true);
+  }else if(type==="duck"){
+    const result=el.querySelector("#res");layout([result],nodes.filter(n=>n!==result),true);
+  }else{
+    nodes.forEach(n=>body.appendChild(n));
+  }
+  el.appendChild(body);
 }
 export function renderExperiment(type,arg,page){renderRawExperiment(type,arg,page);arrangeExperiment(type)}

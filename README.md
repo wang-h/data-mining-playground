@@ -1,6 +1,6 @@
 # H!NT Data Mining Playground
 
-面向《数据挖掘与知识处理》的交互式教材。V0.4 将前30页改造为 IDE 式授课工作台：课程目录、Slide 画布、底部问题/结论/教师备注 Dock、投影模式。
+面向《数据挖掘与知识处理》的交互式教材。V0.5 将前30页改造为 IDE 式授课工作台：课程目录、Slide 画布、底部问题/结论/教师备注 Dock、投影模式。
 
 ## 开发（Vite + React + TypeScript + Tailwind + shadcn/ui Button）
 
@@ -20,3 +20,7 @@ GitHub Pages 的正式 React 构建可通过 Actions 发布 dist/；若仍使用
 ### 授课工具栏
 
 首页、上一页、跳页、下一页、末页；重置当前实验；缩放 75–150% 与适应画布；目录、底部面板、投影、黑屏和快捷键帮助。工具栏在投影状态下仍可用。
+
+### 样式与回归测试
+
+统一 1280×720 逻辑画布，自适应工作区尺寸；移动端采用自然滚动布局。按实验类型分栏。运行 `npm run build`、`npx playwright install chromium`、`npm run test:ui` 可测试静态与 React 两版的 30 页、三种视口（共 180 项），截图保存在 `test-results/`。

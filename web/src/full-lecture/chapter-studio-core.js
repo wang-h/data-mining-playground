@@ -31,7 +31,7 @@ export function mountChapterStudio(root,page,render){
  const header=E("div","ann-scene-header");s.heading.before(header);header.append(s.heading);
  if(sampleFor(plan)){const actions=E("div","ann-scene-actions");buttonExt(actions,"< > Python 代码 ↗",()=>root.closest(".workbench")?.dispatchEvent(new CustomEvent("lesson:open-code",{detail:{variant:"supplement"}})),"ext-code-link");header.append(actions)}
  // Long derivations occupy their own full-width math strip, not a narrow sidebar.
- if([59,61,62,66,70,71,77,83,88,92,97,99,101,104,120,121,132,136,145,148].includes(page)&&s.formula.childElementCount){header.after(s.formula);s.formula.classList.add("ann-math-wide")}
+ if([59,61,62,66,70,71,77,83,88,92,97,99,101,104,120,121,132,133,134,136,145,148,149].includes(page)&&s.formula.childElementCount){header.after(s.formula);s.formula.classList.add("ann-math-wide")}
  return typeof dispose==="function"?dispose:()=>{};
 }
 export function sectionIntro(host,{title,subtitle,topics,visual}){

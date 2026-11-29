@@ -25,7 +25,8 @@ const server=createServer(async(req,res)=>{
   }catch{res.writeHead(404).end()}
 });
 await new Promise(r=>server.listen(4179,"127.0.0.1",r));
-await mkdir("test-results",{recursive:true});
+const captureScreenshots=!process.env.CI;
+if(captureScreenshots)await mkdir("test-results",{recursive:true});
 const browser=await chromium.launch({headless:true});
 const failures=[];let checks=0;
 try{
@@ -57,7 +58,7 @@ for(const version of ["static","react"]){
         assert(await page.locator(".course-source.integrated-lesson:not([hidden])").getAttribute("data-source-page")===String(n),"integrated lecture missing");
         assert(await page.locator(".experiment > .lab-body").count()===1,"separate lesson bodies remain");
         if(n>=30){assert(await page.locator(".ann-studio[data-studio-page=\""+n+"\"]").count()===1,"ANN studio not rendered");assert(await page.locator(".ext-knowledge,.ext-original-text,.chapter-source-scroll").count()===0,"raw PPT column remains");assert(await page.locator(".ann-graphic").count()===1,"missing ANN visual narrative");}if(n>30){assert(await page.locator(".extended-lesson[data-status=interactive]").count()===1,"extended page is not interactive");assert(await page.locator(".ext-graphic").count()===1,"missing visual scene");assert(await page.locator(".ext-controls button,.ext-controls input").count()>0,"missing teaching controls");assert(await page.locator(".chapter-preview").count()===0,"placeholder still present");}
-        if(size.width===1440)await page.screenshot({path:"test-results/"+version+"-integrated-"+String(n).padStart(2,"0")+".png"});
+        if(captureScreenshots&&size.width===1440)await page.screenshot({path:"test-results/"+version+"-integrated-"+String(n).padStart(2,"0")+".png"});
         checks++;
       }catch(e){failures.push(version+" "+size.width+"x"+size.height+" slide "+n+": "+e.message)}
     }
@@ -132,6 +133,41 @@ for(const version of ["static","react"]){
         await jump(page,19);assert((await page.locator(".course-source").textContent()).includes("训练集压缩"),"training-set compression missing");
         await jump(page,21);assert(await page.locator(".course-source .source-table tbody tr").count()===8,"truth table missing");assert(await page.locator("#x0").isVisible(),"black box experiment not integrated");
         await jump(page,14);await page.getByRole("button",{name:"K = 5",exact:true}).click();assert(await page.locator("#k").inputValue()==="5","boundary preset did not update the live chart");
+        await jump(page,16);
+        assert(await page.locator("#plot polygon").count()===6,"Voronoi map did not draw the six exact cells");
+        assert((await page.locator("#res .stat").first().innerText()).includes("2"),"initial nearest station is incorrect");
+        await page.getByRole("slider",{name:"位置 x",exact:true}).press("End");
+        assert((await page.locator("#res .stat").first().innerText()).includes("3"),"moving the query did not change the nearest station");
+        await jump(page,21);
+        await page.waitForFunction(()=>[...document.querySelectorAll("[data-truth]")].filter(e=>e.textContent==="?").length===7);
+        await page.getByRole("button",{name:"揭示完整真值表",exact:true}).click();
+        await page.waitForFunction(()=>![...document.querySelectorAll("[data-truth]")].some(e=>e.textContent==="?"));
+        await jump(page,28);
+        await page.getByRole("button",{name:"执行一次更新",exact:true}).click();
+        assert((await page.locator("#res").innerText()).includes("0.50"),"one perceptron update did not change the score");
+        await jump(page,99);
+        const parentCount=page.getByRole("slider",{name:"二值父节点数",exact:true});
+        await parentCount.press("End");
+        assert(await page.locator(".ann-graphic svg circle").count()===6,"CPT graph did not grow with the parent count");
+        assert(await page.locator(".ann-graphic tbody tr").count()===32,"CPT did not enumerate binary combinations");
+        await parentCount.press("Home");
+        assert(await page.locator(".ann-graphic tbody tr").count()===1,"root prior did not collapse to one row");
+        for(const n of [114,115]){
+          await jump(page,n);
+          assert(await page.locator(".chapter-table-block").first().locator("tbody tr").count()===5,"original bag rows are missing");
+        }
+        await jump(page,116);assert(await page.locator(".ann-graphic tbody tr").count()===10,"the ten original stumps are not visible by default");
+        await jump(page,141);
+        assert((await page.locator(".ext-feedback").innerText()).includes("0.669"),"original tree routed the default sample to the wrong leaf");
+        await page.getByRole("slider",{name:"属性 x₁",exact:true}).press("Home");
+        assert((await page.locator(".ext-feedback").innerText()).includes("0.107"),"changing the tree input did not route to another leaf");
+        await jump(page,146);
+        assert(await page.locator(".chapter-table-block th").filter({hasText:"0.85*"}).count()===2,"the two invalid tied-score columns were not marked");
+        for(let i=0;i<4;i++)await page.getByRole("button",{name:"下一阈值",exact:true}).click();
+        assert((await page.locator(".ext-feedback").innerText()).includes("60%")&&(await page.locator(".ext-feedback").innerText()).includes("0.56"),"grouped ROC scores or AUC are incorrect");
+        await page.getByRole("button",{name:"原表逐列",exact:true}).click();
+        for(let i=0;i<4;i++)await page.getByRole("button",{name:"下一阈值",exact:true}).click();
+        assert((await page.locator(".ext-feedback").innerText()).includes("20%"),"original path did not reproduce the intermediate tied-score count");
         await jump(page,27);
         assert(await page.locator(".source-code-options button").count()===3,"original code versions missing");
         await page.getByRole("button",{name:"感知机 · 自定义",exact:true}).click();

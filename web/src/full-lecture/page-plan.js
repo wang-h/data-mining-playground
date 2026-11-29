@@ -618,7 +618,7 @@ export const extendedPlan=[
   {
     "page": 108,
     "title": "通过训练集构建集成",
-    "scene": "bootstrap",
+    "scene": "ensemble-flow",
     "lead": "从同一数据集产生多个训练样本。",
     "question": "如果不同训练集含有重复数据，分类器是否还会有差异？",
     "answer": "Bagging 通过有放回抽样产生多组训练集，再聚合基分类器输出。"
@@ -668,7 +668,7 @@ export const extendedPlan=[
     "title": "Bagging 第2–5轮",
     "scene": "bagging",
     "lead": "不同袋子学到不同的分割阈值。",
-    "question": "逐轮观察每个树桩的输出，哪些模型互相补充？",
+    "question": "切换原始样本袋，观察重复记录和当前树桩的错分。",
     "answer": "多个基分类器覆盖不同局部模式。"
   },
   {
@@ -684,7 +684,7 @@ export const extendedPlan=[
     "title": "十个基分类器的分割点",
     "scene": "bagging",
     "lead": "把原课件训练结果变成可操作模型。",
-    "question": "用轮次选择器查看每棵树的分割规则。",
+    "question": "移动测试点，观察十棵树分别怎样投票。",
     "answer": "原课件十个树桩可按阈值与左右标签确定各自预测。"
   },
   {
@@ -892,8 +892,8 @@ export const extendedPlan=[
     "title": "两个不同的分类阈值",
     "scene": "roc",
     "lead": "相同的模型可以产生不同混淆矩阵。",
-    "question": "比较0.3和0.7阈值，哪一个更容易漏检？",
-    "answer": "提高阈值通常减少预测正类，TPR 与 FPR 非增。"
+    "question": "从两组混淆矩阵判断，哪个工作点漏报更多？",
+    "answer": "原图 α=0.7 时漏报更少、误报更多。α 的方向以原图计数为准。"
   },
   {
     "page": 143,
@@ -923,7 +923,7 @@ export const extendedPlan=[
     "page": 146,
     "title": "ROC 曲线手算示例",
     "scene": "roc",
-    "lead": "保留原始课件的 TP、FP、TN、FN 和阈值轨迹。",
+    "lead": "用原课件的十条评分，比较同分成组和原表逐列计数。",
     "question": "按原表的每一步移动工作点，查看 TPR 和 FPR。",
     "answer": "原表按逐项计数给出工作点；实际计算必须明确阈值比较规则及同分处理。"
   },

@@ -1,4 +1,4 @@
-import {E,stageExt,rangeExt,chooseExt,buttonExt,checkboxExt,stepsExt,svgExt,txtExt,lineExt,circleExt,rectExt,motionLineExt,plotFrameExt,curveExt,tableExt,feedbackExt,fmtExt,formulaExt,seededExt,paletteExt as C,note,visualTable,sectionIntro} from "./chapter-studio-core.js";
+import {E,stageExt,rangeExt,chooseExt,buttonExt,checkboxExt,stepsExt,svgExt,txtExt,lineExt,circleExt,rectExt,motionLineExt,plotFrameExt,curveExt,tableExt,feedbackExt,fmtExt,formulaExt,seededExt,mathExt as M,paletteExt as C,note,visualTable,sectionIntro} from "./chapter-studio-core.js";
 export const loanData=[[1,"Yes","Single",125,"No"],[2,"No","Married",100,"No"],[3,"No","Single",70,"No"],[4,"Yes","Married",120,"No"],[5,"No","Divorced",95,"Yes"],[6,"No","Married",60,"No"],[7,"Yes","Divorced",220,"No"],[8,"No","Single",85,"Yes"],[9,"No","Married",75,"No"],[10,"No","Single",90,"Yes"]];
 function gauss(x,mean,varn){return Math.exp(-((x-mean)**2)/(2*varn))/Math.sqrt(2*Math.PI*varn)}
 function stats(rows){const a=rows.map(v=>v[3]),mu=a.reduce((s,v)=>s+v,0)/a.length;return [mu,Math.max(1e-6,a.reduce((s,v)=>s+(v-mu)**2,0)/Math.max(1,a.length-1))]}
@@ -15,10 +15,16 @@ function priorScene(host,page){
  for(let j=0;j<200;j++){const x=35+(j%25)*22,y=32+Math.floor(j/25)*22,positive=j<pos,on=positive?j<tp:j-pos<fp;art+=circleExt(x,y,7,positive?C.blue:C.orange,'opacity="'+(phase&&!on?.14:1)+'" '+(phase&&on?'stroke="#087f74" stroke-width="1.7"':'')+' class="ext-reveal"')}
  art+=txtExt(310,221,phase===0?"200个示意对象，颜色表示真实类别":phase===1?"只保留出现证据的对象":"在出现证据的人群内重新计算类别比例",'font-weight="700"');s.graphic.innerHTML=svgExt(art,"0 0 620 240","贝叶斯条件概率人群");
  feedbackExt(s,phase===0?"先验描述没有看到证据时的信念。":phase===1?"似然描述两类出现证据的概率；图中点数为四舍五入的示意。":"后验通过概率公式精确计算，并非用四舍五入的图点计算。",[["P(Y)",fmtExt(prior)],["P(X)",fmtExt(prior*tpr+(1-prior)*fpr)],["P(Y|X)",phase===2?fmtExt(post):"待揭示"]])}
+ const probability=(a,b)=>M.r(M.i("P"),M.par(b?M.r(M.i(a),M.o("|"),M.i(b)):M.i(a)));
+ const joint=M.r(M.i("P"),M.par(M.r(M.i("X"),M.o(","),M.i("Y"))));
+ formulaExt(host,"条件概率",M.r(probability("Y","X"),M.o("="),M.frac(joint,probability("X")),M.o("，"),probability("X","Y"),M.o("="),M.frac(joint,probability("Y"))));
  bayesFormula(host,77);draw();return ()=>steps.stop();
 }
 function loanScene(host,page){
  const s=stageExt(host,({78:"把贷款记录写成随机变量",79:"MAP：为何分母不影响类别排序？",80:"先预测一位申请人的类别",81:"把两个后验拆成可估计的部分",83:"联合似然的条件独立分解",84:"从十条记录估计证据项",85:"频数估计：先分组再计数",88:"完整朴素贝叶斯数值计算",89:"只使用已观察属性",90:"一个零概率消灭整类",91:"删去第7条记录，两类归零"})[page]||"贷款记录 · 原课件训练集","wide");let home=page===91?"Yes":"No",marriage=page===90?"Married":"Divorced",income=120,alpha=page===92?1:0,drop=page===91,include=[page!==90,true,page!==89&&page!==90],phase=[78,80].includes(page)?0:2,repeat=false;
+ const showComplete=[88,90,91].includes(page);
+ const complete=showComplete?E("details","loan-frequency-details"):null;
+ const summary=showComplete?E("summary","","查看完整条件概率表"):null;
  const steps=stepsExt(s.steps,["观察记录","计算条件概率","后验比较"],n=>{phase=n;draw()});
  chooseExt(s.controls,"有房",["Yes","No"],home,v=>{home=v;draw()});chooseExt(s.controls,"婚姻",["Single","Married","Divorced"],marriage,v=>{marriage=v;draw()});rangeExt(s.controls,"收入 (K)",60,220,5,income,v=>{income=v;draw()});
  ["使用有房","使用婚姻","使用收入"].forEach((l,j)=>checkboxExt(s.controls,l,include[j],v=>{include[j]=v;draw()}));
@@ -32,13 +38,16 @@ function loanScene(host,page){
   const sum=probs.reduce((s,v)=>s+v.score,0);
   if(phase===2){const bar=E("div","ext-prob-bars");probs.forEach((p,j)=>{const row=E("div","ext-prob-row"),label=E("span","",p.y),track=E("div","ext-prob-track"),fill=E("i");fill.style.width=(sum?p.score/sum*100:0)+"%";fill.style.background=j?C.orange:C.blue;track.append(fill);row.append(label,track,E("b","",sum?fmtExt(p.score/sum*100,2)+"%":"未定义"));bar.append(row)});scores.append(bar)}
   const grid=E("div","ext-loan-grid");grid.append(table,scores);s.graphic.replaceChildren(grid);
-  if([88,90,91].includes(page)){
+  if(showComplete){
    const rows=[];
    for(const [col,label,values] of [[1,"有房",["Yes","No"]],[2,"婚姻",["Single","Divorced","Married"]]])for(const value of values)rows.push([label+"="+value,...["No","Yes"].map(y=>{const d=data.filter(r=>r[4]===y),n=d.filter(r=>r[col]===value).length;return alpha?fmtExt((n+alpha)/(d.length+values.length*alpha),5):n+"/"+d.length})]);
-   visualTable(s.graphic,"完整条件概率表",tableExt(["条件频数","No 类","Yes 类"],rows));
+   complete.replaceChildren(summary,tableExt(["属性取值","No 类","Yes 类"],rows));
+   scores.append(complete);
   }
-  if([81,84,88,89,90,91].includes(page)&&phase===2)visualTable(s.graphic,"联合得分的实际因子",tableExt(["类","P(X|Y)（观测项）","P(Y)","乘积"],probs.map(p=>[p.y,fmtExt(p.score/p.p,8),fmtExt(p.p),fmtExt(p.score,9)])));
-  feedbackExt(s,phase===0?"X 是属性向量，Y 是类别。先猜类别，再估计 P(Y|X)。":phase===1?"按类别计数估计离散概率；收入使用高斯密度。":sum===0?"两个联合得分均为0，无法归一化。尝试恢复记录或增加 α。":(({"79":"固定 X 时分母 P(X) 对各类相同，比较 P(X|Y)P(Y) 即可做 MAP。","81":"每类先验乘联合似然，再以共同分母归一化。","83":"条件独立是假设；链式法则本身并不要求独立。","84":"高亮为匹配属性的记录，按类别分组估计似然。","85":"分母是该类记录总数，分子是同时满足属性取值的记录数。","88":"原例 No 类 4/7×1/7×0.0072≈0.0006，Yes 类 1×1/3×1.2×10⁻⁹≈4×10⁻¹⁰；再乘先验。","89":"在模型假设适当时，对未观察属性边缘化，只乘已观察项。","90":"P(Married|Yes)=0；未观测不等于不可能。","91":"删除 Tid=7 后，No 类无 Divorced，Yes 类无有房=Yes。恢复记录或平滑可修复。"})[page]||"比较后验；收入使用密度。")+(repeat?"重复证据违反独立假设。":""),phase===2?[["联合 No",fmtExt(probs[0].score,8)],["联合 Yes",fmtExt(probs[1].score,8)],["预测",sum===0?"未定义":probs[0].score===probs[1].score?"平票":probs[0].score>probs[1].score?"No":"Yes"]]:[]);
+  if([81,84,88,89,90,91].includes(page)&&phase===2){
+   visualTable(scores,"似然 × 先验",tableExt(["类","似然","联合得分"],probs.map(p=>[p.y,fmtExt(p.score/p.p,8),fmtExt(p.score,9)])));
+  }
+  feedbackExt(s,phase===0?"X 是属性向量，Y 是类别。先猜类别，再估计 P(Y|X)。":phase===1?"按类别计数估计离散概率；收入使用高斯密度。":sum===0?"两个联合得分均为0，无法归一化。尝试恢复记录或增加 α。":(({"79":"固定 X 时分母 P(X) 对各类相同，比较 P(X|Y)P(Y) 即可做 MAP。","81":"每类先验乘联合似然，再以共同分母归一化。","83":"条件独立是假设；链式法则本身并不要求独立。","84":"高亮为匹配属性的记录，按类别分组估计似然。","85":"分母是该类记录总数，分子是同时满足属性取值的记录数。","88":"原例 No 类 4/7×1/7×0.0072≈0.0006，Yes 类 1×1/3×1.2×10⁻⁹≈4×10⁻¹⁰；再乘先验。","89":"这里按原页算式取“有房=No”，收入未知。对未观测的收入边缘化，只乘已有属性的似然。","90":"原例中 P(Married|Yes)=0。加入平滑后，可观察未出现取值的概率如何改变。","91":"删除 Tid=7 后，No 类无 Divorced，Yes 类无有房=Yes。恢复记录或平滑可修复。"})[page]||"比较后验；收入使用密度。")+(repeat?"重复证据违反独立假设。":""),phase===2?[["联合 No",fmtExt(probs[0].score,8)],["联合 Yes",fmtExt(probs[1].score,8)],["预测",sum===0?"未定义":probs[0].score===probs[1].score?"平票":probs[0].score>probs[1].score?"No":"Yes"]]:[]);
  }
  bayesFormula(host,page);draw();if(phase===2)steps.go(2);return ()=>steps.stop();
 }
@@ -66,16 +75,59 @@ function xorBayes(host){
  function draw(){const pts=[[0,0,-1],[0,1,1],[1,0,1],[1,1,-1]],m=plotFrameExt({xMin:-.2,xMax:1.2,yMin:-.2,yMax:1.2,xlabel:"X₁",ylabel:"X₂",height:220});let art=m.s;pts.forEach(([x,y,z])=>{art+=circleExt(m.px(x),m.py(y),9,z===1?C.blue:C.orange);if(x===a&&y===b)art+=circleExt(m.px(x),m.py(y),16,"none",'stroke="#087f74" stroke-width="2.5"')});s.graphic.innerHTML=svgExt(art,"0 0 620 295","异或分布");feedbackExt(s,"每类的 P(X₁=a|Y)=P(X₂=b|Y)=0.5，两类朴素贝叶斯得分同为0.125；实际 XOR 规则则完全可分。",[["朴素后验","0.5 / 0.5"],["真实 XOR",a!==b?"+1":"−1"]])}draw();
 }
 function bbn(host,page){
- const s=stageExt(host,page===97?"朴素贝叶斯是一种特殊 DAG":"概率图中的条件独立与 CPT");let phase=0,parents=2;
+ const s=stageExt(host,page===97?"朴素贝叶斯是一种特殊 DAG":"概率图中的条件独立与 CPT");let phase=0;
  const labels=page===97?["类别先验","属性条件概率","联合分解"]:["有向依赖","观察父节点","条件独立"];
- const st=stepsExt(s.controls,labels,v=>{phase=v;draw()});if(page===99)rangeExt(s.controls,"二值父节点数",0,5,1,parents,v=>{parents=v;draw()});
+ const st=stepsExt(s.controls,labels,v=>{phase=v;draw()});
  function draw(){const nb=page===97,nd=nb?[[310,46,"Y"],[95,180,"X₁"],[240,180,"X₂"],[380,180,"X₃"],[525,180,"X₄"]]:[[310,35,"D"],[310,117,"C"],[155,215,"A"],[465,215,"B"]],edges=nb?[[0,1],[0,2],[0,3],[0,4]]:[[0,1],[1,2],[1,3]];let art="";
  edges.forEach(([a,b],j)=>{const p=nd[a],q=nd[b];art+=motionLineExt(p[0],p[1]+21,q[0],q[1]-21,phase===2?"#a5b8c5":C.blue,j*120)+txtExt((p[0]+q[0])/2,(p[1]+q[1])/2+5,"↓")});
  nd.forEach(([x,y,name],j)=>{const obs=phase>0&&(nb?j===0:j===1);art+=circleExt(x,y,24,obs?C.green:C.blue)+txtExt(x,y+5,name,'fill="white" font-weight="700"');if(obs)art+=txtExt(x+50,y+4,"已知",'fill="'+C.green+'"')});
  s.graphic.innerHTML=svgExt(art,"0 0 620 260","贝叶斯网络结构");
- if(page===99){const rows=Array.from({length:2**parents},(_,j)=>[parents?j.toString(2).padStart(parents,"0"):"无",fmtExt(.1+.8*j/Math.max(1,2**parents-1)),fmtExt(.9-.8*j/Math.max(1,2**parents-1))]);const t=E("div","ext-small-scroll");t.append(tableExt(["父节点组合","P(X=1|parents)","P(X=0|parents)"],rows));s.graphic.append(t)}
- feedbackExt(s,page===99?"父节点为二值变量时，CPT 需要 2^k 个条件组合；每行概率和为1。":nb?["Y 是根节点。","给定 Y 后，各属性的条件概率独立估计。","P(Y,X₁,…,X_d)=P(Y)∏P(Xᵢ|Y)。"][phase]:["D 是 C 的父节点；A、B 是 C 的子节点。","已知 C 后，A 与 D、B 条件独立。","局部马尔可夫性质不是无条件独立。"][phase],page===99?[["CPT 行数",2**parents]]:[])}
+ feedbackExt(s,nb?["Y 是根节点。","给定 Y 后，各属性的条件概率独立估计。","P(Y,X₁,…,X_d)=P(Y)∏P(Xᵢ|Y)。"][phase]:["D 是 C 的父节点；A、B 是 C 的子节点。","已知 C 后，A 与 D、B 条件独立。","局部马尔可夫性质依赖对父节点的条件化。"][phase])}
  formulaExt(host,"DAG 的联合概率分解",'<mrow><mi>P</mi><mo>(</mo><msub><mi>X</mi><mn>1</mn></msub><mo>,</mo><mo>…</mo><mo>,</mo><msub><mi>X</mi><mi>d</mi></msub><mo>)</mo><mo>=</mo><munder><mo>∏</mo><mi>i</mi></munder><mi>P</mi><mo>(</mo><msub><mi>X</mi><mi>i</mi></msub><mo>|</mo><mi>Pa</mi><mo>(</mo><msub><mi>X</mi><mi>i</mi></msub><mo>)</mo><mo>)</mo></mrow>');draw();return ()=>st.stop();
+}
+function cpt(host){
+ const s=stageExt(host,"父节点决定条件概率表的行数","wide");
+ let parents=1,combination=0;
+ rangeExt(s.controls,"二值父节点数",0,5,1,parents,value=>{
+  parents=value;
+  combination=0;
+  rowControl.input.max=2**parents-1;
+  rowControl.set(0,false);
+  draw();
+ });
+ const rowControl=rangeExt(s.controls,"父节点状态编号",0,1,1,combination,value=>{combination=value;draw()});
+ function draw(){
+  const n=2**parents;
+  const state=value=>value.toString(2).padStart(parents,"0").split("");
+  const names=Array.from({length:parents},(_,j)=>"Y"+(j+1));
+  const bits=state(combination);
+  let art="";
+  names.forEach((name,j)=>{
+   const x=310+(j-(parents-1)/2)*108;
+   art+=motionLineExt(x,65,310,132,C.blue)+circleExt(x,42,24,C.blue)
+    +txtExt(x,47,name,'fill="white" font-weight="700"')+txtExt(x,82,"取值 "+bits[j]);
+  });
+  art+=circleExt(310,parents?160:82,26,C.green)+txtExt(310,parents?166:88,"X",'fill="white" font-weight="700"');
+  s.graphic.innerHTML=svgExt(art,"0 0 620 "+(parents?198:118),"条件概率表对应的父节点关系");
+  const probability=j=>n===1?.4:.1+.8*j/(n-1);
+  const rows=Array.from({length:n},(_,j)=>[...(parents?state(j):[]),fmtExt(probability(j)),fmtExt(1-probability(j))]);
+  const header=parents?["P(X=1 | 父节点)","P(X=0 | 父节点)"]:["P(X=1)","P(X=0)"];
+  const scroll=E("div","ext-small-scroll");
+  scroll.tabIndex=0;
+  scroll.setAttribute("role","region");
+  scroll.setAttribute("aria-label","完整条件概率表");
+  const table=tableExt([...names,...header],rows,{active:combination});
+  scroll.append(table);
+  visualTable(s.graphic,parents?"条件概率表（模拟概率）":"先验概率表（模拟概率）",scroll);
+  rowControl.input.disabled=n===1;
+  const row=table.tBodies[0].rows[combination];
+  scroll.scrollTop=Math.max(0,row.offsetTop-table.tBodies[0].rows[0].offsetTop-scroll.clientHeight/2);
+  s.formula.replaceChildren();
+  formulaExt(host,"每行概率归一化",M.r(M.i("P"),M.par(M.r(M.i("X"),M.o("="),M.n(1),...(parents?[M.o("|"),M.i("Pa")]:[]))),M.o("+"),M.i("P"),M.par(M.r(M.i("X"),M.o("="),M.n(0),...(parents?[M.o("|"),M.i("Pa")]:[]))),M.o("="),M.n(1)));
+  feedbackExt(s,parents?"每种父节点取值组合对应一行。改变父节点个数，同时观察图、表和本行的概率。":"X 没有父节点，表中只需存一行先验概率。",
+   [["父节点数",parents],["表的行数",n],["当前组合",parents?bits.join(" "):"无"]]);
+ }
+ draw();
 }
 function healthScene(host,page){
  const s=stageExt(host,"课件 CPT 示例：危险因素与症状");let cp=true,bp=true,phase=0;const st=stepsExt(s.controls,["先验条件","症状似然","归一化"],v=>{phase=v;draw()});checkboxExt(s.controls,"观察 CP=Yes",cp,v=>{cp=v;draw()});checkboxExt(s.controls,"观察 BP=High",bp,v=>{bp=v;draw()});
@@ -107,4 +159,4 @@ function independenceSummary(host){
  let art=txtExt(310,22,"先验 0.5 / 0.5",'font-weight="700"');
  [[a,"一次证据",C.blue],[b,active==="redundant"?"重复同一证据":"当前处理规则",C.green]].forEach(([v,l,c],j)=>{const y=65+j*87;art+=txtExt(310,y-12,l,'font-weight="700"')+rectExt(60,y,500*v,36,c,'rx="4"')+rectExt(60+500*v,y,500*(1-v),36,C.orange,'rx="4"')+txtExt(310,y+24,fmtExt(v*100,1)+"% / "+fmtExt((1-v)*100,1)+"%",'fill="white" font-weight="700"')});s.graphic.innerHTML=svgExt(art,"0 0 620 245","证据处理的后验变化");feedbackExt(s,cases.find(c=>c[0]===active)[2],[["一次更新",fmtExt(a)],["当前后验",fmtExt(b)]])}draw();
 }
-export function renderBayes(host,plan){const p=plan.page;if(p===76)return sectionIntro(host,{title:"贝叶斯分类器",subtitle:"用证据更新概率",topics:[[77,"条件概率","先验与后验"],[78,"贷款案例","原十条记录"],[92,"概率平滑","零频数"],[96,"贝叶斯网络","表达依赖"]]});if(p===96)return sectionIntro(host,{title:"贝叶斯信念网络",subtitle:"概率图与条件独立",topics:[[97,"图结构","类别与属性"],[98,"条件独立","父节点"],[99,"CPT","局部分解"],[100,"网络推断","原条件概率表"]]});if(p===92)return smoothing(host);if(p===95)return independenceSummary(host);if(p===100)return fullHealthGraph(host);switch(plan.scene){case "bayes":return priorScene(host,p);case "loan":return loanScene(host,p);case "density":return densityScene(host,p);case "confound":return confound(host);case "animal-bayes":return animalScene(host);case "xor-bayes":return xorBayes(host);case "bbn":return bbn(host,p);case "bbn-health":return healthScene(host,p);default:throw Error("Unknown Bayes scene "+plan.scene)}}
+export function renderBayes(host,plan){const p=plan.page;if(p===76)return sectionIntro(host,{title:"贝叶斯分类器",subtitle:"用证据更新概率",topics:[[77,"条件概率","先验与后验"],[78,"贷款案例","原十条记录"],[92,"概率平滑","零频数"],[96,"贝叶斯网络","表达依赖"]]});if(p===96)return sectionIntro(host,{title:"贝叶斯信念网络",subtitle:"概率图与条件独立",topics:[[97,"图结构","类别与属性"],[98,"条件独立","父节点"],[99,"CPT","局部分解"],[100,"网络推断","原条件概率表"]]});if(p===92)return smoothing(host);if(p===95)return independenceSummary(host);if(p===99)return cpt(host);if(p===100)return fullHealthGraph(host);switch(plan.scene){case "bayes":return priorScene(host,p);case "loan":return loanScene(host,p);case "density":return densityScene(host,p);case "confound":return confound(host);case "animal-bayes":return animalScene(host);case "xor-bayes":return xorBayes(host);case "bbn":return bbn(host,p);case "bbn-health":return healthScene(host,p);default:throw Error("Unknown Bayes scene "+plan.scene)}}

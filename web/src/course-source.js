@@ -47,7 +47,6 @@ function noisePlot(){let s='<rect x="8" y="8" width="464" height="264" fill="#ff
  [[220,129],[245,149],[259,118],[233,163]].forEach(a=>s+=txt(a[0],a[1],"+",R,22));return svg(s,"0 0 480 280","K 过小或过大的邻域示意")}
 function boundaryGrid(){const pts=[[19,68,0],[30,80,0],[40,62,0],[49,78,0],[60,61,0],[64,75,0],[72,67,0],[46,90,0],[90,30,0],[74,38,1],[82,25,1],[95,40,1],[110,17,1],[112,34,1],[105,47,1],[121,27,1],[96,15,1],[68,23,1]];
  return '<div class="source-four-plots">'+[1,3,5,9].map(k=>{let s="";for(let yy=0;yy<105;yy+=5)for(let xx=0;xx<140;xx+=5){const near=pts.map(p=>[(p[0]-xx)**2+(p[1]-yy)**2,p[2]]).sort((a,b)=>a[0]-b[0]).slice(0,k),c=near.reduce((v,p)=>v+p[1],0)>k/2;s+='<rect x="'+xx+'" y="'+yy+'" width="5.1" height="5.1" fill="'+(c?"#c3d7f7":"#f8d0c9")+'"/>'}pts.forEach(p=>s+=circle(p[0],p[1],p[2]?A:R,2.3));return '<div><b>k = '+k+'</b>'+svg(s,"0 0 140 105","K="+k+" 决策边界")+'</div>'}).join("")+'</div>'}
-function voronoi(){const sites=[[65,43],[190,38],[340,60],[91,160],[247,143],[410,215],[170,235],[390,125],[290,230]];let s="";const colors=["#dcecf9","#f8e2c1","#d8efe7","#e8dff5","#e6efd2","#d8ebef","#efdfeb","#e4e6f8","#f8e8d7"];for(let yy=0;yy<280;yy+=6)for(let xx=0;xx<480;xx+=6){let n=0;sites.forEach((a,i)=>{if((a[0]-xx)**2+(a[1]-yy)**2<(sites[n][0]-xx)**2+(sites[n][1]-yy)**2)n=i});s+='<rect x="'+xx+'" y="'+yy+'" width="6.1" height="6.1" fill="'+colors[n]+'"/>'}sites.forEach(a=>s+=circle(a[0],a[1],A,5));return svg(s,"0 0 480 280","Voronoi 图")}
 const diagramNote="原图思想的网页重绘，示意数据不等同于原图精确坐标。";
 const overview=table(["章节模块","核心思想","决策边界 / 假设空间","主要防过拟合与工程要点"],[
 ["3.3.1 最近邻（KNN）","基于实例与距离度量（惰性学习）","局部 Voronoi 非参数边界","增大 k 平滑；特征归一化；高维用 ANN 索引"],
@@ -73,7 +72,7 @@ const pages={
 13:{title:"最近邻分类器",body:cols(h("确定 k 值：")+list(["如果 k 太小，则分类易受无关变量（噪声）影响；","如果 k 太大，则易包含多种类型的对象。"]),fig(noisePlot(),diagramNote))},
 14:{title:"最近邻分类器",body:fig(boundaryGrid(),"原 PPT 对照 k = 1、3、5、9 四幅决策区域。此图使用统一模拟训练样本重绘。")},
 15:{title:"最近邻分类器",body:h("常需要进行数据预处理")+p("否则分类结果将可能由尺度较大的属性所决定，例如考虑以下三个属性：")+list(["人的身高范围 1.5m 到 1.8m","人的体重范围 90 磅到 300 磅","人的年收入范围 10k 到 1M"],true)+h("对时间序列，常需要进行标准化处理：")+math(r(mi("z"),eq,frac(r(mi("x"),minus,mi("μ")),mi("σ"))))},
-16:{title:"最近邻分类器",body:cols(h("决策边界")+list(["依赖于局部领域的训练实例的组成","最近邻分类器产生任意形状的决策边界，例如 k=1 (1-NN) 的决策边界为冯洛诺伊图（Voronoi Diagram），也是泰森多边形"])+call("一个泰森多边形内的任一点到构成该多边形的控制点的距离小于到其他多边形控制点的距离。"),fig(voronoi(),diagramNote))},
+16:{title:"最近邻分类器",body:h("泰森多边形（Voronoi 图）")+p("每个单元由距离同一站点最近的位置组成。")+call("1-NN 在相邻站点类别不同的单元边上改变预测。")},
 17:{title:"最近邻分类器",body:h("对缺失值的处理")+list(["邻近度的计算是基于所有属性的","在属性存在缺失值时，可利用两个实例所存在的属性子集计算邻近度。","然而，由于各实例缺失的属性可能不同，所以选择的属性子集也不同，从而使得邻近度的比较失去意义（不具有可比性），影响分类效果。"])+call("最近邻分类器难以处理缺失值","warning")},
 18:{title:"最近邻分类器",body:h("对不相关及冗余属性的处理")+list(["不相关属性扭曲邻近度度量，影响分类效果；","若存在冗余属性，邻近度度量结果将偏向于由这些冗余属性所决定，影响分类效果；","处理不相关及冗余属性，需首先执行维归约或特征子集选择。"])},
 19:{title:"最近邻分类器",body:h("提高最近邻分类器的分类效率")+p("避免对所有训练集实例计算邻近度，可以利用以下方法：")+list(["K-D 树（每一个节点都是多维 k-dim 的数据点）","快速近似相似度搜索（Fast approximate similarity search）","局部敏感哈希（Locality-Sensitive Hashing, LSH）"],true)+h("训练集压缩")+list(["生成一个实现相近分类效果的小训练集"])+call("<b>CS 工程视角（时间复杂度与高维退化）：</b>KNN 属于惰性学习（Lazy Learner），训练 O(1)、朴素预测 O(N·d)。高维空间中 K-D 树会退化为线性扫描，现代向量检索与大模型 RAG 广泛采用 HNSW、IVF-PQ（如 FAISS / Milvus）等近似最近邻（ANN）索引。")+p('<small>上述为原 PPT 的工程说明；O(1) 指不拟合模型参数的简化表述，不包含读入、存储、预处理或构建索引的成本。</small>')},
@@ -85,7 +84,10 @@ const pages={
 25:{title:"人工神经网络",body:h("第二个公式")+math(augmented)+list(["这是第一个公式的简化形式。","注意到这里从 i=0 开始，而不是 i=1，并且没有显式的阈值 t。","这是通过将阈值 t 吸收到权重和特征中实现的："+list(["令 X₀=1（增加一个常数特征），w₀=−t。","这样，加权和减 t 可以改写为从 i=0 开始的求和，其中 w₀X₀=−t·1=−t。"]), "因此，两个公式本质上是等价的，第二个公式通过扩展特征空间（增加一个维度）消除了显式的阈值 t。"])+math(r(sum(),wi,xi,minus,t,eq,sum("0"),wi,xi))},
 26:{title:"人工神经网络",body:cols(truthTable(),fig(neuron(),"与第22页相同的参数与结构"),"balanced")+math(fixed)+math(sign)+call("X₁=1, X₂=0, X₃=1 ⇒ y=sign(0.2)=1")},
 27:{title:"人工神经网络",body:h("感知机模型定义：三种实现")+p("原 PPT 对照 Pytorch 定义、自定义感知机与 Linear 原版示例。选择实现可查看对应完整代码。")+'<div class="source-code-switch" data-source-code="27"></div>'+call("<b>工程提醒：</b>torch.sign() 梯度几乎处处为 0，不能直接 loss.backward()；本页仅对照前向推理，训练采用下页感知机规则（或换 BCE/CrossEntropy）。","warning")},
-28:{title:"人工神经网络",body:h("感知机学习算法")+list(["初始化所有权重 (w₀, w₁, …, w_d)，随机赋值","Repeat："+list(["对每个训练实例，计算预测输出","根据真实标签 yᵢ 与预测输出 ŷᵢ⁽ᵏ⁾ 更新权重："],true)])+math(update)+list(["直到平均误差小于某个阈值，算法停止"])},
+28:{title:"人工神经网络",body:h("感知机学习循环")
+  +'<div class="learning-cycle" aria-label="感知机训练顺序"><b>① 取训练样本</b><span>→</span><b>② 预测类别</b><b>④ 更新参数</b><span>←</span><b>③ 对比真值</b></div>'
+  +math(update,"单样本更新")
+  +p("先给权重取初值，原课件采用随机初始化。每轮遍历训练集，并按整轮平均误差设置停止阈值。")},
 29:{title:"人工神经网络",body:h("感知机学习算法：代码与逐步对应")+cols('<div class="source-code-switch" data-source-code="29"></div>',h("与第28页算法的对应关系")+list(["初始化所有权重 (w₀, w₁, …, w_d)，随机赋值。","Repeat：对每个训练实例，计算预测输出。","根据真实标签 yᵢ 与预测输出 ŷᵢ⁽ᵏ⁾ 更新权重。","直到平均误差小于某个阈值，算法停止。"],true)+math(update)+call("注意这里原版是用了 torch.randn；原自定义模型代码使用 torch.zeros。代码训练停止条件为 misclassified == 0。"),"code-heavy")},
 30:{title:"人工神经网络",body:h("感知机迭代加权更新：")+math(update)+list(["λ 为学习率（控制单步更新幅度）","误差 e = yᵢ − ŷᵢ⁽ᵏ⁾："+list(["e=0：预测正确，权重不更新","e&gt;0（真值 +1、预测 −1）：沿 +xᵢ 方向更新，使内积 w·xᵢ 增大","e&lt;0（真值 −1、预测 +1）：沿 −xᵢ 方向更新，使内积 w·xᵢ 减小"])])+call("<b>注意符号细节：</b>单个权重分量 wⱼ 是变大还是变小取决于特征 xᵢⱼ 的正负号；无论 xᵢⱼ 正负，更新后新内积 w⁽ᵏ⁺¹⁾·xᵢ = w⁽ᵏ⁾·xᵢ + λe‖xᵢ‖² 必然朝消除误差的方向移动。")}
 };
@@ -204,7 +206,9 @@ function composeCoursePage(node,lab,page){
       keep([split([original,formula],[live("米 / 厘米：同一对象，不同尺度",true),link])]);break;
     }
     case 16:{
-      keep([split([children(left),formula],[live("移动到任意位置，点击增加一个控制点",true)])]);break;
+      const plot=lab.querySelector("#plot");
+      const controls=children(lab.querySelector(".lab-controls"));
+      keep([split([inline([plot],"消防站服务范围")],[original,formula,inline(controls,"定位最近的消防站",true)],"source-heavy")]);break;
     }
     case 17:{
       keep([split([original,formula],[live("共同评分项与邻近度的可比性",true)])]);break;
@@ -216,7 +220,11 @@ function composeCoursePage(node,lab,page){
       keep([split([original,formula],[live("向量规模与索引结构",true),link],"source-heavy")]);break;
     }
     case 21:{
-      keep([original[0],split([children(left),original.find(x=>x.matches(".source-callout"))],[live("改变输入，观察黑箱输出",true)],"balanced")]);break;
+      for(const tr of left.querySelectorAll("tbody tr")){
+        tr.cells[3].dataset.truth=tr.cells[3].textContent;
+        tr.cells[3].textContent="?";
+      }
+      keep([original[0],split([children(left),foot("每测一组输入，记录对应输出。观察哪些输入组合给出相同结果。")],[live("改变输入，观察黑箱输出",true)],"balanced")]);break;
     }
     case 22: case 26:{
       const equations=original.filter(x=>x.matches(".source-equation"));

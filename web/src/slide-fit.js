@@ -20,7 +20,7 @@ export function installSlideFit(stage){
   };
   const schedule=()=>{if(!disposed&&!raf)raf=requestAnimationFrame(fit)};
   const ro=new ResizeObserver(schedule);ro.observe(stage);
-  const mo=new MutationObserver(schedule);mo.observe(stage,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["hidden"]});
+  const mo=new MutationObserver(schedule);mo.observe(stage,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["hidden","open"]});
   window.addEventListener("resize",schedule);document.addEventListener("fullscreenchange",schedule);
   schedule();
   return ()=>{disposed=true;ro.disconnect();mo.disconnect();window.removeEventListener("resize",schedule);document.removeEventListener("fullscreenchange",schedule);if(raf)cancelAnimationFrame(raf)};

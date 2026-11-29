@@ -236,12 +236,27 @@ const chapterPageExamples={
     "for a,(tp,fn,fp,tn) in [(.3,(948,298,209,645)),(.7,(1168,78,673,181))]:\n    print(a,tp/(tp+fn),fp/(fp+tn))\n"
   ],
   "146": [
-    "original_roc_counts.py",
-    "pairs=[(5,5),(4,5),(4,4),(3,4),(3,3),(3,2),(3,1),(2,1),(2,0),(1,0),(0,0)]\nfor tp,fp in pairs:\n    print(tp,fp,5-fp,5-tp,tp/5,fp/5)\n# Original count path; not all intermediate points are distinct thresholds.\n"
+    "roc_tied_scores.py",
+    `# Slide 146: score and true label (1 = positive).
+data = [(.25, 1), (.43, 0), (.53, 1), (.76, 0),
+        (.85, 0), (.85, 0), (.85, 1), (.87, 0), (.93, 1), (.95, 1)]
+thresholds = [1.0] + sorted({score for score, _ in data}, reverse=True)
+positives = sum(label for _, label in data)
+negatives = len(data) - positives
+points = []
+for t in thresholds:
+    tp = sum(score >= t and label == 1 for score, label in data)
+    fp = sum(score >= t and label == 0 for score, label in data)
+    print(f"{t:.2f}: TP={tp}, FP={fp}, TN={negatives-fp}, FN={positives-tp}")
+    points.append((fp / negatives, tp / positives))
+auc = sum((x2 - x1) * (y1 + y2) / 2
+          for (x1, y1), (x2, y2) in zip(points, points[1:]))
+print(f"AUC = {auc:.3f}")
+`
   ],
   "148": [
     "cost_matrix.py",
     "f=[150,50,50,250]\nC=[-1,100,1,0]\nterms=[a*b for a,b in zip(f,C)]\nprint(terms,sum(terms))\n"
   ]
 };
-export function sampleFor(plan){if([51,76,96,102,126,152].includes(plan.page))return null;const exact=chapterPageExamples[plan.page]||annPageExamples[plan.page];if(exact)return {file:exact[0],code:exact[1],challenge:"与本页计算过程对应的教学补充代码。修改参数，观察数值变化。"};const alias={"svm-compare":"svm",regularization:"gradient","xor-bayes":"xor",imbalance:"confusion","roc-compare":"roc","tree-score":"roc","animal-bayes":"bayes",bbn:"bayes",confound:"bayes","ensemble-flow":"ensemble"};const s=examples[alias[plan.scene]||plan.scene];return s?{file:s[0],code:s[1],challenge:"教学补充代码：修改参数，观察计算结果并与本页交互比较。"}:null}
+export function sampleFor(plan){if([51,76,96,102,126,152].includes(plan.page))return null;const exact=chapterPageExamples[plan.page]||annPageExamples[plan.page];if(exact)return {file:exact[0],code:exact[1],challenge:"与本页计算过程对应的教学补充代码。修改参数，观察数值变化。"};const alias={"svm-compare":"svm",regularization:"gradient","xor-bayes":"xor",imbalance:"confusion","roc-compare":"roc","animal-bayes":"bayes",bbn:"bayes",confound:"bayes","ensemble-flow":"ensemble"};const s=examples[alias[plan.scene]||plan.scene];return s?{file:s[0],code:s[1],challenge:"教学补充代码：修改参数，观察计算结果并与本页交互比较。"}:null}

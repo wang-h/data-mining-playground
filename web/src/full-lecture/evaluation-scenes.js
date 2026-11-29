@@ -7,7 +7,7 @@ function matrixExt(tp,fn,fp,tn){
  el.append(E("div","ext-matrix-axis","负类"));for(const [v,l,c] of [[fp,"FP 误报","bad"],[tn,"TN 真负","good"]]){const d=E("div","ext-matrix-cell "+c);d.append(E("small","",l),E("strong","",String(v)));el.append(d)}return el;
 }
 function metricsFormula(host,page){
- const labels=page===130?["Accuracy"]:page===136?["Recall","FPR","FNR"]:["Precision","Recall","F1"];
+ const labels=page===130||page===131?["Accuracy"]:page===136?["Recall","FPR","FNR"]:["Precision","Recall","F1"];
  const forms={Accuracy:'<mfrac><mrow><mi>TP</mi><mo>+</mo><mi>TN</mi></mrow><mrow><mi>TP</mi><mo>+</mo><mi>FP</mi><mo>+</mo><mi>FN</mi><mo>+</mo><mi>TN</mi></mrow></mfrac>',Precision:'<mfrac><mi>TP</mi><mrow><mi>TP</mi><mo>+</mo><mi>FP</mi></mrow></mfrac>',Recall:'<mfrac><mi>TP</mi><mrow><mi>TP</mi><mo>+</mo><mi>FN</mi></mrow></mfrac>',F1:'<mfrac><mrow><mn>2</mn><mi>P</mi><mi>R</mi></mrow><mrow><mi>P</mi><mo>+</mo><mi>R</mi></mrow></mfrac>',FPR:'<mfrac><mi>FP</mi><mrow><mi>FP</mi><mo>+</mo><mi>TN</mi></mrow></mfrac>',FNR:'<mfrac><mi>FN</mi><mrow><mi>FN</mi><mo>+</mo><mi>TP</mi></mrow></mfrac>'};
  formulaExt(host,"评估指标",'<mrow>'+labels.map(l=>'<mi>'+l+'</mi><mo>=</mo>'+forms[l]).join('<mo>，</mo>')+'</mrow>');
 }
@@ -36,30 +36,104 @@ function confusion(host,page){
    visualTable(s.graphic,"用当前矩阵代入",tableExt(["指标","实际分数","结果"],page===130?fractions.slice(0,1):fractions));
   }
   feedbackExt(s,page===129||page===136?"以正常类为 H₀ 时，FPR 是第一类错误率，FNR 是第二类错误率；第129页原文字编号与此约定不一致。":page===135?"两组 TPR=0.8、FPR=0.2 相同，但类别比例改变了 Precision。":"无预测正类时 Precision 未定义；不要把未定义的比例硬写成100%。",[["总样本",tp+fn+fp+tn],["预测正类",tp+fp],["真实正类",tp+fn]])}
- metricsFormula(host,page);draw();
+ if(page!==129)metricsFormula(host,page);draw();
 }
-// Original ROC example's 11 points. The score ties in the original slide are
-// not uniquely recoverable; use its exact count path, and a separate scored set
-// for valid grouped-threshold sweeps.
-const originalRoc=[[5,5],[4,5],[4,4],[3,4],[3,3],[3,2],[3,1],[2,1],[2,0],[1,0],[0,0]];
+// Slide 146 supplies the scores and true labels. Its printed path removes
+// tied samples one by one; only grouped threshold positions are deployable.
 const scoreData=[[.25,1],[.43,0],[.53,1],[.76,0],[.85,0],[.85,0],[.85,1],[.87,0],[.93,1],[.95,1]];
-function scorePoints(data){const ts=[1.001,...Array.from(new Set(data.map(r=>r[0]))).sort((a,b)=>b-a),-.001];return ts.map(t=>{let tp=0,fp=0,tn=0,fn=0;data.forEach(([s,y])=>{const p=s>=t;if(y)p?tp++:fn++;else p?fp++:tn++});return {t,tp,fp,tn,fn,x:div(fp,fp+tn),y:div(tp,tp+fn)}})}
+const originalRoc=[
+ [.25,5,5],[.43,4,5],[.53,4,4],[.76,3,4],[.85,3,3],[.85,3,2],
+ [.85,3,1],[.87,2,1],[.93,2,0],[.95,1,0],[1,0,0]
+];
+function rocPoint(t,tp,fp,positive,negative){
+ return {t,tp,fp,fn:positive-tp,tn:negative-fp,x:div(fp,negative),y:div(tp,positive)};
+}
+function scorePoints(data){
+ const positive=data.filter(([,y])=>y===1).length,negative=data.length-positive;
+ return [1,...new Set(data.map(([score])=>score).sort((a,b)=>b-a))].map(t=>{
+  const predicted=data.filter(([score])=>score>=t);
+  const tp=predicted.filter(([,y])=>y===1).length;
+  return rocPoint(t,tp,predicted.length-tp,positive,negative);
+ });
+}
 function auc(pts){return pts.slice(1).reduce((sum,b,j)=>sum+(b.x-pts[j].x)*(b.y+pts[j].y)/2,0)}
 function roc(host,page){
- const isOriginal=page===146,s=stageExt(host,isOriginal?"沿原课件的11个计数状态构建 ROC":page===137?"阈值改变 TPR 与 FPR":page===140?"连续分数如何变成类别":page===143?"分数与 ROC 工作点同步变化":"对分数排序，逐阈值构造 ROC","wide");let step=page===138?0:page===142?4:0;
- const points=isOriginal?originalRoc.slice().reverse().map(([tp,fp],j)=>({t:null,tp,fp,fn:5-tp,tn:5-fp,x:fp/5,y:tp/5})):scorePoints(scoreData);
- const control=rangeExt(s.controls,isOriginal?"原表计数步骤":"阈值排序步骤",0,points.length-1,1,step,v=>{step=v;draw()});let timer=null;const play=buttonExt(s.controls,"▶ 扫描阈值",()=>{if(timer){stop();return}if(step===points.length-1){step=0;control.set(0,false);draw()}play.textContent="Ⅱ 暂停";timer=setInterval(()=>{if(!s.wrap.isConnected||step>=points.length-1){stop();return}step++;control.set(step,false);draw()},650)});buttonExt(s.controls,"下一阈值",()=>{stop();step=Math.min(points.length-1,step+1);control.set(step,false);draw()});buttonExt(s.controls,"全负",()=>{stop();step=0;control.set(0,false);draw()});buttonExt(s.controls,"全正",()=>{stop();step=points.length-1;control.set(step,false);draw()});
+ const isOriginal=page===146;
+ const title={137:"阈值改变 TPR 与 FPR",140:"连续分数如何变成类别",143:"分数与 ROC 工作点同步变化",145:"逐阈值构造 ROC",146:"同分样本如何改变 ROC"};
+ const s=stageExt(host,title[page],"wide");
+ const grouped=scorePoints(scoreData);
+ const printed=originalRoc.map(([t,tp,fp])=>rocPoint(t,tp,fp,5,5));
+ const originalOrder=printed.slice().reverse();
+ let useOriginal=false,step=0,timer=null;
+ const currentPoints=()=>useOriginal?originalOrder:grouped;
+ if(isOriginal)chooseExt(s.controls,"计数规则",[["grouped","同分成组"],["original","原表逐列"]],"grouped",value=>{
+  useOriginal=value==="original";
+  control.input.max=currentPoints().length-1;
+  setStep(0);
+ });
+ const control=rangeExt(s.controls,"阈值排序步骤",0,grouped.length-1,1,step,v=>setStep(v));
+ const play=buttonExt(s.controls,"▶ 扫描阈值",()=>{
+  if(timer){stop();return}
+  if(step===currentPoints().length-1)setStep(0);
+  play.textContent="Ⅱ 暂停";
+  timer=setInterval(()=>{
+   if(!s.wrap.isConnected){stop();return}
+   setStep(step+1,true);
+   if(step===currentPoints().length-1)stop();
+  },650);
+ });
+ buttonExt(s.controls,"上一阈值",()=>setStep(step-1));
+ buttonExt(s.controls,"下一阈值",()=>setStep(step+1));
+ buttonExt(s.controls,"全负",()=>setStep(0));
+ buttonExt(s.controls,"全正",()=>setStep(currentPoints().length-1));
  function stop(){if(timer)clearInterval(timer);timer=null;play.textContent="▶ 扫描阈值"}
- function draw(){const p=points[step],m=plotFrameExt({left:62,top:16,width:270,height:230,xMin:0,xMax:1,yMin:0,yMax:1,xlabel:"FPR",ylabel:"TPR",grid:5}),arr=page===139?points:points.slice(0,step+1);let art=m.s+lineExt(m.px(0),m.py(0),m.px(1),m.py(1),C.gray,'stroke-dasharray="5 4"');
- if(page===138){art+=circleExt(m.px(0),m.py(1),6,C.blue)+txtExt(m.px(0)+38,m.py(1)+13,"C 完美")};art+='<path d="'+arr.map((v,j)=>(j?"L":"M")+m.px(v.x)+" "+m.py(v.y)).join(" ")+'" fill="none" stroke="'+C.blue+'" stroke-width="3" class="ext-reveal"/>'+circleExt(m.px(p.x),m.py(p.y),7,C.green,'stroke="white" stroke-width="2"');
- art+=txtExt(470,20,isOriginal?"原始计数表工作点":"样本分数与阈值",'font-weight="700"');
- if(!isOriginal){const xx=370,w=210;scoreData.forEach(([v,y],j)=>{const yy=35+j*21,active=v>=p.t;art+=txtExt(xx-9,yy+4,y?"＋":"−",'fill="'+(y?C.blue:C.orange)+'"')+rectExt(xx,yy-7,w,13,"#edf1f5",'rx="3"')+rectExt(xx,yy-7,w*v,13,active?C.green:"#a3b3c0",'rx="3"')+txtExt(590,yy+4,v,'font-size="10"')})}else{originalRoc.slice().reverse().forEach(([tp,fp],j)=>{let y=34+j*18;art+=rectExt(370,y-11,225,17,j===step?"#d9eee7":"#f1f5f8",'rx="2"')+txtExt(482,y+1,"步骤 "+j+"    TP "+tp+"    FP "+fp,'font-size="11"')})}
- s.graphic.innerHTML=svgExt(art,"0 0 620 300","ROC 逐阈值轨迹");
- if(page===145){visualTable(s.graphic,"按不同分数成组统计",tableExt(["阈值","TP","FP","TN","FN","TPR","FPR"],points.map(v=>[fmtExt(v.t),v.tp,v.fp,v.tn,v.fn,fmtExt(v.y),fmtExt(v.x)]),{active:step}))}
- else if(isOriginal){const a=originalRoc;const t=tableExt(["指标",...a.map((_,j)=>j===0?"≥.25":j===a.length-1?"≥1.00":String(j))],[["TP",...a.map(p=>p[0])],["FP",...a.map(p=>p[1])],["TN",...a.map(p=>5-p[1])],["FN",...a.map(p=>5-p[0])],["TPR",...a.map(p=>p[0]/5)],["FPR",...a.map(p=>p[1]/5)]]);t.querySelectorAll("tr").forEach(tr=>tr.cells[a.length-step]?.classList.add("chapter-selected-col"));visualTable(s.graphic,"原课件11个计数状态（从全正到全负）",t)}
- else s.graphic.append(matrixExt(p.tp,p.fn,p.fp,p.tn));
- feedbackExt(s,isOriginal?"按原表计数重绘；原表存在相同分数及逐样本排序问题，因此不虚构每一步精确阈值。":"分数相同时成组更新，避免人为排序同分对象。AUC 用完整曲线梯形积分。",[["阈值",isOriginal?"步骤 "+step:fmtExt(p.t,3)],["TPR",percent(p.y)],["FPR",percent(p.x)],["AUC",fmtExt(auc(points),3)]])}
- formulaExt(host,"ROC 的横纵轴",'<mrow><mi>TPR</mi><mo>=</mo><mfrac><mi>TP</mi><mrow><mi>TP</mi><mo>+</mo><mi>FN</mi></mrow></mfrac><mo>，</mo><mi>FPR</mi><mo>=</mo><mfrac><mi>FP</mi><mrow><mi>FP</mi><mo>+</mo><mi>TN</mi></mrow></mfrac></mrow>');draw();return stop;
+ function setStep(value,playing=false){
+  if(!playing)stop();
+  step=Math.min(currentPoints().length-1,Math.max(0,value));
+  control.set(step,false);
+  draw();
+ }
+ const atThreshold=p=>grouped.find(row=>row.t===p.t);
+ const isValid=p=>atThreshold(p).tp===p.tp&&atThreshold(p).fp===p.fp;
+ const scoreLabel=t=>t.toFixed(2);
+ function draw(){
+  const points=currentPoints(),p=points[step],m=plotFrameExt({left:50,top:18,width:280,height:226,xlabel:"FPR",ylabel:"TPR",grid:5});
+  const path=(values,color,dash="")=>'<path d="'+values.map((v,j)=>(j?"L":"M")+m.px(v.x)+" "+m.py(v.y)).join(" ")+'" fill="none" stroke="'+color+'" stroke-width="3" '+dash+'/>';
+  let art=m.s+lineExt(m.px(0),m.py(0),m.px(1),m.py(1),C.gray,'stroke-dasharray="5 4"');
+  if(isOriginal)art+=path(useOriginal?grouped:originalOrder,"#bc792b",'stroke-dasharray="6 4"');
+  art+=path(points.slice(0,step+1),C.blue)+circleExt(m.px(p.x),m.py(p.y),7,C.green,'stroke="white" stroke-width="2"');
+  art+=txtExt(478,20,"真实类别 · 原课件评分",'font-weight="700"');
+  const xx=371,w=207;
+  scoreData.forEach(([score,y],j)=>{
+   const yy=41+j*21,active=useOriginal?j>=scoreData.length-step:score>=p.t;
+   art+=txtExt(xx-12,yy+4,y?"+":"−",'font-weight="700"')
+     +rectExt(xx,yy-8,w,14,"#e7eef3",'rx="3"')
+     +rectExt(xx,yy-8,w*score,14,active?C.green:"#a3b3c0",'rx="3"')
+     +txtExt(598,yy+4,scoreLabel(score),'font-size="12"');
+  });
+  art+=txtExt(478,267,"绿色 = 预测为正类",'font-size="12"');
+  s.graphic.innerHTML=svgExt(art,"0 0 620 286","ROC 工作点与样本分数");
+  if(page===145){
+   visualTable(s.graphic,"按不同分数成组统计",tableExt(["阈值","TP","FP","TN","FN","TPR","FPR"],points.map(v=>[scoreLabel(v.t),v.tp,v.fp,v.tn,v.fn,fmtExt(v.y),fmtExt(v.x)]),{active:step}));
+  }else if(isOriginal){
+   const rows=[["TP","tp"],["FP","fp"],["TN","tn"],["FN","fn"],["TPR","y"],["FPR","x"]];
+   const t=tableExt(["指标",...printed.map(v=>scoreLabel(v.t)+(isValid(v)?"":"*"))],rows.map(([l,key])=>[l,...printed.map(v=>v[key])]));
+   const column=printed.findIndex(v=>v.t===p.t&&v.tp===p.tp&&v.fp===p.fp)+1;
+   t.querySelectorAll("tr").forEach(tr=>tr.cells[column]?.classList.add("chapter-selected-col"));
+   visualTable(s.graphic,"原课件计数表（按评分 ≥ 阈值）",t);
+   note(s.graphic,"* 两列拆开了 0.85 同分样本，无法由同一个阈值得到。橙色虚线供两种曲线对照。");
+  }else{
+   s.graphic.append(matrixExt(p.tp,p.fn,p.fp,p.tn));
+  }
+  feedbackExt(s,useOriginal?"按原表逐列回放，观察哪些状态可以用同一个评分阈值实现。":"使用评分 ≥ 阈值的规则。同为 0.85 的三条记录在一次阈值变动中一起进入正类。",
+    [["阈值",scoreLabel(p.t)+(useOriginal&&!isValid(p)?"*":"")],["TPR",percent(p.y)],["FPR",percent(p.x)],["标准 AUC",fmtExt(auc(grouped),3)]]);
+ }
+ const tpr='<mi>TPR</mi><mo>=</mo><mfrac><mi>TP</mi><mrow><mi>TP</mi><mo>+</mo><mi>FN</mi></mrow></mfrac>';
+ const fpr='<mi>FPR</mi><mo>=</mo><mfrac><mi>FP</mi><mrow><mi>FP</mi><mo>+</mo><mi>TN</mi></mrow></mfrac>';
+ const axes=isOriginal?'<mtable columnalign="left"><mtr><mtd><mrow>'+tpr+'</mrow></mtd></mtr><mtr><mtd><mrow>'+fpr+'</mrow></mtd></mtr></mtable>':'<mrow>'+tpr+'<mo>，</mo>'+fpr+'</mrow>';
+ formulaExt(host,"ROC 的横纵轴",axes);
+ draw();
+ return stop;
 }
 function compareRoc(host){
  const s=stageExt(host,"ROC 曲线交叉时，结合业务 FPR 预算");let budget=.15;
@@ -67,10 +141,49 @@ function compareRoc(host){
  rangeExt(s.controls,"允许 FPR 上限",0,1,.01,budget,v=>{budget=v;draw()});function val(p,x){const j=Math.max(1,p.findIndex(v=>v.x>=x)),u=p[j-1],v=p[j];return u.y+(v.y-u.y)*(x-u.x)/(v.x-u.x||1)}
  function draw(){const m=plotFrameExt({xMin:0,xMax:1,yMin:0,yMax:1,xlabel:"FPR",ylabel:"TPR",height:225});let art=m.s+lineExt(m.px(0),m.py(0),m.px(1),m.py(1),C.gray,'stroke-dasharray="4 3"');[a,b].forEach((p,j)=>{art+='<path d="'+p.map((v,k)=>(k?"L":"M")+m.px(v.x)+" "+m.py(v.y)).join(" ")+'" fill="none" stroke="'+(j?C.orange:C.blue)+'" stroke-width="3"/>'+circleExt(m.px(budget),m.py(val(p,budget)),7,j?C.orange:C.blue)});art+=lineExt(m.px(budget),m.py(0),m.px(budget),m.py(1),C.green,'stroke-dasharray="5 3"');s.graphic.innerHTML=svgExt(art,"0 0 620 300","两个交叉 ROC 示意曲线");feedbackExt(s,"示意曲线：M1 蓝、M2 橙。AUC 较大不代表任意 FPR 下都更好；应根据业务工作点选择。",[["M1 TPR",percent(val(a,budget))],["M2 TPR",percent(val(b,budget))],["M1 AUC",fmtExt(auc(a))],["M2 AUC",fmtExt(auc(b))]])}draw();
 }
+// Each leaf carries its score and the mark shown before scoring in the source.
+const scoredTree=["x₂",12.63,
+ ["x₁",13.29,["x₁",6.56,[.107,"+"],["x₂",8.64,["x₂",1.38,[.143,"+"],[.669,"○"]],[.164,"+"]]], [.059,"+"]],
+ ["x₂",17.35,["x₁",2.15,[.071,"+"],["x₁",7.24,[.727,"○"],["x₁",12.11,[.271,"+"],["x₁",18.88,[.654,"○"],[0,"+"]]]]], [.220,"+"]]
+];
 function treeScore(host){
- const s=stageExt(host,"决策树叶节点中的正类比例");let leaf=0,t=.5;
- const leaves=[[8,2],[3,7],[1,9],[6,4]];chooseExt(s.controls,"测试样本到达",[[0,"叶1"],[1,"叶2"],[2,"叶3"],[3,"叶4"]],leaf,v=>{leaf=v;draw()});rangeExt(s.controls,"分类阈值",0,1,.05,t,v=>{t=v;draw()});
- function draw(){let art="";const ns=[[310,30],[155,105],[465,105]],ls=[[80,200],[230,200],[390,200],[540,200]];[[0,1],[0,2]].forEach(([a,b])=>art+=lineExt(...ns[a],...ns[b],C.gray));ls.forEach((p,j)=>art+=j===leaf?motionLineExt(...ns[j<2?1:2],...p,C.green):lineExt(...ns[j<2?1:2],...p,C.gray));ns.forEach(([x,y],j)=>art+=rectExt(x-49,y-16,98,32,"#e4edf4",'rx="5"')+txtExt(x,y+4,j?"属性分支":"根节点"));ls.forEach(([x,y],j)=>{const [p,n]=leaves[j];art+=rectExt(x-54,y-23,108,46,j===leaf?"#d6eee5":"#eef3f7",'rx="6"')+txtExt(x,y-3,"+ "+p+" / − "+n)+txtExt(x,y+15,"score="+fmtExt(p/(p+n)),'font-weight="700"')});s.graphic.innerHTML=svgExt(art,"0 0 620 250","树叶概率分数");const [p,n]=leaves[leaf],score=p/(p+n);feedbackExt(s,"模拟叶节点计数。叶内正类频率可用作评分；分数不一定是校准良好的概率。",[["叶节点分数",fmtExt(score)],["阈值",fmtExt(t)],["预测",score>=t?"正类":"负类"]])}draw();
+ const s=stageExt(host,"给原决策树的叶节点加上分数","wide");
+ let x1=9,x2=4,threshold=.5;
+ rangeExt(s.controls,"属性 x₁",0,22,.01,x1,v=>{x1=v;draw()});
+ rangeExt(s.controls,"属性 x₂",0,22,.01,x2,v=>{x2=v;draw()});
+ rangeExt(s.controls,"分类阈值",0,1,.01,threshold,v=>{threshold=v;draw()});
+ formulaExt(host,"叶节点分数",'<mrow><mi>s</mi><mo>=</mo><mfrac><mtext>叶内正类训练样本数</mtext><mtext>叶内训练样本总数</mtext></mfrac></mrow>');
+ function draw(){
+  const sample={"x₁":x1,"x₂":x2};
+  let edges="",nodes="",leafIndex=0,selected=null;
+  function visit(node,depth,active){
+   const y=24+depth*45;
+   if(node.length===2){
+    const [score,mark]=node,x=39+leafIndex++*66;
+    nodes+=rectExt(x-29,y-15,58,40,active?"#daefe6":"#eef3f7",'rx="5"')
+      +txtExt(x,y+1,score.toFixed(3),'font-size="16" font-weight="700"')
+      +txtExt(x,y+17,mark,'font-size="14"');
+    if(active)selected={score,mark};
+    return [x,y];
+   }
+   const [attr,split,left,right]=node,useLeft=sample[attr]<split;
+   const l=visit(left,depth+1,active&&useLeft),r=visit(right,depth+1,active&&!useLeft);
+   const x=(l[0]+r[0])/2;
+   for(const [child,chosen] of [[l,useLeft],[r,!useLeft]]){
+    const on=active&&chosen;
+    edges+=lineExt(x,y+8,child[0],child[1]-9,on?C.green:"#94a9ba",on?'stroke-width="4"':'');
+   }
+   nodes+=rectExt(x-46,y-14,92,28,active?"#d2ebdf":"#e7eef4",'rx="5"')
+    +txtExt(x,y+5,attr+" < "+split,'font-weight="700"');
+   return [x,y];
+  }
+  visit(scoredTree,0,true);
+  s.graphic.innerHTML=svgExt(edges+nodes,"0 0 740 332","原课件决策树、叶节点分数及查询路径");
+  note(s.graphic,"满足分裂条件走左支。叶节点显示原图分数和标记，绿线跟踪当前样本。");
+  feedbackExt(s,"叶节点分数来自原课件。样本达到同一个叶节点后仍可改变分类阈值，检验硬标签如何由分数产生。",
+   [["叶节点分数",selected.score.toFixed(3)],["原图标记",selected.mark],["阈值",fmtExt(threshold)],["预测",selected.score>=threshold?"正类":"负类"]]);
+ }
+ draw();
 }
 function cost(host,page){
  const s=stageExt(host,"原课件 M1 / M2：准确率与代价同时比较","wide");let miss=100,falseAlarm=1,tpCost=-1,tnCost=0;

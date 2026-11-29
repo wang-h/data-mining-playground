@@ -13,15 +13,15 @@ function stepper(host,labels,render){
     const b=document.createElement("button");b.type="button";b.className="scene-step";b.textContent=(i+1)+" · "+label;b.addEventListener("click",()=>set(i));q(".scene-steps").append(b);return b;
   });
   function stop(){if(timer)clearInterval(timer);timer=null;q('[data-scene="play"]').textContent="▶ 播放"}
-  function update(){
+  function update(previous=step){
     bar.dataset.step=step;
     chips.forEach((c,i)=>{c.classList.toggle("done",i<step);c.classList.toggle("current",i===step);c.setAttribute("aria-current",i===step?"step":"false")});
     q('[data-scene="prev"]').disabled=step===0;
     q('[data-scene="next"]').disabled=step===labels.length-1;
     q(".scene-counter").textContent=(step+1)+" / "+labels.length;
-    render(step);
+    render(step,step===previous+1);
   }
-  function set(n,manual=true){if(manual)stop();step=Math.max(0,Math.min(labels.length-1,n));update()}
+  function set(n,manual=true){if(manual)stop();const previous=step;step=Math.max(0,Math.min(labels.length-1,n));update(previous)}
   q('[data-scene="prev"]').onclick=()=>set(step-1);
   q('[data-scene="next"]').onclick=()=>set(step+1);
   q('[data-scene="reset"]').onclick=()=>set(0);
@@ -112,22 +112,22 @@ export function mountKnnStory(el,page,points,knn){
   el.innerHTML='<div id="plot"></div><div class="knn-story-controls"><div id="knnSteps"></div><div class="knn-guess"><span>你猜五角星属于：</span><button type="button" data-guess="A">A 类</button><button type="button" data-guess="B">B 类</button><span id="knnGuessFeedback"></span></div><div class="sliderrow"><label for="k">邻居数 K</label><input id="k" type="range" min="1" max="10" step="1" value="'+initial+'"><output id="kout">'+initial+'</output></div><div class="controls"><label class="ui-check-field"><input id="weighted" type="checkbox"> 距离平方反比加权</label><button id="reset" type="button">重置样本</button></div><div id="res" aria-live="polite"></div><p class="caption">拖动五角星；改变 K 或加权方式可直接检验猜想。蓝=A，橙=B。</p></div>';
   const q=s=>el.querySelector(s),holder=q("#plot"),C=["#1677bd","#e69a17"];
   const star=(x,y)=>Array.from({length:10},(_,i)=>{const a=(i*36-90)*Math.PI/180,r=i%2?5:11;return (x+r*Math.cos(a))+","+(y+r*Math.sin(a))}).join(" ");
-  function draw(n=phase){
+  function draw(n=phase,animate=false){
     phase=n;const k=+q("#k").value,weighted=q("#weighted").checked,t=knn(points,target,k,"l2",weighted),all=knn(points,target,points.length,"l2",false);
     q("#kout").textContent=k;syncRange(q("#k"));
     const [x,y]=target;
     let s='<path d="M18 12V232H385" fill="none" stroke="#94a3b8"/>';
     for(let i=1;i<8;i++)s+='<path d="M'+(18+i*46)+' 12V232" stroke="#eaf0f4"/>';
     for(let i=1;i<5;i++)s+='<path d="M18 '+(232-i*44)+'H385" stroke="#eaf0f4"/>';
-    if(n>=2)s+='<circle class="neighborhood-ring" cx="'+x+'" cy="'+y+'" r="'+t.ns.at(-1).d+'" fill="#087f740b" stroke="#087f74" stroke-width="1.6" stroke-dasharray="5 4"/>';
+    if(n>=2)s+='<circle '+(animate&&n===2?'class="neighborhood-ring" ':'')+'cx="'+x+'" cy="'+y+'" r="'+t.ns.at(-1).d+'" fill="#087f740b" stroke="#087f74" stroke-width="1.6" stroke-dasharray="5 4"/>';
     if(n>=1){
       const edges=n===1?all.ns:t.ns;
-      edges.forEach((o,i)=>{s+='<path class="motion-edge '+(n>=2?"neighbor-edge":"distance-edge")+'" pathLength="1" style="--delay:'+Math.min(i*55,440)+'ms" d="M'+x+' '+y+'L'+o.p[0]+' '+o.p[1]+'" stroke="'+(n>=2?C[o.p[2]]:"#9aafbc")+'" stroke-width="'+(n>=2?2:1.1)+'" fill="none"/>'});
+      edges.forEach((o,i)=>{s+='<path class="'+(animate&&n===1?"motion-edge ":"")+(n>=2?"neighbor-edge":"distance-edge")+'" pathLength="1" style="--delay:'+Math.min(i*55,440)+'ms" d="M'+x+' '+y+'L'+o.p[0]+' '+o.p[1]+'" stroke="'+(n>=2?C[o.p[2]]:"#9aafbc")+'" stroke-width="'+(n>=2?2:1.1)+'" fill="none"/>'});
     }
     points.forEach((p,i)=>{
       const rank=t.ns.findIndex(v=>v.i===i);
       s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(n>=2&&rank>=0?9:6)+'" fill="'+C[p[2]]+'" opacity="'+(n>=2&&rank<0?.35:1)+'" stroke="white" stroke-width="1.2"/>';
-      if(n>=2&&rank>=0)s+='<circle class="neighbor-halo" style="--delay:'+rank*65+'ms" cx="'+p[0]+'" cy="'+p[1]+'" r="13" fill="none" stroke="'+C[p[2]]+'" stroke-width="1.3"/><text x="'+p[0]+'" y="'+(p[1]+4)+'" fill="white" font-size="9" font-weight="700" text-anchor="middle">'+(rank+1)+'</text>';
+      if(n>=2&&rank>=0)s+='<circle '+(animate&&n===2?'class="neighbor-halo" ':'')+'style="--delay:'+rank*65+'ms" cx="'+p[0]+'" cy="'+p[1]+'" r="13" fill="none" stroke="'+C[p[2]]+'" stroke-width="1.3"/><text x="'+p[0]+'" y="'+(p[1]+4)+'" fill="white" font-size="9" font-weight="700" text-anchor="middle">'+(rank+1)+'</text>';
     });
     s+='<polygon points="'+star(x,y)+'" fill="'+(n===3&&t.cls>=0?C[t.cls]:"#263746")+'" stroke="#172333" stroke-width="1.5"/>';
     holder.innerHTML='<svg viewBox="0 0 400 250" aria-label="KNN 邻居选择过程" role="img">'+s+'</svg>';
@@ -138,6 +138,7 @@ export function mountKnnStory(el,page,points,knn){
     if(n===1)result='<div class="rank-strip">'+all.ns.slice(0,5).map((o,i)=>'<span class="rank-chip" style="--class-color:'+C[o.p[2]]+'">'+(i+1)+' · '+(o.p[2]?"B":"A")+' <b>'+o.d.toFixed(1)+'</b></span>').join("")+'</div><p class="caption">按距离从小到大排序，显示前 5 个样本。</p>';
     if(n===2)result='<div class="rank-strip">'+t.ns.map((o,i)=>'<span class="rank-chip" style="--class-color:'+C[o.p[2]]+'">'+(i+1)+' · '+(o.p[2]?"B":"A")+'</span>').join("")+'</div><p class="caption">圆内选出 '+k+' 个最近邻，下一步进行投票。</p>';
     if(n===3)result='<div class="result motion-result"><div class="stat"><small>A 票数</small><strong class="a">'+t.counts[0]+'</strong></div><div class="stat"><small>B 票数</small><strong class="b">'+t.counts[1]+'</strong></div><div class="stat"><small>预测</small><strong class="'+(t.cls===0?"a":"b")+'">'+(t.cls<0?"平票":t.cls?"B":"A")+'</strong></div></div>'+(weighted?'<p class="caption">加权得分 A='+t.scores[0].toFixed(4)+'，B='+t.scores[1].toFixed(4)+'（分母加 ε 防止除零）</p>':'')+(guess?'<p class="caption">最初猜测：'+guess+'；比较猜测与计算结果。</p>':'');
+    q("#res").classList.toggle("animate-knn",animate);
     q("#res").innerHTML=result;
   }
   const controller=stepper(q("#knnSteps"),["先猜","算距离","选邻居","投票"],draw);
@@ -146,26 +147,27 @@ export function mountKnnStory(el,page,points,knn){
   holder.addEventListener("pointerdown",e=>{drag=true;controller.stop();holder.setPointerCapture(e.pointerId);move(e)});
   holder.addEventListener("pointermove",e=>{if(drag)move(e)});
   holder.addEventListener("pointerup",()=>drag=false);holder.addEventListener("pointercancel",()=>drag=false);
-  q("#k").addEventListener("input",()=>controller.set(3));q("#weighted").addEventListener("change",()=>controller.set(3));
+  q("#k").addEventListener("input",()=>{controller.stop();draw()});q("#weighted").addEventListener("change",()=>{controller.stop();draw()});
   q("#reset").onclick=()=>{target=[184,125];guess="";q("#k").value=initial;q("#weighted").checked=false;controller.set(0)};
+  return controller.stop;
 }
 export function mountMetricStory(el){
   el.innerHTML='<div class="controls">'+['<button id="l2" type="button">欧氏距离 L2</button>','<button id="l1" type="button">曼哈顿距离 L1</button>','<button id="walkAgain" type="button">↺ 再走一次</button>'].join("")+'</div><div id="plot"></div><div id="res"></div>';
   const q=s=>el.querySelector(s);let metric="l2";
-  function draw(){
-    const l1=metric==="l1",O=[40,220],A=[160,100],B=[240,220],route=l1?"M40 220H160V100":"M40 220L160 100";
+  function draw(animate=false){
+    const l1=metric==="l1",route=l1?"M40 220H160V100":"M40 220L160 100";
     let s="";
     for(let i=0;i<9;i++)s+='<path d="M'+(40+i*40)+' 20V220" stroke="#dce7ed"/>';
     for(let i=0;i<6;i++)s+='<path d="M40 '+(220-i*40)+'H360" stroke="#dce7ed"/>';
     for(let i=0;i<8;i++)for(let j=0;j<5;j++)s+='<rect x="'+(44+i*40)+'" y="'+(24+j*40)+'" width="32" height="32" rx="3" fill="#edf3f5"/>';
-    s+='<path class="motion-edge metric-route" pathLength="1" d="'+route+'" fill="none" stroke="#1677bd" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path class="motion-edge metric-route" pathLength="1" d="M40 220H240" fill="none" stroke="#e69a17" stroke-width="3.5" stroke-linecap="round"/>';
+    s+='<path class="'+(animate?"motion-edge metric-route":"metric-route")+'" pathLength="1" d="'+route+'" fill="none" stroke="#1677bd" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path class="metric-route" d="M40 220H240" fill="none" stroke="#e69a17" stroke-width="3.5" stroke-linecap="round"/>';
     s+='<circle cx="40" cy="220" r="6" fill="#263746"/><circle cx="160" cy="100" r="8" fill="#1677bd"/><circle cx="240" cy="220" r="8" fill="#e69a17"/><text x="40" y="239" text-anchor="middle" fill="#475569" font-size="12">O</text><text x="160" y="87" text-anchor="middle" fill="#1677bd" font-weight="700" font-size="13">A (3,3)</text><text x="240" y="207" text-anchor="middle" fill="#a66b10" font-weight="700" font-size="13">B (5,0)</text>';
     s+=l1?'<text x="100" y="209" text-anchor="middle" fill="#1677bd" font-size="13" font-weight="700">3</text><text x="171" y="158" fill="#1677bd" font-size="13" font-weight="700">3</text>':'<text x="88" y="146" fill="#1677bd" font-size="13" font-weight="700">√18</text>';
     q("#plot").innerHTML='<svg viewBox="0 0 400 250" role="img" aria-label="同一网格中直线和街区路径的比较">'+s+'</svg>';
     q("#res").innerHTML='<div class="metric-equation">'+(l1?"d₁(A) = |3| + |3| = 6":"d₂(A) = √(3² + 3²) = 4.24")+'</div><div class="result motion-result"><div class="stat"><small>A 距离</small><strong class="a">'+(l1?"6.00":"4.24")+'</strong></div><div class="stat"><small>B 距离</small><strong class="b">5.00</strong></div><div class="stat"><small>最近邻</small><strong class="good">'+(l1?"B":"A")+'</strong></div></div><p class="caption">'+(l1?"沿横纵街道行走，A 反而更远。":"沿直线行走，A 更近。")+'</p>';
     pressControl(q("#l1"),l1);pressControl(q("#l2"),!l1);
   }
-  q("#l2").onclick=()=>{metric="l2";draw()};q("#l1").onclick=()=>{metric="l1";draw()};q("#walkAgain").onclick=draw;draw();
+  q("#l2").onclick=()=>{const changed=metric!=="l2";metric="l2";draw(changed)};q("#l1").onclick=()=>{const changed=metric!=="l1";metric="l1";draw(changed)};q("#walkAgain").onclick=()=>draw(true);draw();
 }
 export function mountTrainingStory(el){
   const X=Array.from({length:8},(_,i)=>[(i>>2)&1,(i>>1)&1,i&1]),Y=X.map(x=>x.reduce((a,b)=>a+b)>=2?1:-1);
@@ -203,4 +205,5 @@ export function mountTrainingStory(el){
     if(!done&&epoch<100)timer=setInterval(()=>{if(!play.isConnected){stop();return}one();draw()},650);
   };
   q("#reset").onclick=reset;q("#eta").addEventListener("input",reset);reset();
+  return stop;
 }

@@ -50,8 +50,16 @@ export function stepsExt(host,labels,onStep,delay=1250,{autoplay=true}={}){
 export function svgExt(content,view="0 0 620 300",label="教学示意图"){
   return '<svg class="ext-svg" viewBox="'+view+'" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+escExt(label)+'">'+content+'</svg>';
 }
-export const txtExt=(x,y,s,opts="")=>'<text x="'+x+'" y="'+y+'" fill="#40576c" font-size="13" text-anchor="middle" '+opts+'>'+escExt(s)+'</text>';
-export const lineExt=(x,y,x2,y2,color="#9baebe",opts="")=>'<line x1="'+x+'" y1="'+y+'" x2="'+x2+'" y2="'+y2+'" stroke="'+color+'" stroke-width="1.7" '+opts+'/>';
+export function txtExt(x,y,text,options=""){
+  const fill=/(^|\s)fill=/.test(options)?"":' fill="#40576c"';
+  const size=/(^|\s)font-size=/.test(options)?"":' font-size="13"';
+  const anchor=/(^|\s)text-anchor=/.test(options)?"":' text-anchor="middle"';
+  return '<text x="'+x+'" y="'+y+'"'+fill+size+anchor+' '+options+'>'+escExt(text)+'</text>';
+}
+export function lineExt(x,y,x2,y2,color="#9baebe",options=""){
+  const width=/(^|\s)stroke-width=/.test(options)?"":' stroke-width="1.7"';
+  return '<line x1="'+x+'" y1="'+y+'" x2="'+x2+'" y2="'+y2+'" stroke="'+color+'"'+width+' '+options+'/>';
+}
 export const circleExt=(x,y,r,color,opts="")=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+color+'" '+opts+'/>';
 export const rectExt=(x,y,w,h,color,opts="")=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+color+'" '+opts+'/>';
 export const motionLineExt=(x,y,x2,y2,c="#087f74",delay=0)=>lineExt(x,y,x2,y2,c,'class="motion-edge" pathLength="1" style="--delay:'+delay+'ms"');

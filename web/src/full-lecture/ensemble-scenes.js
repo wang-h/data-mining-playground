@@ -14,14 +14,14 @@ function ensembleScene(host,page){
  formulaExt(host,"独立多数投票的错误率",'<mrow><msub><mi>P</mi><mtext>err</mtext></msub><mo>=</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>&gt;</mo><mi>N</mi><mo>/</mo><mn>2</mn></mrow><mi>N</mi></munderover><mo>(</mo><mfrac linethickness="0"><mi>N</mi><mi>k</mi></mfrac><mo>)</mo><msup><mi>ε</mi><mi>k</mi></msup><msup><mrow><mo>(</mo><mn>1</mn><mo>−</mo><mi>ε</mi><mo>)</mo></mrow><mrow><mi>N</mi><mo>−</mo><mi>k</mi></mrow></msup></mrow>');draw();return ()=>steps.stop();
 }
 function flowScene(host,page){
- const s=stageExt(host,page===107?"四种产生基模型多样性的方法":page===111?"Bagging 的训练可以并行":"数据 → 基模型 → 集成响应");let method="data",phase=0,models=5;
+ const s=stageExt(host,page===107?"四种产生基模型多样性的方法":page===108?"从一份训练集构建多份训练数据":"数据 → 基模型 → 集成响应");let method="data",phase=page===108?3:0,models=5;
  const steps=stepsExt(s.steps,["训练数据","产生差异","训练模型","集成响应"],v=>{phase=v;draw()});
- chooseExt(s.controls,"多样性来源",[["data","训练集"],["features","特征"],["labels","类别编码"],["algorithm","算法随机性"]],method,v=>{method=v;draw()});rangeExt(s.controls,"基模型数",2,7,1,models,v=>{models=v;draw()});
+ if(page!==108)chooseExt(s.controls,"多样性来源",[["data","训练集"],["features","特征"],["labels","类别编码"],["algorithm","算法随机性"]],method,v=>{method=v;draw()});rangeExt(s.controls,"基模型数",2,7,1,models,v=>{models=v;draw()});
  const colors=[C.blue,C.orange,C.green,"#8264ab","#538d91","#bc686c","#648cae"];
  function draw(){let art=rectExt(12,88,116,80,"#e4ecf4",'rx="8"')+txtExt(70,117,"原训练数据",'font-weight="700"')+txtExt(70,142,"X / Y");const labels={data:"不同抽样",features:"特征子集",labels:"类别编码",algorithm:"随机种子"};
  for(let i=0;i<models;i++){let y=20+i*220/(models-1);if(phase>=1){art+=motionLineExt(128,128,203,y+9,colors[i],i*60)+rectExt(203,y-7,118,32,"#ecf3f7",'rx="5"')+txtExt(262,y+13,labels[method]+" "+(i+1),'font-size="11"')}if(phase>=2){art+=motionLineExt(321,y+9,393,y+9,colors[i])+rectExt(393,y-7,88,32,colors[i],'rx="5"')+txtExt(437,y+13,"模型 "+(i+1),'fill="white"')}if(phase===3)art+=motionLineExt(481,y+9,538,128,colors[i])}
  if(phase===3)art+=circleExt(560,128,31,C.green)+txtExt(560,124,"集成",'fill="white"')+txtExt(560,140,"响应",'fill="white"');s.graphic.innerHTML=svgExt(art,"0 0 620 280","基模型生成流程");if(page===107)visualTable(s.graphic,"原课件的四种多样性来源",tableExt(["来源","方法","例子"],[["训练集","重复抽样/改变分布","Bagging / Boosting"],["输入特征","特征子集","随机森林"],["类标签","二类编码","ECOC"],["学习算法","随机初始化或算法随机性","重复拟合"]],{active:["data","features","labels","algorithm"].indexOf(method)}));feedbackExt(s,["输入同一训练数据。","通过"+labels[method]+"产生多样性。",page===111?"Bagging 的基模型可独立并行训练。":"根据各自输入训练基分类器。","收集预测后投票或加权组合；图示为结构流程，不代表已拟合模型。"][phase])}
- draw();return ()=>steps.stop();
+ if(page===108)steps.go(3);else draw();return ()=>steps.stop();
 }
 const originalBags=[[7,8,10,8,2,5,10,10,5,9],[1,4,9,1,2,3,2,7,3,2],[1,8,5,10,5,5,9,6,3,7]];
 function bootstrap(host,page){
@@ -42,18 +42,55 @@ const sample=Array.from({length:10},(_,j)=>[(j+1)/10,j<3||j>=7?1:-1]);
 const stumps=[[.35,1,-1],[.7,1,1],[.35,1,-1],[.3,1,-1],[.35,1,-1],[.75,-1,1],[.75,-1,1],[.75,-1,1],[.75,-1,1],[.05,1,1]];
 const evalStump=(x,s)=>x<=s[0]+1e-10?s[1]:s[2];
 function stumpScene(host,page){
- const s=stageExt(host,page===112||page===123?"一维数据：一棵树桩只能切一次":page===113?"原课件第1轮抽样与规则":page===114?"第1–5轮的不同树桩":page===115?"第6–10轮：右侧正类":page===116?"十棵树桩的分割规则":"原课件十棵树桩与多数投票","wide");let round=page===112||page===123?0:page===113?1:page===114?5:page===115?10:page===117?10:1,x=.5,cut=.35,left=1,right=-1;
+ const s=stageExt(host,page===112||page===123?"一维数据：一棵树桩只能切一次":page===113?"原课件第1轮抽样与规则":page===114?"第1–5轮的不同树桩":page===115?"第6–10轮：右侧正类":page===116?"十棵树桩的分割规则":"原课件十棵树桩与多数投票","wide");let round=page===112||page===123?0:page===113?1:page===114?5:page===115?10:page===116||page===117?10:1,x=.5,cut=.35,left=1,right=-1;
  rangeExt(s.controls,"测试点 x",.1,1,.1,x,v=>{x=v;draw()});rangeExt(s.controls,"参与投票的树数",0,10,1,round,v=>{round=v;draw()});rangeExt(s.controls,"自定义单树分割点",.05,.95,.05,cut,v=>{cut=v;round=0;draw()});chooseExt(s.controls,"左侧预测",[[1,"+1"],[-1,"−1"]],left,v=>{left=v;round=0;draw()});chooseExt(s.controls,"右侧预测",[[1,"+1"],[-1,"−1"]],right,v=>{right=v;round=0;draw()});
  function draw(){const models=round?stumps.slice(0,round):[[cut,left,right]],pred=v=>Math.sign(models.reduce((a,b)=>a+evalStump(v,b),0)),correct=sample.filter(([x,y])=>pred(x)===y).length,m=plotFrameExt({left:48,top:30,width:530,height:106,xMin:0,xMax:1.05,yMin:-.25,yMax:1.25,xlabel:"x",ylabel:"样本",grid:5});let art=m.s;
  for(let z=0;z<1.05;z+=.01)art+=rectExt(m.px(z),m.py(.75),m.width*.01/1.05,m.py(.25)-m.py(.75),pred(z)>0?"#d6eaf5":pred(z)<0?"#f5e2c9":"#ebedf0");
  sample.forEach(([v,y])=>art+=circleExt(m.px(v),m.py(.5),7,y===1?C.blue:C.orange,'stroke="white" stroke-width="1.7"'));art+=lineExt(m.px(x),m.py(0),m.px(x),m.py(1.1),C.green,'stroke-width="2.5"')+txtExt(m.px(x),20,"x="+fmtExt(x));if(!round)art+=lineExt(m.px(cut),m.py(-.2),m.px(cut),m.py(1.2),C.ink,'stroke-dasharray="4 3"');
  s.graphic.innerHTML=svgExt(art,"0 0 620 185","树桩决策区间");const rows=models.map((v,j)=>[round?j+1:"自定义",fmtExt(v[0]),v[1],v[2],evalStump(x,v)]),scroll=E("div","ext-small-scroll");scroll.append(tableExt(["Round","Split","Left","Right","Vote"],rows));s.graphic.append(scroll);
- if([113,114,115].includes(page)){
- const bags={1:[.1,.2,.2,.3,.4,.4,.5,.6,.9,.9],2:[.1,.2,.3,.4,.5,.5,.9,1,1,1],5:[.1,.1,.2,.5,.6,.6,.6,1,1,1],6:[.2,.4,.5,.6,.7,.7,.7,.8,.9,1],7:[.1,.4,.4,.6,.7,.8,.9,.9,.9,1],10:[.1,.1,.1,.1,.3,.3,.8,.8,.9,.9]};
- const ns=page===113?[1]:page===114?[1,2,5]:[6,7,10];
- visualTable(s.graphic,"原课件列出的自助样本",tableExt(["轮",...Array.from({length:10},(_,i)=>String(i+1))],ns.map(n=>[n,...bags[n]])));
- }
  const votes=models.map(v=>evalStump(x,v)),sum=votes.reduce((a,b)=>a+b,0);feedbackExt(s,round?"每个树桩独立投票。原第116页的规则精确重算；平票显示0。":"单树只能分割一次；原样本最好的单阈值正确率为70%。",[["投票和",sum],["预测",Math.sign(sum)],["训练准确率",correct+"/10"]])}
+ draw();
+}
+const stumpBags=[
+ [.1,.2,.2,.3,.4,.4,.5,.6,.9,.9],
+ [.1,.2,.3,.4,.5,.5,.9,1,1,1],
+ [.1,.2,.3,.4,.4,.5,.7,.7,.8,.9],
+ [.1,.1,.2,.4,.4,.5,.5,.7,.8,.9],
+ [.1,.1,.2,.5,.6,.6,.6,1,1,1],
+ [.2,.4,.5,.6,.7,.7,.7,.8,.9,1],
+ [.1,.4,.4,.6,.7,.8,.9,.9,.9,1],
+ [.1,.2,.5,.5,.5,.7,.7,.8,.9,1],
+ [.1,.3,.4,.4,.6,.7,.7,.8,1,1],
+ [.1,.1,.1,.1,.3,.3,.8,.8,.9,.9]
+];
+function originalBagLesson(host,page){
+ const s=stageExt(host,page===113?"第 1 袋如何决定树桩":page===114?"比较原课件第 1–5 袋":"比较原课件第 6–10 袋","wide");
+ const first=page===115?5:0,last=page===113?1:first+5;
+ let selected=first,test=.5;
+ if(page!==113)chooseExt(s.controls,"查看原始袋",stumpBags.slice(first,last).map((_,j)=>[first+j,"第 "+(first+j+1)+" 袋"]),selected,v=>{selected=v;draw()});
+ rangeExt(s.controls,"测试点 x",.1,1,.1,test,v=>{test=v;draw()});
+ formulaExt(host,"原课件分割规则",'<mrow><mi>x</mi><mo>≤</mo><mi>t</mi><mo>→</mo><msub><mi>y</mi><mtext>左</mtext></msub><mo>，</mo><mi>x</mi><mo>&gt;</mo><mi>t</mi><mo>→</mo><msub><mi>y</mi><mtext>右</mtext></msub></mrow>');
+ function draw(){
+  const bag=stumpBags[selected],model=stumps[selected],[split]=model;
+  const label=value=>sample[Math.round(value*10)-1][1];
+  const errors=bag.filter(x=>evalStump(x,model)!==label(x)).length;
+  const m=plotFrameExt({left:48,top:28,width:548,height:126,xMin:0,xMax:1.05,yMin:0,yMax:4,xlabel:"样本属性 x",ylabel:"袋中次数",grid:4});
+  let art=m.s+lineExt(m.px(split),m.py(0),m.px(split),m.py(4),C.ink,'stroke-dasharray="5 4"');
+  sample.forEach(([x,y])=>{
+   const count=bag.filter(v=>v===x).length,wrong=evalStump(x,model)!==y;
+   for(let j=0;j<count;j++){
+    art+=circleExt(m.px(x),m.py(j+.55),8,y===1?C.blue:C.orange,wrong?'stroke="#b54343" stroke-width="3"':'stroke="white" stroke-width="1.5"');
+   }
+  });
+  art+=lineExt(m.px(test),m.py(0),m.px(test),m.py(4),C.green,'stroke-width="2.5"')+txtExt(m.px(test),16,"查询 "+fmtExt(test),'font-weight="700"');
+  s.graphic.innerHTML=svgExt(art,"0 0 620 192","自助样本频次、原分割点与当前预测");
+  const numbers=Array.from({length:10},(_,j)=>String(j+1));
+  const shown=stumpBags.slice(first,last);
+  visualTable(s.graphic,"原课件自助样本",tableExt(["轮次",...numbers],shown.map((values,j)=>[first+j+1,...values.map(value=>value.toFixed(1))]),{active:selected-first}));
+  visualTable(s.graphic,"当前袋的标签与预测",tableExt(["列",...numbers],[["真实",...bag.map(label)],["预测",...bag.map(x=>evalStump(x,model))]]));
+  feedbackExt(s,"每个圆表示一次抽中，蓝色为 +1，橙色为 −1，红圈标出当前树桩错分的记录。虚线是原分割点，绿线是测试点。",
+   [["原分割点",fmtExt(split)],["袋内错分",errors+"/10"],["测试点预测",evalStump(test,model)]]);
+ }
  draw();
 }
 function learnStump(weights){
@@ -125,4 +162,4 @@ function originalBoost(host){
  buttonExt(s.controls,"训练下一轮",()=>{const {model,error}=learnStump(weights);if(error>=.5||rounds.length>=10)return;const e=Math.max(error,1e-9),alpha=.5*Math.log((1-e)/e);weights=weights.map((w,j)=>w*Math.exp(-alpha*sample[j][1]*evalStump(sample[j][0],model)));const z=weights.reduce((a,b)=>a+b,0);weights=weights.map(w=>w/z);hist.push(weights.slice());rounds.push([rounds.length+1,fmtExt(error),fmtExt(alpha)]);draw()});buttonExt(s.controls,"重置标准训练",()=>{weights=Array(10).fill(.1);hist=[weights.slice()];rounds=[];draw()});
  function draw(){const head=["Round",...sample.map(([x])=>x.toFixed(1))];s.graphic.replaceChildren();visualTable(s.graphic,"原 PPT 权重（按原值保留）",tableExt(head,originals.map((v,j)=>[j+1,...v]),{active:selected}));visualTable(s.graphic,"原 PPT 抽样实例",tableExt(["x",...originalSamples[selected]],[]));visualTable(s.graphic,"标准公式实际重算",tableExt(head,hist.slice(-4).map((v,j)=>[hist.length-Math.min(hist.length,4)+j+1,...v.map(w=>fmtExt(w,4))])));if(rounds.length)s.graphic.append(tableExt(["已训练轮次","ε","α"],rounds.slice(-2)));feedbackExt(s,"原课件各轮权重保留，但第2、3行合计不恰为1。标准算法以归一化权重训练；初始条件和抽样不同也会产生不同结果。不可把原值伪装成标准重算输出。",[["原行合计",fmtExt(originals[selected].reduce((a,b)=>a+b,0),4)],["标准权重合计",fmtExt(weights.reduce((a,b)=>a+b,0))],["已训练轮次",rounds.length]])}draw();
 }
-export function renderEnsemble(host,plan){const p=plan.page;if(p===102)return sectionIntro(host,{title:"集成学习",subtitle:"多个基分类器怎样成为更可靠的模型",topics:[[103,"多数投票","组合预测"],[109,"Bootstrap","有放回抽样"],[110,"Bagging","独立训练"],[118,"Boosting","关注困难样本"]]});if(p===103)return directVote(host);if(p===110||p===111)return bagAlgorithm(host,p);if(p===117)return voteMatrix(host);if(p===119)return hardSample(host);if(p===120||p===121)return alphaLesson(host,p);if(p===123)return stumpScene(host,p);if(p===124)return originalBoost(host);if(p===125)return voteMatrix(host,true);switch(plan.scene){case "ensemble":return ensembleScene(host,p);case "ensemble-flow":return flowScene(host,p);case "bootstrap":return bootstrap(host,p);case "bagging":return stumpScene(host,p);case "boost":return boostScene(host,p);default:throw Error("Unknown ensemble scene "+plan.scene)}}
+export function renderEnsemble(host,plan){const p=plan.page;if(p===102)return sectionIntro(host,{title:"集成学习",subtitle:"多个基分类器怎样成为更可靠的模型",topics:[[103,"多数投票","组合预测"],[109,"Bootstrap","有放回抽样"],[110,"Bagging","独立训练"],[118,"Boosting","关注困难样本"]]});if(p===103)return directVote(host);if(p===108)return flowScene(host,p);if(p===110||p===111)return bagAlgorithm(host,p);if(p>=113&&p<=115)return originalBagLesson(host,p);if(p===117)return voteMatrix(host);if(p===119)return hardSample(host);if(p===120||p===121)return alphaLesson(host,p);if(p===123)return stumpScene(host,p);if(p===124)return originalBoost(host);if(p===125)return voteMatrix(host,true);switch(plan.scene){case "ensemble":return ensembleScene(host,p);case "ensemble-flow":return flowScene(host,p);case "bootstrap":return bootstrap(host,p);case "bagging":return stumpScene(host,p);case "boost":return boostScene(host,p);default:throw Error("Unknown ensemble scene "+plan.scene)}}

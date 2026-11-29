@@ -64,6 +64,10 @@ for(const version of ["static","react"]){
     }
     if(size.width===1440){
       try{
+        const accent = "rgb(29, 87, 148)";
+        assert.equal(await page.locator(".brandmark").evaluate(el=>getComputedStyle(el).backgroundColor),accent,"brand should use the blue interface accent");
+        assert.equal(await page.locator(".slide .lead").evaluate(el=>getComputedStyle(el).color),accent,"slide text should use the blue interface accent");
+        assert.equal(await page.locator(".toolbtn[aria-pressed=true]").first().evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(226, 239, 255)","pressed tools should use the light blue state");
         // Resize the left and bottom panels with real mouse gestures.
         const side=page.getByRole("separator",{name:"调整左侧目录宽度"});
         const sb=await side.boundingBox();assert(sb,"sidebar splitter missing");
@@ -112,6 +116,7 @@ for(const version of ["static","react"]){
         await page.getByRole("button",{name:"编辑完整代码 ↗"}).click();
         const editor=page.getByRole("textbox",{name:"Python 代码编辑器"});
         await editor.waitFor({state:"visible"});
+        assert.equal(await page.getByRole("button",{name:"运行 Python",exact:true}).evaluate(el=>getComputedStyle(el).backgroundColor),accent,"editor run button should use the blue interface accent");
         const original=await editor.inputValue();
         await editor.fill(original+"\n# classroom draft\n");
         assert((await page.locator(".editor-paint").textContent()).includes("classroom draft"),"live highlighting not updated");
@@ -157,6 +162,10 @@ for(const version of ["static","react"]){
           assert(await page.locator(".chapter-table-block").first().locator("tbody tr").count()===5,"original bag rows are missing");
         }
         await jump(page,116);assert(await page.locator(".ann-graphic tbody tr").count()===10,"the ten original stumps are not visible by default");
+        await jump(page,129);
+        assert.equal(await page.locator(".ext-matrix-cell.good").first().evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(224, 240, 232)","correct outcomes should retain their category color");
+        assert.equal(await page.locator(".ext-matrix-cell.good").first().evaluate(el=>getComputedStyle(el).color),"rgb(8, 127, 116)","correct outcome text should retain its category color");
+        assert.equal(await page.locator(".ext-matrix-cell.bad").first().evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(250, 230, 217)","error outcomes should retain their category color");
         await jump(page,141);
         assert((await page.locator(".ext-feedback").innerText()).includes("0.669"),"original tree routed the default sample to the wrong leaf");
         await page.getByRole("slider",{name:"属性 x₁",exact:true}).press("Home");
@@ -165,6 +174,8 @@ for(const version of ["static","react"]){
         assert(await page.locator(".chapter-table-block th").filter({hasText:"0.85*"}).count()===2,"the two invalid tied-score columns were not marked");
         for(let i=0;i<4;i++)await page.getByRole("button",{name:"下一阈值",exact:true}).click();
         assert((await page.locator(".ext-feedback").innerText()).includes("60%")&&(await page.locator(".ext-feedback").innerText()).includes("0.56"),"grouped ROC scores or AUC are incorrect");
+        assert.equal(await page.locator(".ann-graphic svg rect[fill='#087f74']").count(),6,"positive predictions in ROC should keep their green encoding");
+        assert.equal(await page.locator(".ann-graphic svg circle").evaluate(el=>getComputedStyle(el).fill),accent,"current ROC point should use the blue interface accent");
         await page.getByRole("button",{name:"原表逐列",exact:true}).click();
         for(let i=0;i<4;i++)await page.getByRole("button",{name:"下一阈值",exact:true}).click();
         assert((await page.locator(".ext-feedback").innerText()).includes("20%"),"original path did not reproduce the intermediate tied-score count");

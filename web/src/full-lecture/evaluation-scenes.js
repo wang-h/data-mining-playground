@@ -101,7 +101,7 @@ function roc(host,page){
   const path=(values,color,dash="")=>'<path d="'+values.map((v,j)=>(j?"L":"M")+m.px(v.x)+" "+m.py(v.y)).join(" ")+'" fill="none" stroke="'+color+'" stroke-width="3" '+dash+'/>';
   let art=m.s+lineExt(m.px(0),m.py(0),m.px(1),m.py(1),C.gray,'stroke-dasharray="5 4"');
   if(isOriginal)art+=path(useOriginal?grouped:originalOrder,"#bc792b",'stroke-dasharray="6 4"');
-  art+=path(points.slice(0,step+1),C.blue)+circleExt(m.px(p.x),m.py(p.y),7,C.green,'stroke="white" stroke-width="2"');
+  art+=path(points.slice(0,step+1),C.blue)+circleExt(m.px(p.x),m.py(p.y),7,C.focus,'stroke="white" stroke-width="2"');
   art+=txtExt(478,20,"真实类别 · 原课件评分",'font-weight="700"');
   const xx=371,w=207;
   scoreData.forEach(([score,y],j)=>{
@@ -139,7 +139,7 @@ function compareRoc(host){
  const s=stageExt(host,"ROC 曲线交叉时，结合业务 FPR 预算");let budget=.15;
  const a=[{x:0,y:0},{x:.05,y:.45},{x:.15,y:.65},{x:.45,y:.77},{x:1,y:1}],b=[{x:0,y:0},{x:.05,y:.20},{x:.15,y:.55},{x:.45,y:.94},{x:1,y:1}];
  rangeExt(s.controls,"允许 FPR 上限",0,1,.01,budget,v=>{budget=v;draw()});function val(p,x){const j=Math.max(1,p.findIndex(v=>v.x>=x)),u=p[j-1],v=p[j];return u.y+(v.y-u.y)*(x-u.x)/(v.x-u.x||1)}
- function draw(){const m=plotFrameExt({xMin:0,xMax:1,yMin:0,yMax:1,xlabel:"FPR",ylabel:"TPR",height:225});let art=m.s+lineExt(m.px(0),m.py(0),m.px(1),m.py(1),C.gray,'stroke-dasharray="4 3"');[a,b].forEach((p,j)=>{art+='<path d="'+p.map((v,k)=>(k?"L":"M")+m.px(v.x)+" "+m.py(v.y)).join(" ")+'" fill="none" stroke="'+(j?C.orange:C.blue)+'" stroke-width="3"/>'+circleExt(m.px(budget),m.py(val(p,budget)),7,j?C.orange:C.blue)});art+=lineExt(m.px(budget),m.py(0),m.px(budget),m.py(1),C.green,'stroke-dasharray="5 3"');s.graphic.innerHTML=svgExt(art,"0 0 620 300","两个交叉 ROC 示意曲线");feedbackExt(s,"示意曲线：M1 蓝、M2 橙。AUC 较大不代表任意 FPR 下都更好；应根据业务工作点选择。",[["M1 TPR",percent(val(a,budget))],["M2 TPR",percent(val(b,budget))],["M1 AUC",fmtExt(auc(a))],["M2 AUC",fmtExt(auc(b))]])}draw();
+ function draw(){const m=plotFrameExt({xMin:0,xMax:1,yMin:0,yMax:1,xlabel:"FPR",ylabel:"TPR",height:225});let art=m.s+lineExt(m.px(0),m.py(0),m.px(1),m.py(1),C.gray,'stroke-dasharray="4 3"');[a,b].forEach((p,j)=>{art+='<path d="'+p.map((v,k)=>(k?"L":"M")+m.px(v.x)+" "+m.py(v.y)).join(" ")+'" fill="none" stroke="'+(j?C.orange:C.blue)+'" stroke-width="3"/>'+circleExt(m.px(budget),m.py(val(p,budget)),7,j?C.orange:C.blue)});art+=lineExt(m.px(budget),m.py(0),m.px(budget),m.py(1),C.focus,'stroke-dasharray="5 3"');s.graphic.innerHTML=svgExt(art,"0 0 620 300","两个交叉 ROC 示意曲线");feedbackExt(s,"示意曲线：M1 蓝、M2 橙。AUC 较大不代表任意 FPR 下都更好；应根据业务工作点选择。",[["M1 TPR",percent(val(a,budget))],["M2 TPR",percent(val(b,budget))],["M1 AUC",fmtExt(auc(a))],["M2 AUC",fmtExt(auc(b))]])}draw();
 }
 // Each leaf carries its score and the mark shown before scoring in the source.
 const scoredTree=["x₂",12.63,
@@ -160,7 +160,7 @@ function treeScore(host){
    const y=24+depth*45;
    if(node.length===2){
     const [score,mark]=node,x=39+leafIndex++*66;
-    nodes+=rectExt(x-29,y-15,58,40,active?"#daefe6":"#eef3f7",'rx="5"')
+    nodes+=rectExt(x-29,y-15,58,40,active?C.focusFill:"#eef3f7",'rx="5"')
       +txtExt(x,y+1,score.toFixed(3),'font-size="16" font-weight="700"')
       +txtExt(x,y+17,mark,'font-size="14"');
     if(active)selected={score,mark};
@@ -171,15 +171,15 @@ function treeScore(host){
    const x=(l[0]+r[0])/2;
    for(const [child,chosen] of [[l,useLeft],[r,!useLeft]]){
     const on=active&&chosen;
-    edges+=lineExt(x,y+8,child[0],child[1]-9,on?C.green:"#94a9ba",on?'stroke-width="4"':'');
+    edges+=lineExt(x,y+8,child[0],child[1]-9,on?C.focus:"#94a9ba",on?'stroke-width="4"':'');
    }
-   nodes+=rectExt(x-46,y-14,92,28,active?"#d2ebdf":"#e7eef4",'rx="5"')
+   nodes+=rectExt(x-46,y-14,92,28,active?C.focusFill:"#e7eef4",'rx="5"')
     +txtExt(x,y+5,attr+" < "+split,'font-weight="700"');
    return [x,y];
   }
   visit(scoredTree,0,true);
   s.graphic.innerHTML=svgExt(edges+nodes,"0 0 740 332","原课件决策树、叶节点分数及查询路径");
-  note(s.graphic,"满足分裂条件走左支。叶节点显示原图分数和标记，绿线跟踪当前样本。");
+  note(s.graphic,"满足分裂条件走左支。叶节点显示原图分数和标记，蓝线跟踪当前样本。");
   feedbackExt(s,"叶节点分数来自原课件。样本达到同一个叶节点后仍可改变分类阈值，检验硬标签如何由分数产生。",
    [["叶节点分数",selected.score.toFixed(3)],["原图标记",selected.mark],["阈值",fmtExt(threshold)],["预测",selected.score>=threshold?"正类":"负类"]]);
  }
@@ -226,7 +226,7 @@ function specialROC(host,page){
  function draw(){const m=plotFrameExt({xMin:0,xMax:1,yMin:0,yMax:1,xlabel:"FPR",ylabel:"TPR",height:225}),pos=page===138?(state==="negative"?[0,0]:state==="positive"?[1,1]:[0,1]):[p,p];let art=m.s+lineExt(m.px(0),m.py(0),m.px(1),m.py(1),C.gray,'stroke-dasharray="4 3"');
  if(page===138){[[0,0,"A"],[1,1,"B"],[0,1,"C"]].forEach(([x,y,l])=>{art+=circleExt(m.px(x),m.py(y),7,C.blue)+txtExt(m.px(x)+14,m.py(y)-9,l,'font-weight="700"')})}
  else {art+=curveExt(x=>Math.sqrt(x),[0,1],m,C.blue)+curveExt(x=>x*x,[0,1],m,C.orange)+txtExt(390,70,"较好排序",'fill="'+C.blue+'"')+txtExt(420,205,"反向排序",'fill="'+C.orange+'"')}
- art+=circleExt(m.px(pos[0]),m.py(pos[1]),10,C.green,'stroke="white" stroke-width="2"');s.graphic.innerHTML=svgExt(art,"0 0 620 300","ROC 特殊点和随机基准");feedbackExt(s,page===138?"A=(0,0)全负、B=(1,1)全正、C=(0,1)无错误；三种状态直接比较，不需播放动画。":"独立随机判正时，期望 FPR=TPR=p，曲线为对角线；低于对角线意味着排序方向可能有问题。蓝橙曲线为示意。",[["FPR",percent(pos[0])],["TPR",percent(pos[1])]])}draw();
+ art+=circleExt(m.px(pos[0]),m.py(pos[1]),10,C.focus,'stroke="white" stroke-width="2"');s.graphic.innerHTML=svgExt(art,"0 0 620 300","ROC 特殊点和随机基准");feedbackExt(s,page===138?"A=(0,0)全负、B=(1,1)全正、C=(0,1)无错误；三种状态直接比较，不需播放动画。":"独立随机判正时，期望 FPR=TPR=p，曲线为对角线；低于对角线意味着排序方向可能有问题。蓝橙曲线为示意。",[["FPR",percent(pos[0])],["TPR",percent(pos[1])]])}draw();
 }
 function originalThresholds(host){
  const s=stageExt(host,"原第142页：两个评分参数的混淆矩阵","wide");let chosen=0;

@@ -3,7 +3,7 @@ export const E=(tag,cls="",text)=>{const n=document.createElement(tag);if(cls)n.
 export const escExt=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 export const clampExt=(x,a,b)=>Math.max(a,Math.min(b,x));
 export const fmtExt=(x,n=3)=>Number.isFinite(x)?(Math.abs(x)>0&&Math.abs(x)<10**(-n)?x.toExponential(2):Number(x.toFixed(n)).toString()):"—";
-export const paletteExt={blue:"#1878ba",orange:"#d78b26",green:"#087f74",red:"#bd5456",ink:"#24374a",gray:"#879aad",light:"#e4ebf1"};
+export const paletteExt={blue:"#1878ba",orange:"#d78b26",green:"#087f74",focus:"var(--ui-accent)",focusFill:"var(--ui-soft)",red:"#bd5456",ink:"#24374a",gray:"#879aad",light:"#e4ebf1"};
 export function buttonExt(host,label,fn,cls="ext-button"){
   const b=E("button",cls,label);b.type="button";b.addEventListener("click",fn);host.append(b);return b;
 }
@@ -62,7 +62,7 @@ export function lineExt(x,y,x2,y2,color="#9baebe",options=""){
 }
 export const circleExt=(x,y,r,color,opts="")=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+color+'" '+opts+'/>';
 export const rectExt=(x,y,w,h,color,opts="")=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+color+'" '+opts+'/>';
-export const motionLineExt=(x,y,x2,y2,c="#087f74",delay=0)=>lineExt(x,y,x2,y2,c,'class="motion-edge" pathLength="1" style="--delay:'+delay+'ms"');
+export const motionLineExt=(x,y,x2,y2,c=paletteExt.focus,delay=0)=>lineExt(x,y,x2,y2,c,'class="motion-edge" pathLength="1" style="--delay:'+delay+'ms"');
 export function plotFrameExt({left=50,top=22,width=520,height=238,xlabel="x",ylabel="y",xMin=0,xMax=1,yMin=0,yMax=1,grid=5}={}){
  const px=x=>left+(x-xMin)/(xMax-xMin)*width,py=y=>top+height-(y-yMin)/(yMax-yMin)*height;
  let s=rectExt(left,top,width,height,"#fbfcfd",'stroke="#c7d5df"');
@@ -91,7 +91,7 @@ export function noteExt(host,txt){host.append(E("p","ext-note",txt))}
 export function barExt(values,colors,labels,max=1){
  const x0=52,w=530,h=24,dy=Math.min(32,230/Math.max(1,values.length));
  let s="";
- values.forEach((v,i)=>{const y=12+i*dy;s+=txtExt(x0-8,y+15,labels[i],'text-anchor="end" font-size="12"')+rectExt(x0,y,w,h,"#e5ecf1",'rx="4"')+rectExt(x0,y,Math.max(0,w*v/(max||1)),h,colors?.[i]||"#087f74",'rx="4" class="ext-bar-grow" style="transform-origin:'+x0+'px center"')+txtExt(x0+w+8,y+15,fmtExt(v,4),'text-anchor="start" font-size="12"')});
+ values.forEach((v,i)=>{const y=12+i*dy;s+=txtExt(x0-8,y+15,labels[i],'text-anchor="end" font-size="12"')+rectExt(x0,y,w,h,"#e5ecf1",'rx="4"')+rectExt(x0,y,Math.max(0,w*v/(max||1)),h,colors?.[i]||paletteExt.focus,'rx="4" class="ext-bar-grow" style="transform-origin:'+x0+'px center"')+txtExt(x0+w+8,y+15,fmtExt(v,4),'text-anchor="start" font-size="12"')});
  return svgExt(s,"0 0 650 "+(Math.max(70,values.length*dy+15)),"数值对比");
 }
 export function seededExt(seed=1){let n=seed>>>0;return ()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296}}

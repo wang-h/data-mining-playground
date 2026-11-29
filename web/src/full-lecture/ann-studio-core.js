@@ -27,7 +27,7 @@ export function plainFormula(s,label,text){return eq(s,label,M.t(text))}
 export const W='<mi mathvariant="bold">w</mi>',xx='<mi mathvariant="bold">x</mi>',yh='<mover><mi>y</mi><mo>ˆ</mo></mover>',eta='<mi>λ</mi>';
 export function setGraph(s,art,label,view="0 0 620 300"){s.graphic.innerHTML=svgExt(art,view,label)}
 export function codeButton(host){buttonExt(host,"< > Python 代码 ↗",()=>document.querySelector(".workbench")?.dispatchEvent(new CustomEvent("lesson:open-code",{detail:{variant:"supplement"}})),"ext-code-link")}
-export function track(host,prefix,values,labels,colors){const div=E("div","ann-track-list");values.forEach((v,j)=>{const line=E("div","ann-track");line.append(E("span","",labels[j]));const bg=E("div","ann-track-bg"),fill=E("i");fill.style.width=Math.max(0,Math.min(100,v*100))+"%";fill.style.background=colors?.[j]||C.green;bg.append(fill);line.append(bg,E("b","",prefix+f(v,4)));div.append(line)});host.append(div)}
+export function track(host,prefix,values,labels,colors){const div=E("div","ann-track-list");values.forEach((v,j)=>{const line=E("div","ann-track");line.append(E("span","",labels[j]));const bg=E("div","ann-track-bg"),fill=E("i");fill.style.width=Math.max(0,Math.min(100,v*100))+"%";fill.style.background=colors?.[j]||C.focus;bg.append(fill);line.append(bg,E("b","",prefix+f(v,4)));div.append(line)});host.append(div)}
 // Conceptual steps are not a video. Only explicit process demonstrations may autoplay.
 export function stepControl(s,labels,draw,{autoplay=false}={}){
  let previous=0;
@@ -39,17 +39,17 @@ export function stepControl(s,labels,draw,{autoplay=false}={}){
 }
 export function neuronArt(x,y,label,value,color=C.blue,r=24){return circleExt(x,y,r,color,'stroke="white" stroke-width="2"')+txtExt(x,y-4,label,'fill="white" font-weight="700" font-size="14"')+txtExt(x,y+13,value,'fill="white" font-size="12"')}
 // Connectors express structure. A moving token is reserved for a NEW, meaningful transition.
-export function arrow(x,y,u,v,color=C.green,delay=0){
+export function arrow(x,y,u,v,color=C.focus,delay=0){
  if(Math.hypot(u-x,v-y)<.01)return "";
  const a=Math.atan2(v-y,u-x),p=[u-8*Math.cos(a-.55),v-8*Math.sin(a-.55)],q=[u-8*Math.cos(a+.55),v-8*Math.sin(a+.55)];
  return lineExt(x,y,u,v,color,'stroke-width="2"')+'<path d="M'+p.join(" ")+'L'+u+' '+v+'L'+q.join(" ")+'" stroke="'+color+'" fill="none" stroke-width="2"/>';
 }
-export function movingPoint(x,y,u,v,color=C.green,{active=false,delay=0,duration=350,radius=4,meaning="state"}={}){
+export function movingPoint(x,y,u,v,color=C.focus,{active=false,delay=0,duration=350,radius=4,meaning="state"}={}){
  if(!active||Math.hypot(u-x,v-y)<.01||window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)return "";
  const dur=duration+"ms",begin=Math.max(0,delay)+"ms";
  return '<circle cx="0" cy="0" r="'+radius+'" fill="'+color+'" stroke="white" stroke-width="1.5" opacity="0" pointer-events="none" data-semantic-motion="'+meaning+'"><animateMotion path="M'+x+' '+y+' L'+u+' '+v+'" begin="'+begin+'" dur="'+dur+'" fill="freeze"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.12;.8;1" begin="'+begin+'" dur="'+dur+'" fill="freeze"/></circle>';
 }
-export function signalArrow(x,y,u,v,color=C.green,{active=false,delay=0,meaning="signal"}={}){
+export function signalArrow(x,y,u,v,color=C.focus,{active=false,delay=0,meaning="signal"}={}){
  return arrow(x,y,u,v,color)+movingPoint(x,y,u,v,color,{active,delay,meaning});
 }
 

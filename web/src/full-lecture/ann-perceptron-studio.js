@@ -71,7 +71,7 @@ function planeLesson(host){
  function draw(){
   let art="";edges.forEach(([p,q])=>art+=lineExt(...project(p),...project(q),"#aec0ce",'stroke-dasharray="5 3"'));
   const inter=[];for(const [p,q] of edges){const a=score(p),d=score(q);if(a*d<=0&&Math.abs(a-d)>1e-10){const t=a/(a-d),u=p.map((v,j)=>v+t*(q[j]-v));if(!inter.some(v=>Math.hypot(...u.map((x,j)=>x-v[j]))<1e-5))inter.push(u)}}
-  if(inter.length>=3){const pts=inter.map(project),cx=pts.reduce((s,p)=>s+p[0]/pts.length,0),cy=pts.reduce((s,p)=>s+p[1]/pts.length,0);pts.sort((a,b)=>Math.atan2(a[1]-cy,a[0]-cx)-Math.atan2(b[1]-cy,b[0]-cx));art+='<polygon points="'+pts.map(p=>p.join(",")).join(" ")+'" fill="#79c2ae" fill-opacity=".45" stroke="#087f74" stroke-width="2.5"/>'}
+  if(inter.length>=3){const pts=inter.map(project),cx=pts.reduce((s,p)=>s+p[0]/pts.length,0),cy=pts.reduce((s,p)=>s+p[1]/pts.length,0);pts.sort((a,b)=>Math.atan2(a[1]-cy,a[0]-cx)-Math.atan2(b[1]-cy,b[0]-cx));art+='<polygon points="'+pts.map(p=>p.join(",")).join(" ")+'" fill="#79c2ae" fill-opacity=".45" stroke="var(--ui-accent)" stroke-width="2.5"/>'}
   let ok=0;X.forEach((p,j)=>{const [x,y]=project(p),match=sign(score(p))===Y[j];ok+=match;art+=circleExt(x,y,9,Y[j]===1?C.blue:C.orange,'stroke="white" stroke-width="2"')+txtExt(x,y-15,p.join(""),'font-size="12"');if(!match)art+=circleExt(x,y,14,"none",'stroke="#bd5456" stroke-width="2"')});
   art+=txtExt(310,15,"蓝圆 +1   橙圆 −1   绿面：wᵀx+b=0",'font-weight="700"');
   setGraph(s,art,"立方体样本与线性分割平面");info(s,"改变权重会旋转平面，改变偏置会平移平面。若样本不可线性分开，感知机的停止条件可能始终不满足。",[["正确分类",ok+"/8"],["错误样本",8-ok]]);
@@ -102,7 +102,7 @@ function mlpLesson(host){
   const p=x.map((_,j)=>[65,38+j*54]),q=h.map((_,j)=>[310,60+j*85]),r=[545,145];let art=txtExt(65,14,"Input Layer",'font-weight="700"')+txtExt(310,14,"Hidden Layer",'font-weight="700"')+txtExt(545,14,"Output",'font-weight="700"');
   p.forEach((a,j)=>q.forEach((b,k)=>{art+=phase>=1&&k===chosen?signalArrow(a[0]+23,a[1],b[0]-24,b[1],C.blue,{active:s.transition?.forward&&phase===1,delay:j*60,meaning:"input-to-hidden"}):lineExt(a[0]+23,a[1],b[0]-24,b[1],"#cad6e0")}));
   q.forEach((a,j)=>{art+=phase===3?signalArrow(a[0]+24,a[1],r[0]-24,r[1],C.green,{active:s.transition?.forward&&phase===3,delay:j*100,meaning:"hidden-to-output"}):lineExt(a[0]+24,a[1],r[0]-24,r[1],"#cad6e0")});
-  p.forEach((a,j)=>art+=neuronArt(...a,"x"+(j+1),f(x[j],2),C.ink,23));q.forEach((a,j)=>art+=neuronArt(...a,"h"+(j+1),phase?f(h[j]):"?",phase&&j===chosen?C.green:C.blue,25));art+=neuronArt(...r,"ŷ",phase===3?f(y):"?",C.orange,28);
+  p.forEach((a,j)=>art+=neuronArt(...a,"x"+(j+1),f(x[j],2),C.ink,23));q.forEach((a,j)=>art+=neuronArt(...a,"h"+(j+1),phase?f(h[j]):"?",phase&&j===chosen?C.focus:C.blue,25));art+=neuronArt(...r,"ŷ",phase===3?f(y):"?",C.orange,28);
   setGraph(s,art,"5个输入、3个隐藏节点与输出节点的完整连接");
   info(s,["输入结点对应属性。","隐藏节点对全部输入执行加权和与非线性激活。","选中的隐藏节点可视为一个可复用特征。","输出节点组合隐藏表示，而不是直接读取原始输入。"][phase],[["z"+(chosen+1),phase>=2?f(z[chosen]):"?"],["h"+(chosen+1),phase?f(h[chosen]):"?"],["ŷ",phase===3?f(y):"?"]]);
   if(phase>=2){const table=tableExt(["连接","w","x","w×x"],x.map((a,j)=>["x"+(j+1)+"→h"+(chosen+1),f(w[chosen][j]),f(a),f(a*w[chosen][j])]));s.graphic.append(table)}
@@ -117,7 +117,7 @@ function xorNetwork(host){
  function draw(){
  const h=(x,y)=>[relu(x+y),relu(x+y-1)],a=plotFrameExt({left:45,top:32,width:225,height:185,xMin:-.15,xMax:1.15,yMin:-.15,yMax:1.15,xlabel:"x₁",ylabel:"x₂",grid:2}),b=plotFrameExt({left:345,top:32,width:225,height:185,xMin:-.2,xMax:2.2,yMin:-.2,yMax:1.2,xlabel:"h₁",ylabel:"h₂",grid:2});let art=a.s+txtExt(160,16,"输入空间",'font-weight="700"'),ok=0;
  if(phase>0){art+=b.s+txtExt(455,16,"隐藏特征空间",'font-weight="700"')+arrow(280,125,327,125,C.green)}
- xorData.forEach(([x,y,t],j)=>{const [h1,h2]=h(x,y),pred=sign(h1-2*h2-.5);ok+=pred===t;const c=t===1?C.blue:C.orange;art+=circleExt(a.px(x),a.py(y),j===pick?12:8,c,'stroke="white" stroke-width="2"');if(phase){const px=b.px(h1)+(j===2?6:0);art+=circleExt(px,b.py(h2),j===pick?12:8,c,'stroke="white" stroke-width="2"');if(j===pick){art+=circleExt(px,b.py(h2),16,"none",'stroke="#087f74" stroke-width="2"');art+=movingPoint(a.px(x),a.py(y),px,b.py(h2),c,{active:s.transition?.forward&&phase===1,duration:700,radius:8,meaning:"feature-mapping"})}}});
+ xorData.forEach(([x,y,t],j)=>{const [h1,h2]=h(x,y),pred=sign(h1-2*h2-.5);ok+=pred===t;const c=t===1?C.blue:C.orange;art+=circleExt(a.px(x),a.py(y),j===pick?12:8,c,'stroke="white" stroke-width="2"');if(phase){const px=b.px(h1)+(j===2?6:0);art+=circleExt(px,b.py(h2),j===pick?12:8,c,'stroke="white" stroke-width="2"');if(j===pick){art+=circleExt(px,b.py(h2),16,"none",'stroke="var(--ui-accent)" stroke-width="2"');art+=movingPoint(a.px(x),a.py(y),px,b.py(h2),c,{active:s.transition?.forward&&phase===1,duration:700,radius:8,meaning:"feature-mapping"})}}});
  if(phase===2)art+=lineExt(b.px(.1),b.py(-.2),b.px(2.2),b.py(.85),C.ink,'stroke-width="3"');
  setGraph(s,art,"XOR 特征映射前后","0 0 620 260");
  const [x,y,t]=xorData[pick],hv=h(x,y);s.graphic.append(tableExt(["输入","真实类别","h₁","h₂","输出"],xorData.map(([x,y,t])=>{const q=h(x,y);return ["("+x+","+y+")",t,...(phase?q:["?","?"]),phase===2?sign(q[0]-2*q[1]-.5):"?"]}),{active:pick}));

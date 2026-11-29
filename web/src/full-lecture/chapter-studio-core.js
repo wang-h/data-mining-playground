@@ -1,7 +1,7 @@
 // Shared presentation primitives for the 51–152 chapter redesign.
 // Original source transcripts remain review material; they never become a right-hand text dump.
 export * from "./core.js";
-import {E,buttonExt,formulaExt as baseFormula,stepsExt as baseSteps} from "./core.js";
+import {E,buttonExt,paletteExt,formulaExt as baseFormula,stepsExt as baseSteps} from "./core.js";
 import {scene,txtExt,lineExt,arrow,signalArrow,movingPoint,neuronArt} from "./ann-studio-core.js";
 import {extendedPlan} from "./page-plan.js";
 import {sampleFor} from "./code-examples.js";
@@ -16,7 +16,7 @@ export function stageExt(host,title,layout="split"){
 export function formulaExt(host,label,markup){return baseFormula(host.__chapterScene?.formula||host,label,markup)}
 export function stepsExt(host,labels,onStep,delay=1250,options={}){return baseSteps(host,labels,onStep,delay,{autoplay:false,...options})}
 // A connector is not a simulation of movement. Repeated redraws are static.
-export function motionLineExt(x,y,u,v,c="#087f74",delay=0){return arrow(x,y,u,v,c)}
+export function motionLineExt(x,y,u,v,c=paletteExt.focus,delay=0){return arrow(x,y,u,v,c)}
 export function note(host,text,cls="chapter-note"){const p=E("p",cls,text);host.append(p);return p}
 export function visualTable(host,title,table){const block=E("section","chapter-table-block");block.append(E("h3","",title),table);host.append(block);return block}
 export function labelRows(host,rows){const block=E("div","chapter-label-rows");rows.forEach(([label,value])=>{const r=E("div","chapter-label-row");r.append(E("b","",label),E("span","",value));block.append(r)});host.append(block);return block}

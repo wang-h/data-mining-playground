@@ -28,9 +28,9 @@ function featureLesson(host){
    art+=rectExt(226+x*14,46+y*14,13,13,edge===2?"#0d547d":edge===1?C.blue:"#e9eff4",'rx="1"');
   }
   // The highlighted input neighborhood is exactly the one used to compute the output cell.
-  for(const [x,y,c] of [[cx-1,cy,C.orange],[cx,cy-1,C.orange],[cx,cy,C.green]])if(x>=0&&y>=0)art+=rectExt(25+x*14,46+y*14,13,13,"none",'stroke="'+c+'" stroke-width="2.4"');
-  art+=rectExt(226+cx*14,46+cy*14,13,13,"none",'stroke="#087f74" stroke-width="2.8"')+arrow(199,130,218,130,C.green);
-  [[0,0,top,"上"],[-1,1,left,"左"],[0,1,v,"当前"]].forEach(([x,y,z,label])=>{const xx=499+x*41,yy=57+y*41;art+=rectExt(xx,yy,36,36,label==="当前"?"#dceee8":"#f4e8d7",'rx="4" stroke="'+(label==="当前"?C.green:C.orange)+'"')+txtExt(xx+18,yy+17,z,'font-weight="700"')+txtExt(xx+18,yy+30,label,'font-size="10"')});
+  for(const [x,y,c] of [[cx-1,cy,C.orange],[cx,cy-1,C.orange],[cx,cy,C.focus]])if(x>=0&&y>=0)art+=rectExt(25+x*14,46+y*14,13,13,"none",'stroke="'+c+'" stroke-width="2.4"');
+  art+=rectExt(226+cx*14,46+cy*14,13,13,"none",'stroke="var(--ui-accent)" stroke-width="2.8"')+arrow(199,130,218,130,C.green);
+  [[0,0,top,"上"],[-1,1,left,"左"],[0,1,v,"当前"]].forEach(([x,y,z,label])=>{const xx=499+x*41,yy=57+y*41;art+=rectExt(xx,yy,36,36,label==="当前"?C.focusFill:"#f4e8d7",'rx="4" stroke="'+(label==="当前"?C.focus:C.orange)+'"')+txtExt(xx+18,yy+17,z,'font-weight="700"')+txtExt(xx+18,yy+30,label,'font-size="10"')});
   art+=txtExt(515,157,"|"+v+"−"+left+"| + |"+v+"−"+top+"|",'font-weight="700"')+txtExt(515,185,"= "+edge,'fill="'+C.green+'" font-size="23" font-weight="700"')+txtExt(515,214,"选中像素 ("+cx+","+cy+")",'font-size="12"');
   setGraph(s,art,"输入像素邻域与实际计算出的边缘特征","0 0 620 245");
   s.graphic.querySelector("svg").addEventListener("pointerdown",e=>{const p=svgPointExt(e.currentTarget,e);if(!p)return;const offset=p.x>=226&&p.x<394?226:p.x>=25&&p.x<193?25:null;if(offset===null||p.y<46||p.y>=214)return;cx=Math.floor((p.x-offset)/14);cy=Math.floor((p.y-46)/14);col.set(cx,false);r.set(cy,false);draw()});
@@ -43,7 +43,7 @@ function activationGallery(host){
  const names=["Linear","Sigmoid","Tanh","Sign","ReLU"];
  const pick=chooseExt(s.controls,"聚焦",names,selected,v=>{selected=v;draw()});rangeExt(s.controls,"共同输入 z",-3,3,.1,z,v=>{z=v;draw()});checkboxExt(s.controls,"显示导数",false,v=>{showGrad=v;draw()});
  function draw(){const gallery=E("div","ann-activation-gallery");
- names.forEach(name=>{const a=act[name],item=E("div","ann-act-card"+(name===selected?" selected":""));const title=E("div","ann-act-title",name),m=plotFrameExt({left:34,top:14,width:175,height:105,xMin:-3,xMax:3,yMin:name==="Linear"?-3:-1.2,yMax:name==="Linear"||name==="ReLU"?3:1.2,xlabel:"z",ylabel:"f",grid:2});let art=m.s+curveExt(a.fn,[-3,3],m,C.blue);if(showGrad)art+=curveExt(x=>derivative(a,x),[-3,3],m,C.orange,'stroke-dasharray="4 3"');art+=circleExt(m.px(z),m.py(a.fn(z)),5,C.green);const pic=E("div","ann-act-plot");pic.innerHTML=svgExt(art,"0 0 230 160",name+" 函数曲线");item.append(title,pic,E("small","",a.formula));item.addEventListener("click",()=>pick.set(name));gallery.append(item)});
+ names.forEach(name=>{const a=act[name],item=E("div","ann-act-card"+(name===selected?" selected":""));const title=E("div","ann-act-title",name),m=plotFrameExt({left:34,top:14,width:175,height:105,xMin:-3,xMax:3,yMin:name==="Linear"?-3:-1.2,yMax:name==="Linear"||name==="ReLU"?3:1.2,xlabel:"z",ylabel:"f",grid:2});let art=m.s+curveExt(a.fn,[-3,3],m,C.blue);if(showGrad)art+=curveExt(x=>derivative(a,x),[-3,3],m,C.orange,'stroke-dasharray="4 3"');art+=circleExt(m.px(z),m.py(a.fn(z)),5,C.focus);const pic=E("div","ann-act-plot");pic.innerHTML=svgExt(art,"0 0 230 160",name+" 函数曲线");item.append(title,pic,E("small","",a.formula));item.addEventListener("click",()=>pick.set(name));gallery.append(item)});
  s.graphic.replaceChildren(gallery);const a=act[selected];s.formula.replaceChildren();plainFormula(s,selected,a.formula);
  info(s,selected==="Linear"?"线性层连续复合仍为仿射映射，深度本身无法产生非线性边界。":selected==="ReLU"?"ReLU（线性整流函数）正区间不饱和，负区间输出0；是常用基准激活。":"比较函数的输出与导数；非线性改变网络的表达能力。",[["输入 z",f(z)],["f(z)",f(a.fn(z))],["f′(z)",f(derivative(a,z))]]);
  }draw();
@@ -73,7 +73,7 @@ function networkDrawing(p,v,{back=false,stage=4,selected=-1,forwardMotion=false,
  let art=txtExt(310,20,"前向传播：输入 → 加权 → 激活 → 输出",'font-weight="700"')+txtExt(556,64,"目标 y="+p.y);
  const labels=["×w₁ + b₁","Sigmoid","×w₂ + b₂","Sigmoid"];
  nodes.slice(0,-1).forEach((a,j)=>{const b=nodes[j+1];art+=stage>=j+1?signalArrow(a[0]+28,a[1],b[0]-28,b[1],C.blue,{active:forwardMotion,delay:j*100,meaning:"forward-signal"}):lineExt(a[0]+28,a[1],b[0]-28,b[1],"#c9d7e2");art+=txtExt((a[0]+b[0])/2,91,labels[j],'font-size="11"')});
- nodes.forEach(([x,y,l,val],j)=>{const on=stage>=j;art+=neuronArt(x,y,l,on?val:"?",on?(selected===j?C.green:j===4?C.orange:C.blue):"#a8b8c7",27);if(selected===j)art+=circleExt(x,y,33,"none",'stroke="#087f74" stroke-width="2"')});
+ nodes.forEach(([x,y,l,val],j)=>{const on=stage>=j;art+=neuronArt(x,y,l,on?val:"?",on?(selected===j?C.focus:j===4?C.orange:C.blue):"#a8b8c7",27);if(selected===j)art+=circleExt(x,y,33,"none",'stroke="var(--ui-accent)" stroke-width="2"')});
  if(back){for(let j=nodes.length-2;j>=1;j--){const a=nodes[j+1],b=nodes[j];art+=signalArrow(a[0],a[1]+40,b[0],b[1]+40,C.red,{active:backMotion,delay:(3-j)*130,meaning:"gradient-signal"})}art+=txtExt(310,200,"反向：∂L/∂h₁ = "+f(v.up,6),'fill="'+C.red+'" font-weight="700"')}
  return art;
 }
@@ -100,8 +100,8 @@ function gradientLesson(host){
  function draw(){const m=plotFrameExt({left:58,top:20,width:510,height:225,xMin:-1.5,xMax:2,yMin:-1,yMax:2,xlabel:"w",ylabel:"b",grid:4});let art=m.s;
  for(let yy=-1;yy<2;yy+=.1)for(let xx=-1.5;xx<2;xx+=.1){const l=Math.log1p(loss(xx,yy))/Math.log(60),a=Math.max(.05,Math.min(.8,l*.85));art+=rectExt(m.px(xx),m.py(yy+.1),m.width*.1/3.5,m.height*.1/3,"#377ca7",'opacity="'+a+'"')}
  trail.slice(1).forEach((p,j)=>{const q=trail[j];if(p[0]>=-1.5&&p[0]<=2&&p[1]>=-1&&p[1]<=2&&q[0]>=-1.5&&q[0]<=2&&q[1]>=-1&&q[1]<=2)art+=signalArrow(m.px(q[0]),m.py(q[1]),m.px(p[0]),m.py(p[1]),C.orange,{active:moved&&j===trail.length-2,meaning:"gradient-step"})});
- if(w>=-1.5&&w<=2&&b>=-1&&b<=2){const g=grad(w,b),len=Math.hypot(...g)||1;art+=circleExt(m.px(w),m.py(b),8,C.green,'stroke="white" stroke-width="2"')+arrow(m.px(w),m.py(b),m.px(w-.25*g[0]/len),m.py(b-.25*g[1]/len),C.red)}
- art+=circleExt(m.px(.8),m.py(.2),6,"#fff",'stroke="#087f74" stroke-width="2"');
+ if(w>=-1.5&&w<=2&&b>=-1&&b<=2){const g=grad(w,b),len=Math.hypot(...g)||1;art+=circleExt(m.px(w),m.py(b),8,C.focus,'stroke="white" stroke-width="2"')+arrow(m.px(w),m.py(b),m.px(w-.25*g[0]/len),m.py(b-.25*g[1]/len),C.red)}
+ art+=circleExt(m.px(.8),m.py(.2),6,"#fff",'stroke="var(--ui-accent)" stroke-width="2"');
  setGraph(s,art,"平方损失的权重偏置地形","0 0 620 300");const g=grad(w,b);info(s,"示例数据 (0,0.2)、(1,1)、(2,1.8)。浅色为低损失区，红箭头为负梯度方向；学习率太大可能越过谷底。",[["E",f(loss(w,b),5)],["∂E/∂w",f(g[0],4)],["∂E/∂b",f(g[1],4)],["迭代步数",trail.length-1]])}
  draw();return stop;
 }
@@ -113,7 +113,7 @@ function aggregateLesson(host){
  eq(s,"总损失对某个权重的梯度",'<mfrac><mrow><mo>∂</mo><mi>E</mi></mrow><mrow><mo>∂</mo><msubsup><mi>w</mi><mrow><mi>i</mi><mi>j</mi></mrow><mi>l</mi></msubsup></mrow></mfrac><mo>=</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mfrac><mrow><mo>∂</mo><mi>Loss</mi><mo>(</mo><msub><mi>y</mi><mi>k</mi></msub><mo>,</mo><msub>'+yh+'<mi>k</mi></msub><mo>)</mo></mrow><mrow><mo>∂</mo><msubsup><mi>w</mi><mrow><mi>i</mi><mi>j</mi></mrow><mi>l</mi></msubsup></mrow></mfrac>');
  eq(s,"预测值",yh+'<mo>=</mo><msup><mi>h</mi><mi>L</mi></msup>');
  function draw(){const vals=examples.map(d=>evaluate({...p,...d})),gr=vals.map(v=>2*v.g1),sum=gr.slice(0,count).reduce((a,b)=>a+b,0),loss=vals.reduce((a,v)=>a+2*v.loss,0);let art="";
- vals.forEach((v,j)=>{const x=75+j*156;art+=rectExt(x-65,23,130,97,j<count?"#dcefe8":"#e9eff4",'rx="8"')+txtExt(x,46,"样本 "+(j+1),'font-weight="700"')+txtExt(x,67,"y="+examples[j].y+"  ŷ="+f(v.yh,3))+txtExt(x,91,"Loss="+f(v.loss*2,4));if(j<count)art+=signalArrow(x,120,310,200,C.green,{active:s.transition?.forward&&j===count-1,meaning:"gradient-accumulation"})+txtExt(x,137,f(gr[j],5),'font-size="11"')});
+ vals.forEach((v,j)=>{const x=75+j*156;art+=rectExt(x-65,23,130,97,j<count?C.focusFill:"#e9eff4",'rx="8"')+txtExt(x,46,"样本 "+(j+1),'font-weight="700"')+txtExt(x,67,"y="+examples[j].y+"  ŷ="+f(v.yh,3))+txtExt(x,91,"Loss="+f(v.loss*2,4));if(j<count)art+=signalArrow(x,120,310,200,C.focus,{active:s.transition?.forward&&j===count-1,meaning:"gradient-accumulation"})+txtExt(x,137,f(gr[j],5),'font-size="11"')});
  art+=rectExt(217,200,186,57,C.ink,'rx="7"')+txtExt(310,222,"总梯度 Σ",'fill="white" font-weight="700"')+txtExt(310,245,count?f(sum,6):"等待累加",'fill="white"');
  setGraph(s,art,"各样本的梯度累加");info(s,"E 是所有样本的损失之和。此页使用原课件的平方损失，不带½；后续局部推导演示为方便使用½平方损失。损失也可选 MSE 或交叉熵。",[["总损失 E",f(loss,5)],["累加样本",count+"/4"],["∂E/∂w₁（部分）",f(sum,6)]])
  }draw();return ()=>st.stop();

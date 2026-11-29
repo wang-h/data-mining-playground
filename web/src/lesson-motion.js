@@ -50,7 +50,7 @@ function animal(kind,clue=-1){
     if(clue>=0&&clue<=3){
       const [cx,cy,rx,ry]=zones[clue];
       if(clue===3)markers+='<g class="clue-pulse"><ellipse cx="70" cy="37" rx="8" ry="11" fill="#f6e9d5" stroke="#ad8f66"/><ellipse cx="86" cy="39" rx="8" ry="11" fill="#f6e9d5" stroke="#ad8f66"/></g>';
-      markers+='<ellipse class="clue-ring" cx="'+cx+'" cy="'+cy+'" rx="'+rx+'" ry="'+ry+'" fill="none" stroke="#087f74" stroke-width="2.5" stroke-dasharray="5 3"/>';
+      markers+='<ellipse class="clue-ring" cx="'+cx+'" cy="'+cy+'" rx="'+rx+'" ry="'+ry+'" fill="none" stroke="var(--ui-accent)" stroke-width="2.5" stroke-dasharray="5 3"/>';
     }
   }
   return '<svg class="animal-illustration" viewBox="0 0 250 156" aria-hidden="true"><path d="M20 148Q65 143 110 148T220 148" fill="none" stroke="#c6e0e5" stroke-width="2"/>'+drawAnimals[kind]+markers+'</svg>';
@@ -119,7 +119,7 @@ export function mountKnnStory(el,page,points,knn){
     let s='<path d="M18 12V232H385" fill="none" stroke="#94a3b8"/>';
     for(let i=1;i<8;i++)s+='<path d="M'+(18+i*46)+' 12V232" stroke="#eaf0f4"/>';
     for(let i=1;i<5;i++)s+='<path d="M18 '+(232-i*44)+'H385" stroke="#eaf0f4"/>';
-    if(n>=2)s+='<circle '+(animate&&n===2?'class="neighborhood-ring" ':'')+'cx="'+x+'" cy="'+y+'" r="'+t.ns.at(-1).d+'" fill="#087f740b" stroke="#087f74" stroke-width="1.6" stroke-dasharray="5 4"/>';
+    if(n>=2)s+='<circle '+(animate&&n===2?'class="neighborhood-ring" ':'')+'cx="'+x+'" cy="'+y+'" r="'+t.ns.at(-1).d+'" fill="var(--ui-focus-ring)" stroke="var(--ui-accent)" stroke-width="1.6" stroke-dasharray="5 4"/>';
     if(n>=1){
       const edges=n===1?all.ns:t.ns;
       edges.forEach((o,i)=>{s+='<path class="'+(animate&&n===1?"motion-edge ":"")+(n>=2?"neighbor-edge":"distance-edge")+'" pathLength="1" style="--delay:'+Math.min(i*55,440)+'ms" d="M'+x+' '+y+'L'+o.p[0]+' '+o.p[1]+'" stroke="'+(n>=2?C[o.p[2]]:"#9aafbc")+'" stroke-width="'+(n>=2?2:1.1)+'" fill="none"/>'});

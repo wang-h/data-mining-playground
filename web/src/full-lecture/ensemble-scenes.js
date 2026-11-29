@@ -9,7 +9,7 @@ function ensembleScene(host,page){
  v.forEach((wrong,j)=>{let x=38+(j%cols)*60,y=30+Math.floor(j/cols)*40;art+=rectExt(x-19,y-15,38,30,phase?(wrong?"#f8d9d4":"#d8ece5"):"#e4ebf2",'rx="6" class="ext-reveal"')+txtExt(x,y+4,phase?(wrong?"×":"✓"):String(j+1),'font-size="15" fill="'+(phase?(wrong?C.red:C.green):C.gray)+'" font-weight="700"')});
  art+=txtExt(310,241,phase?"正确与错误来自一次可重复的随机模拟":"先观察一组模型，思考如何汇总它们的判断",'font-size="12"');
  s.graphic.innerHTML=svgExt(art,"0 0 620 260","基模型投票模拟");
- if(page===104||page===105){const m=plotFrameExt({left:60,top:12,width:490,height:132,xMin:0,xMax:1,yMin:0,yMax:1,xlabel:"单模型 ε",ylabel:"集成错误率",grid:4});const v=E("div");v.innerHTML=svgExt(m.s+lineExt(m.px(0),m.py(0),m.px(1),m.py(1),C.gray,'stroke-dasharray="4 3"')+curveExt(x=>correlated?x:tail(N,x),[0,1],m,C.blue)+circleExt(m.px(p),m.py(err),6,C.green),"0 0 620 195","理论错误率曲线");s.graphic.append(v)}
+ if(page===104||page===105){const m=plotFrameExt({left:60,top:12,width:490,height:132,xMin:0,xMax:1,yMin:0,yMax:1,xlabel:"单模型 ε",ylabel:"集成错误率",grid:4});const v=E("div");v.innerHTML=svgExt(m.s+lineExt(m.px(0),m.py(0),m.px(1),m.py(1),C.gray,'stroke-dasharray="4 3"')+curveExt(x=>correlated?x:tail(N,x),[0,1],m,C.blue)+circleExt(m.px(p),m.py(err),6,C.focus),"0 0 620 195","理论错误率曲线");s.graphic.append(v)}
  feedbackExt(s,phase===0?"每个基模型都可能出错，集成不是万能药。":phase===1?(bad>N/2?"本次多数模型预测错误。":"本次多数模型预测正确。"):"独立假设下错误次数服从二项分布；完全相关时，多数票没有理论收益。",[["本次错误数",phase?bad+"/"+N:"待揭示"],["集成理论错误率",phase===2?fmtExt(err,6):"待揭示"]])}
  formulaExt(host,"独立多数投票的错误率",'<mrow><msub><mi>P</mi><mtext>err</mtext></msub><mo>=</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>&gt;</mo><mi>N</mi><mo>/</mo><mn>2</mn></mrow><mi>N</mi></munderover><mo>(</mo><mfrac linethickness="0"><mi>N</mi><mi>k</mi></mfrac><mo>)</mo><msup><mi>ε</mi><mi>k</mi></msup><msup><mrow><mo>(</mo><mn>1</mn><mo>−</mo><mi>ε</mi><mo>)</mo></mrow><mrow><mi>N</mi><mo>−</mo><mi>k</mi></mrow></msup></mrow>');draw();return ()=>steps.stop();
 }
@@ -31,8 +31,8 @@ function bootstrap(host,page){
  function reset(){stop();count=0;draw()}
  buttonExt(s.controls,"清空样本袋",reset);
  chooseExt(s.controls,"原课件轮次",[[0,"Round 1"],[1,"Round 2"],[2,"Round 3"]],selected,v=>{selected=v;bag=originalBags[v].slice();reset()});buttonExt(s.controls,"抽下一次",()=>{stop();if(count<10){count++;moved=true;draw();moved=false}});buttonExt(s.controls,"重新随机抽样",()=>{const rng=seededExt(++seed);bag=Array.from({length:10},()=>1+Math.floor(rng()*10));reset()});
- function draw(){let art=txtExt(310,19,"原始训练数据",'font-weight="700"');const freq=Array(10).fill(0);bag.slice(0,count).forEach(id=>freq[id-1]++);for(let i=0;i<10;i++){const x=42+i*58;art+=rectExt(x-20,32,40,40,freq[i]?"#dceee9":"#e7edf3",'rx="6"')+txtExt(x,57,String(i+1),'font-weight="700"')+txtExt(x,88,"×"+freq[i],'font-size="10"');if(freq[i])for(let k=0;k<freq[i];k++)art+=motionLineExt(x,73,42+bag.slice(0,count).map((v,j)=>v===i+1?j:-1).filter(v=>v>=0)[k]*58,140,C.green,k*50)}
- if(moved&&count)art+=movingPoint(42+(bag[count-1]-1)*58,73,42+(count-1)*58,144,C.green,{active:true,meaning:"bootstrap-draw",duration:400});art+=txtExt(310,128,"自助样本",'font-weight="700"');for(let j=0;j<10;j++){const x=42+j*58;art+=rectExt(x-20,144,40,40,j<count?"#0e8376":"#edf2f6",'rx="6" class="ext-reveal"')+txtExt(x,169,j<count?bag[j]:"?",'fill="'+(j<count?"white":"#9aabba")+'" font-weight="700"')}
+ function draw(){let art=txtExt(310,19,"原始训练数据",'font-weight="700"');const freq=Array(10).fill(0);bag.slice(0,count).forEach(id=>freq[id-1]++);for(let i=0;i<10;i++){const x=42+i*58;art+=rectExt(x-20,32,40,40,freq[i]?C.focusFill:"#e7edf3",'rx="6"')+txtExt(x,57,String(i+1),'font-weight="700"')+txtExt(x,88,"×"+freq[i],'font-size="10"');if(freq[i])for(let k=0;k<freq[i];k++)art+=motionLineExt(x,73,42+bag.slice(0,count).map((v,j)=>v===i+1?j:-1).filter(v=>v>=0)[k]*58,140,C.focus,k*50)}
+ if(moved&&count)art+=movingPoint(42+(bag[count-1]-1)*58,73,42+(count-1)*58,144,C.focus,{active:true,meaning:"bootstrap-draw",duration:400});art+=txtExt(310,128,"自助样本",'font-weight="700"');for(let j=0;j<10;j++){const x=42+j*58;art+=rectExt(x-20,144,40,40,j<count?C.focus:"#edf2f6",'rx="6" class="ext-reveal"')+txtExt(x,169,j<count?bag[j]:"?",'fill="'+(j<count?"white":"#9aabba")+'" font-weight="700"')}
  s.graphic.innerHTML=svgExt(art,"0 0 620 205","Bootstrap 抽样过程");s.graphic.append(tableExt(["轮次",...Array.from({length:10},(_,j)=>String(j+1))],originalBags.map((b,j)=>["原 "+(j+1),...b]),{active:selected}));
  feedbackExt(s,count===10?"抽样完成：同一对象可能重复出现，未被抽中的对象称为袋外样本。":"每次仍从原来的10个对象等概率抽取。",[["已抽取",count],["不同样本",freq.filter(Boolean).length],["未出现",freq.filter(x=>!x).length],["理论入袋概率",fmtExt(1-(.9)**10)]])}
  formulaExt(host,"至少被抽中一次",'<mrow><mi>P</mi><mo>=</mo><mn>1</mn><mo>−</mo><msup><mrow><mo>(</mo><mn>1</mn><mo>−</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><mo>)</mo></mrow><mi>n</mi></msup><mo>→</mo><mn>1</mn><mo>−</mo><mfrac><mn>1</mn><mi>e</mi></mfrac></mrow>');draw();return stop;
@@ -46,7 +46,7 @@ function stumpScene(host,page){
  rangeExt(s.controls,"测试点 x",.1,1,.1,x,v=>{x=v;draw()});rangeExt(s.controls,"参与投票的树数",0,10,1,round,v=>{round=v;draw()});rangeExt(s.controls,"自定义单树分割点",.05,.95,.05,cut,v=>{cut=v;round=0;draw()});chooseExt(s.controls,"左侧预测",[[1,"+1"],[-1,"−1"]],left,v=>{left=v;round=0;draw()});chooseExt(s.controls,"右侧预测",[[1,"+1"],[-1,"−1"]],right,v=>{right=v;round=0;draw()});
  function draw(){const models=round?stumps.slice(0,round):[[cut,left,right]],pred=v=>Math.sign(models.reduce((a,b)=>a+evalStump(v,b),0)),correct=sample.filter(([x,y])=>pred(x)===y).length,m=plotFrameExt({left:48,top:30,width:530,height:106,xMin:0,xMax:1.05,yMin:-.25,yMax:1.25,xlabel:"x",ylabel:"样本",grid:5});let art=m.s;
  for(let z=0;z<1.05;z+=.01)art+=rectExt(m.px(z),m.py(.75),m.width*.01/1.05,m.py(.25)-m.py(.75),pred(z)>0?"#d6eaf5":pred(z)<0?"#f5e2c9":"#ebedf0");
- sample.forEach(([v,y])=>art+=circleExt(m.px(v),m.py(.5),7,y===1?C.blue:C.orange,'stroke="white" stroke-width="1.7"'));art+=lineExt(m.px(x),m.py(0),m.px(x),m.py(1.1),C.green,'stroke-width="2.5"')+txtExt(m.px(x),20,"x="+fmtExt(x));if(!round)art+=lineExt(m.px(cut),m.py(-.2),m.px(cut),m.py(1.2),C.ink,'stroke-dasharray="4 3"');
+ sample.forEach(([v,y])=>art+=circleExt(m.px(v),m.py(.5),7,y===1?C.blue:C.orange,'stroke="white" stroke-width="1.7"'));art+=lineExt(m.px(x),m.py(0),m.px(x),m.py(1.1),C.focus,'stroke-width="2.5"')+txtExt(m.px(x),20,"x="+fmtExt(x));if(!round)art+=lineExt(m.px(cut),m.py(-.2),m.px(cut),m.py(1.2),C.ink,'stroke-dasharray="4 3"');
  s.graphic.innerHTML=svgExt(art,"0 0 620 185","树桩决策区间");const rows=models.map((v,j)=>[round?j+1:"自定义",fmtExt(v[0]),v[1],v[2],evalStump(x,v)]),scroll=E("div","ext-small-scroll");scroll.append(tableExt(["Round","Split","Left","Right","Vote"],rows));s.graphic.append(scroll);
  const votes=models.map(v=>evalStump(x,v)),sum=votes.reduce((a,b)=>a+b,0);feedbackExt(s,round?"每个树桩独立投票。原第116页的规则精确重算；平票显示0。":"单树只能分割一次；原样本最好的单阈值正确率为70%。",[["投票和",sum],["预测",Math.sign(sum)],["训练准确率",correct+"/10"]])}
  draw();
@@ -82,13 +82,13 @@ function originalBagLesson(host,page){
     art+=circleExt(m.px(x),m.py(j+.55),8,y===1?C.blue:C.orange,wrong?'stroke="#b54343" stroke-width="3"':'stroke="white" stroke-width="1.5"');
    }
   });
-  art+=lineExt(m.px(test),m.py(0),m.px(test),m.py(4),C.green,'stroke-width="2.5"')+txtExt(m.px(test),16,"查询 "+fmtExt(test),'font-weight="700"');
+  art+=lineExt(m.px(test),m.py(0),m.px(test),m.py(4),C.focus,'stroke-width="2.5"')+txtExt(m.px(test),16,"查询 "+fmtExt(test),'font-weight="700"');
   s.graphic.innerHTML=svgExt(art,"0 0 620 192","自助样本频次、原分割点与当前预测");
   const numbers=Array.from({length:10},(_,j)=>String(j+1));
   const shown=stumpBags.slice(first,last);
   visualTable(s.graphic,"原课件自助样本",tableExt(["轮次",...numbers],shown.map((values,j)=>[first+j+1,...values.map(value=>value.toFixed(1))]),{active:selected-first}));
   visualTable(s.graphic,"当前袋的标签与预测",tableExt(["列",...numbers],[["真实",...bag.map(label)],["预测",...bag.map(x=>evalStump(x,model))]]));
-  feedbackExt(s,"每个圆表示一次抽中，蓝色为 +1，橙色为 −1，红圈标出当前树桩错分的记录。虚线是原分割点，绿线是测试点。",
+  feedbackExt(s,"每个圆表示一次抽中，蓝色为 +1，橙色为 −1，红圈标出当前树桩错分的记录。虚线是原分割点，蓝线是测试点。",
    [["原分割点",fmtExt(split)],["袋内错分",errors+"/10"],["测试点预测",evalStump(test,model)]]);
  }
  draw();

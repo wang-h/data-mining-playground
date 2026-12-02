@@ -72,14 +72,18 @@ export function mountCodeEditor(root,page,variant=""){
   const open=id=>{cleanup();const sample=choices.find(v=>v.id===id)||choices.find(v=>v.id==="supplement")||choices[0];cleanup=mountEditorInstance(root,page,sample,choices,open)};
   open(variant);return ()=>cleanup();
 }
-function mountEditorInstance(root,page,sample,choices,onChoice){
+export function mountLectureCodeEditor(root,page,sample,lecture){
+  const choice=sample?{...sample,id:"supplement",label:"课堂实验 · "+sample.file}:null;
+  return mountEditorInstance(root,page,choice,choice?[choice]:[],()=>{},lecture);
+}
+function mountEditorInstance(root,page,sample,choices,onChoice,lecture=""){
   if(!root)return ()=>{};
   root.replaceChildren();
   if(!sample){
     const empty=document.createElement("div");empty.className="code-empty";empty.textContent="本页以概念或图解为主，暂未配置独立的 Python 示例。";
     root.append(empty);return ()=>root.replaceChildren();
   }
-  const storageKey="hint-code-draft-v1:"+page+(sample.id&&sample.id!=="supplement"?":"+sample.id:"");
+  const storageKey="hint-code-draft-v1:"+(lecture?lecture+":":"")+page+(sample.id&&sample.id!=="supplement"?":"+sample.id:"");
   let draft=sample.code;
   try{const value=localStorage.getItem(storageKey);if(value!==null)draft=value}catch{}
   let worker=null,workerUrl=null,timer=0,disposed=false;

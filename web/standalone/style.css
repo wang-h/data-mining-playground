@@ -943,3 +943,68 @@ a{color:var(--ui-accent);text-decoration:underline;text-underline-offset:3px}
 .learning-cycle{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:7px 12px;margin:10px 0}
 .learning-cycle b{padding:10px 8px;background:var(--ui-tint);border:1px solid var(--ui-border);border-radius:6px;text-align:center}
 .learning-cycle span{color:#52768a}
+
+/* Lecture 1 shares the workbench and uses bigger input/output diagrams for projection. */
+.lecture-switch{display:block;margin:-3px 0 9px;font-size:12px;font-weight:650;color:var(--ui-accent);text-decoration:none}
+.lecture-switch:hover{text-decoration:underline}
+.lecture-one-example{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:12px 15px;background:#f8fbff;border:1px solid #dce7f2;border-radius:6px;min-width:0}
+.lecture-one-example>:empty{display:none}
+.lecture-one-example>.ann-graphic{background:transparent;border:0;padding:0;min-width:0}
+.lecture-one-example>.ann-graphic>.ext-svg{max-height:260px}
+.lecture-one-example>.ann-steps{min-width:0}
+.lecture-one-example .ann-formulas .ext-formula{margin:0}
+.lecture-one-example .ext-formula-math{min-width:0}
+.lecture-one .lecture-one-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,148px),1fr));gap:9px}
+.lecture-one .lecture-one-tile{display:grid;align-content:start;justify-items:start;text-align:left;gap:5px;padding:13px 14px;min-width:0;min-height:74px;border:1px solid #d4e1ef;border-radius:5px;background:#fff;color:var(--ink)}
+.lecture-one .lecture-one-tile>b{font-size:19px;color:#174b8c}
+.lecture-one .lecture-one-tile>span{font-size:17px;line-height:1.45}
+.lecture-one .lecture-one-tile>small{font-size:13px;color:#45698d}
+.lecture-one .lecture-one-tile.current,.lecture-one .lecture-one-tile[aria-pressed="true"]{background:var(--ui-soft);border-color:var(--ui-focus);color:var(--ink)}
+.lecture-one .lecture-one-table{width:100%}
+.lecture-one .lecture-one-table td,.lecture-one .lecture-one-table th{padding:8px;font-size:15px;text-align:left}
+.lecture-one .lecture-one-cover{background:linear-gradient(115deg,#163b65,#1d5794);color:#fff;display:grid;grid-template-columns:1.55fr 1fr;gap:25px;border-radius:6px;padding:35px 38px;align-items:center}
+.lecture-one .lecture-one-cover h3{margin:7px 0;font-size:44px;letter-spacing:-.04em;line-height:1.15}
+.lecture-one .lecture-one-cover p{color:#d9eaff;margin:0 0 10px}
+.lecture-one .lecture-one-cover button{margin-top:15px;color:#174b8c;border-color:#fff}
+.lecture-one-cover-sequence{list-style:none;margin:0;padding:0}
+.lecture-one-cover-sequence li{display:grid;grid-template-columns:55px 1fr;gap:8px;border-top:1px solid #87abc9;padding:12px 0}
+.lecture-one-cover-sequence b{color:#dcecff;font-weight:700}
+.lecture-one-bars{display:grid;gap:12px}
+.lecture-one-bar{display:grid;grid-template-columns:minmax(112px,1fr) minmax(100px,2fr) 68px;align-items:center;gap:10px;font-size:15px}
+.lecture-one-bar strong{font-variant-numeric:tabular-nums;text-align:right;color:#174b8c}
+.lecture-one-bar-track{height:12px;border-radius:3px;background:#e2e9f2;overflow:hidden}
+.lecture-one-bar-track i{display:block;height:100%;background:var(--ui-accent)}
+.lecture-one-baskets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.lecture-one-basket{display:grid;gap:5px;min-width:0;padding:8px 10px;border:1px solid #d6e2ef;border-radius:5px;background:#fff}
+.lecture-one-basket.both{border-color:#6595c9;background:#edf6ff}
+.lecture-one-basket-head{display:flex;align-items:baseline;justify-content:space-between;gap:5px;flex-wrap:wrap}
+.lecture-one-basket-state{font-size:13px;color:#476681;font-weight:650}
+.lecture-one-basket.both .lecture-one-basket-state{color:var(--ui-accent)}
+.lecture-one .lecture-one-basket-picture{width:min(100%,155px);height:auto;margin:0 auto;border:0;background:none}
+.lecture-one-chips{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}
+.lecture-one-chips span{font-size:15px;padding:2px 6px;background:#edf1f6;border-radius:3px;white-space:nowrap}
+.lecture-one-chips .antecedent{background:var(--ui-soft);color:#174b8c;font-weight:700}
+.lecture-one-chips .consequent{background:#fff0db;color:#80521d;font-weight:700}
+.lecture-one .lecture-one-legend{color:#45698d;font-size:14px;text-align:center;margin:0}
+.lecture-one-writing{display:grid;gap:4px;font-size:14px;font-weight:650;color:#174b8c}
+.lecture-one-writing textarea{display:block;width:100%;min-width:0;font:inherit;font-weight:400;background:white;color:var(--ink);border:1px solid #bfd3e8;border-radius:3px;padding:6px;resize:vertical}
+.lecture-one-writing textarea:focus-visible{outline:2px solid var(--ui-focus);outline-offset:1px}
+.lecture-one-debate{display:grid;gap:6px}
+.lecture-one-quote{border-left:3px solid var(--ui-accent);padding-left:10px;margin:0 0 7px;font-size:17px;font-weight:700}
+@media(max-width:800px){
+ .lecture-one .lecture-one-cover{grid-template-columns:minmax(0,1fr)}
+ .lecture-one .lecture-one-cover{padding:19px;gap:12px}
+ .lecture-one .lecture-one-cover h3{font-size:32px}
+ .lecture-one-example{padding:8px}
+ .lecture-one-example>.ann-graphic>.ext-svg{max-height:none}
+ .lecture-one-baskets{gap:4px}
+ .lecture-one-basket{padding:4px}
+ .lecture-one-basket-state,.lecture-one-chips span{font-size:11px}
+ .lecture-one .lecture-one-tiles{grid-template-columns:minmax(0,1fr)}
+ .lecture-one .lecture-one-table td,.lecture-one .lecture-one-table th{padding:4px;font-size:13px}
+ .lecture-one .lecture-one-bar{grid-template-columns:91px minmax(30px,1fr) 50px;gap:5px;font-size:13px}
+}
+@media(max-width:380px){
+ .lecture-one-baskets{grid-template-columns:minmax(0,1fr)}
+ .lecture-one-basket{grid-template-columns:1fr minmax(60px,1fr) 1.2fr;align-items:center}
+}

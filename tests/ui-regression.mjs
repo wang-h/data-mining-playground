@@ -14,6 +14,23 @@ async function selectValue(page,label,value){
 }
 async function jump(page,n){await selectValue(page,"跳转页码",String(n));await page.waitForFunction(n=>location.hash==="#p"+n&&!!document.querySelector(".course-source[data-source-page=\""+n+"\"]"),n)}
 
+async function checkSlideGeometry(page,width){
+  const info=await page.evaluate(()=>{
+    const st=document.querySelector(".slidewrap"),sl=document.querySelector(".slide"),lab=document.querySelector(".experiment"),body=document.querySelector(".lab-body:not([hidden])"),d=document.querySelector(".dock");
+    const r=x=>{const t=x.getBoundingClientRect();return {x:t.x,y:t.y,width:t.width,height:t.height,right:t.right,bottom:t.bottom}};
+    return {stage:r(st),slide:r(sl),lab:r(lab),body:r(body),dock:r(d),viewport:innerWidth,docWidth:document.documentElement.scrollWidth}
+  });
+  assert(info.stage.width>0&&info.stage.height>0,"empty stage");
+  assert(info.slide.width>0&&info.slide.height>0,"empty slide");
+  assert(info.docWidth<=info.viewport+2,"document horizontal overflow");
+  if(width>800){
+    assert(info.slide.x>=info.stage.x-2&&info.slide.right<=info.stage.right+2,"slide horizontal overflow");
+    assert(info.slide.y>=info.stage.y-2&&info.slide.bottom<=info.stage.bottom+2,"slide vertical overflow");
+    assert(info.body.y>=info.lab.y-2&&info.body.bottom<=info.lab.bottom+3,"experiment vertical overflow");
+    assert(info.body.x>=info.lab.x-2&&info.body.right<=info.lab.right+3,"experiment horizontal overflow");
+  }
+}
+
 const root=process.cwd();
 const server=createServer(async(req,res)=>{
   try{
@@ -41,20 +58,7 @@ for(const version of ["static","react"]){
         await jump(page,n);
         await page.waitForFunction(n=>location.hash==="#p"+n&&document.querySelector(".lab-body:not([hidden])")?.children.length>0,n);
         await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(r)))));
-        const info=await page.evaluate(()=>{
-          const st=document.querySelector(".slidewrap"),sl=document.querySelector(".slide"),lab=document.querySelector(".experiment"),body=document.querySelector(".lab-body:not([hidden])"),d=document.querySelector(".dock");
-          const r=x=>{const t=x.getBoundingClientRect();return {x:t.x,y:t.y,width:t.width,height:t.height,right:t.right,bottom:t.bottom}};
-          return {stage:r(st),slide:r(sl),lab:r(lab),body:r(body),dock:r(d),viewport:innerWidth,docWidth:document.documentElement.scrollWidth}
-        });
-        assert(info.stage.width>0&&info.stage.height>0,"empty stage");
-        assert(info.slide.width>0&&info.slide.height>0,"empty slide");
-        assert(info.docWidth<=info.viewport+2,"document horizontal overflow");
-        if(size.width>800){
-          assert(info.slide.x>=info.stage.x-2&&info.slide.right<=info.stage.right+2,"slide horizontal overflow");
-          assert(info.slide.y>=info.stage.y-2&&info.slide.bottom<=info.stage.bottom+2,"slide vertical overflow");
-          assert(info.body.y>=info.lab.y-2&&info.body.bottom<=info.lab.bottom+3,"experiment vertical overflow");
-          assert(info.body.x>=info.lab.x-2&&info.body.right<=info.lab.right+3,"experiment horizontal overflow");
-        }
+        await checkSlideGeometry(page,size.width);
         assert(await page.locator(".course-source.integrated-lesson:not([hidden])").getAttribute("data-source-page")===String(n),"integrated lecture missing");
         assert(await page.locator(".experiment > .lab-body").count()===1,"separate lesson bodies remain");
         if(n>=30){assert(await page.locator(".ann-studio[data-studio-page=\""+n+"\"]").count()===1,"ANN studio not rendered");assert(await page.locator(".ext-knowledge,.ext-original-text,.chapter-source-scroll").count()===0,"raw PPT column remains");assert(await page.locator(".ann-graphic").count()===1,"missing ANN visual narrative");}if(n>30){assert(await page.locator(".extended-lesson[data-status=interactive]").count()===1,"extended page is not interactive");assert(await page.locator(".ext-graphic").count()===1,"missing visual scene");assert(await page.locator(".ext-controls button,.ext-controls input").count()>0,"missing teaching controls");assert(await page.locator(".chapter-preview").count()===0,"placeholder still present");}
@@ -315,6 +319,107 @@ try{
   await chapterPage.waitForFunction(()=>document.querySelector("#experiment")?.dataset.renderedPage==="88");
   assert(await chapterPage.locator(".extended-lesson[data-status=interactive]").count()===1,"direct branch publication missing full course");
 }catch(e){failures.push("chapter routing: "+e.message)}finally{await chapterPage.close()}
+
+let introChecks=0;
+for(const version of ["static","react"]){
+  const rootUrl="http://127.0.0.1:4179/"+(version==="react"?"dist/":"");
+  const url=rootUrl+"lecture-1/";
+  for(const size of [{width:1440,height:900},{width:1280,height:720},{width:390,height:844}]){
+    const page=await browser.newPage({viewport:size});
+    const errors=[];
+    page.on("pageerror",err=>errors.push(err.message));
+    try{
+      assert.equal((await page.goto(url)).status(),200);
+      await page.locator(".lecture-one[data-source-page='1']").waitFor();
+      assert.equal(await page.locator(".page-total").innerText(),"/ 28");
+      for(let n=1;n<=28;n++){
+        await jump(page,n);
+        await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+        await checkSlideGeometry(page,size.width);
+        assert.equal(await page.locator(".lecture-one[data-source-page='"+n+"'] .lecture-one-example > .ann-graphic").count(),1);
+        if(captureScreenshots&&size.width===1440){
+          await page.screenshot({path:"test-results/"+version+"-lecture-1-"+String(n).padStart(2,"0")+".png"});
+        }
+        introChecks++;
+      }
+
+      if(size.width===1440){
+        assert.equal((await page.goto(url+"chapters/tasks/")).status(),200);
+        await page.locator(".lecture-one[data-source-page='12']").waitFor();
+        assert(page.url().endsWith("/chapters/tasks/#p12"),"Lecture 1 chapter default page is incorrect");
+
+        await jump(page,13);
+        await page.getByRole("button",{name:"分配样本",exact:true}).click();
+        assert((await page.locator(".ann-feedback").innerText()).includes("最近的中心"));
+        await page.getByRole("button",{name:"更新中心",exact:true}).click();
+        assert((await page.locator(".ext-facts").innerText()).includes("3.4, 6.2"));
+        await page.getByRole("button",{name:"分配样本",exact:true}).click();
+        await page.getByRole("button",{name:"更新中心",exact:true}).click();
+        assert((await page.locator(".ext-facts").innerText()).includes("2.75, 7.25"));
+
+        await jump(page,16);
+        const example=page.locator(".lecture-one-example");
+        assert.equal(await example.locator(".lecture-one-basket-picture").count(),3);
+        assert.equal(await example.locator(".lecture-one-basket.both").count(),2);
+        assert((await example.locator(".ext-facts").innerText()).includes("2/3"));
+        assert(await example.locator(".ext-formula-math").evaluate(el=>el.scrollWidth<=el.clientWidth+2),"basket formula is clipped");
+        await example.getByRole("group",{name:"观察商品"}).getByRole("button",{name:"苹果",exact:true}).click();
+        assert.equal(await example.locator(".lecture-one-basket.both").count(),0);
+        assert((await example.locator(".ext-facts").innerText()).includes("0/3"));
+        assert((await example.locator(".ext-formula-label").innerText()).includes("面包 → 苹果"));
+
+        await jump(page,17);
+        const threshold=page.getByRole("slider",{name:"异常阈值（℃）",exact:true});
+        assert((await page.locator(".ext-facts").innerText()).includes("观测序号\n6"));
+        await threshold.press("End");
+        assert((await page.locator(".ext-facts").innerText()).includes("观测序号\n无"));
+
+        await jump(page,19);
+        await page.getByRole("button",{name:"分类",exact:true}).click();
+        assert(!(await page.locator(".ann-feedback").innerText()).includes("判断正确"));
+        await page.getByRole("button",{name:"核对判断",exact:true}).click();
+        assert((await page.locator(".ann-feedback").innerText()).includes("判断正确"));
+
+        await jump(page,22);
+        assert((await page.locator(".ext-facts").innerText()).includes("准确率\n95%"));
+        assert((await page.locator(".ext-facts").innerText()).includes("故障召回率\n0%"));
+        await page.getByRole("slider",{name:"发现的故障",exact:true}).press("End");
+        assert((await page.locator(".ext-facts").innerText()).includes("故障召回率\n100%"));
+        await page.getByRole("button",{name:"恢复原例：全判正常",exact:true}).click();
+        assert((await page.locator(".ext-facts").innerText()).includes("漏报\n5"));
+
+        await page.locator('.lesson-tools button[title="投影模式 (F)"]').click();
+        await page.waitForFunction(()=>document.fullscreenElement===document.querySelector(".workspace"));
+        await jump(page,15);
+        const metrics=await page.locator(".ext-facts").innerText();
+        assert(metrics.includes("3.6 件")&&metrics.includes("7.6 件"),"regression baseline must use matching dates");
+        await page.evaluate(()=>localStorage.setItem("hint-code-draft-v1:15","# Old lecture draft"));
+        await page.getByRole("button",{name:"< > Python 代码 ↗",exact:true}).click();
+        const editor=page.getByRole("textbox",{name:"Python 代码编辑器",exact:true});
+        const source=await editor.inputValue();
+        assert(source.includes("sales = [40,46,43,55,50,62]"),"wrong lecture or original sales missing");
+        await editor.fill(source+"\n# Lecture 1 draft\n");
+        assert((await page.locator(".editor-paint").textContent()).includes("Lecture 1 draft"));
+        assert.equal(await page.evaluate(()=>localStorage.getItem("hint-code-draft-v1:15")),"# Old lecture draft");
+        assert.equal(await page.evaluate(()=>document.fullscreenElement===document.querySelector(".workspace")),true);
+        await page.getByRole("button",{name:"恢复原始代码",exact:true}).click();
+        assert.equal(await editor.inputValue(),source);
+        await page.evaluate(()=>document.exitFullscreen());
+        await page.locator(".lecture-switch").click();
+        await page.locator(".course-source[data-source-page='1']:not(.lecture-one)").waitFor();
+        assert.equal(await page.locator(".page-total").innerText(),"/ 152");
+        await page.locator(".lecture-switch").click();
+        await page.locator(".lecture-one[data-source-page='1']").waitFor();
+        assert(page.url().startsWith(url),"lecture switch must retain the hosting prefix");
+      }
+    }catch(err){failures.push(version+" Lecture 1 "+size.width+"x"+size.height+" "+page.url()+": "+err.message)}
+    finally{
+      if(errors.length)failures.push(version+" Lecture 1 browser errors: "+errors.join("; "));
+      await page.close();
+    }
+  }
+}
+console.log("Lecture 1 layout checks completed:",introChecks,"/ 168");
 
 }finally{await browser.close();server.close()}
 console.log("Layout checks completed:",checks,"/ 912");

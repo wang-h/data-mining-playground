@@ -3,6 +3,7 @@ import {createServer} from "node:http";
 import {readFile,mkdir,stat} from "node:fs/promises";
 import {resolve,extname} from "node:path";
 import assert from "node:assert/strict";
+import {clusterChapters,clusterPages} from "../web/src/lecture-4/plan.js";
 async function selectValue(page,label,value){
   const combo=page.getByRole("combobox",{name:label,exact:true});
   await combo.click();
@@ -405,10 +406,10 @@ for(const version of ["static","react"]){
         await page.getByRole("button",{name:"恢复原始代码",exact:true}).click();
         assert.equal(await editor.inputValue(),source);
         await page.evaluate(()=>document.exitFullscreen());
-        await page.locator(".lecture-switch").click();
+        await page.getByRole("link",{name:/Lecture 3\.3/}).click();
         await page.locator(".course-source[data-source-page='1']:not(.lecture-one)").waitFor();
         assert.equal(await page.locator(".page-total").innerText(),"/ 152");
-        await page.locator(".lecture-switch").click();
+        await page.getByRole("link",{name:/Lecture 1 · 数据挖掘导论/}).click();
         await page.locator(".lecture-one[data-source-page='1']").waitFor();
         assert(page.url().startsWith(url),"lecture switch must retain the hosting prefix");
       }
@@ -420,6 +421,349 @@ for(const version of ["static","react"]){
   }
 }
 console.log("Lecture 1 layout checks completed:",introChecks,"/ 168");
+
+
+let secondChecks=0;
+for(const version of ["static","react"]){
+  const rootUrl="http://127.0.0.1:4179/"+(version==="react"?"dist/":"");
+  const url=rootUrl+"lecture-2/";
+  for(const size of [{width:1440,height:900},{width:1280,height:720},{width:390,height:844}]){
+    const page=await browser.newPage({viewport:size});
+    const errors=[];
+    page.on("pageerror",err=>errors.push(err.message));
+    const ready=n=>page.waitForFunction(n=>document.querySelector("#experiment")?.dataset.renderedPage===String(n),n);
+    const open=async n=>{await page.evaluate(n=>{location.hash="#p"+n},n);await ready(n);};
+    const feedback=()=>page.locator(".lecture-two .ann-feedback").innerText();
+    const clickButton=name=>page.getByRole("button",{name,exact:true}).click();
+    try{
+      assert.equal((await page.goto(url)).status(),200);
+      await ready(1);
+      assert.equal(await page.locator(".page-total").innerText(),"/ 107");
+      for(let n=1;n<=107;n++){
+        if(n>1)await open(n);
+        await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+        await checkSlideGeometry(page,size.width);
+        assert.equal(await page.locator(".lecture-two[data-source-page='"+n+"'] .lecture-one-example > .ann-graphic").count(),1);
+        if(captureScreenshots&&size.width===1440){
+          await page.screenshot({path:"test-results/"+version+"-lecture-2-"+String(n).padStart(3,"0")+".png"});
+        }
+        secondChecks++;
+      }
+
+      if(size.width===1440){
+        assert.equal((await page.goto(url+"chapters/quality/")).status(),200);
+        await ready(38);
+        assert(page.url().endsWith("/chapters/quality/#p38"),"Lecture 2 lower section deep link is incorrect");
+        assert.equal((await page.goto(url+"chapters/derivations/")).status(),200);
+        await ready(98);
+
+        await jump(page,11);
+        assert.equal(await page.locator(".lecture-two .lecture-one-basket-picture").count(),2);
+        assert((await feedback()).includes("0.333"));
+        await page.locator(".lecture-two-set").first().getByRole("button",{name:"苹果",exact:true}).click();
+        assert((await feedback()).includes("0.667"));
+        assert.equal(await page.locator(".lecture-two-overlap").count(),4);
+        await open(15);
+        assert((await feedback()).includes("0.7"));
+        await open(34);
+        assert((await feedback()).includes("0.1625"));
+
+        await open(41);
+        assert((await feedback()).includes("15 分钟"));
+        await clickButton("把缺失填成 0");
+        assert((await feedback()).includes("10 分钟"));
+        await open(47);
+        assert.match(await feedback(),/正面\s+16/);
+        assert.match(await feedback(),/负面\s+4/);
+        await open(51);
+        assert((await feedback()).includes("超出"));
+        assert((await page.locator(".ext-formula-math").innerText()).includes("1.5"));
+        await open(59);
+        assert.equal(await page.locator(".lecture-two .ann-graphic svg circle").count(),150);
+
+        await page.locator('.lesson-tools button[title="投影模式 (F)"]').click();
+        await page.waitForFunction(()=>document.fullscreenElement===document.querySelector(".workspace"));
+        await jump(page,69);
+        assert((await page.locator(".lecture-two .ann-graphic").innerText()).includes("(79, 79)"));
+        await open(74);
+        assert.match(await feedback(),/总平方重建误差\s+8/);
+        await page.getByRole("checkbox",{name:"同时保留第二个成分",exact:true}).check();
+        assert.match(await feedback(),/总平方重建误差\s+0/);
+        await open(79);
+        assert.match(await feedback(),/拟合均值\s+20/);
+        await clickButton("混入测试集");
+        assert.match(await feedback(),/拟合均值\s+346.7/);
+        await open(91);
+        assert((await feedback()).includes("2.236 / 2"));
+        await open(102);
+        assert((await feedback()).includes("98.78%"));
+        await clickButton("沿两次差异");
+        assert.match(await feedback(),/当前方向方差\s+2.667/);
+        await page.getByRole("button",{name:"< > Python 代码 ↗",exact:true}).click();
+        const editor=page.getByRole("textbox",{name:"Python 代码编辑器",exact:true});
+        const source=await editor.inputValue();
+        assert(source.includes("vectors =")&&source.includes("variance"));
+        await editor.fill(source+"\n# Lecture 2 draft\n");
+        assert((await page.locator(".editor-paint").textContent()).includes("Lecture 2 draft"));
+        await page.getByRole("button",{name:"恢复原始代码",exact:true}).click();
+        assert.equal(await editor.inputValue(),source);
+        assert.equal(await page.evaluate(()=>document.fullscreenElement===document.querySelector(".workspace")),true);
+        await open(107);
+        assert((await feedback()).includes("96.15%"));
+        await page.evaluate(()=>document.exitFullscreen());
+        await page.getByRole("link",{name:/Lecture 1 · 数据挖掘导论/}).click();
+        await page.locator(".lecture-one[data-source-page='1']").waitFor();
+        await page.getByRole("link",{name:/Lecture 2 · 认识数据与预处理/}).click();
+        await page.locator(".lecture-two[data-source-page='1']").waitFor();
+      }
+    }catch(err){failures.push(version+" Lecture 2 "+size.width+"x"+size.height+" "+page.url()+": "+err.message)}
+    finally{
+      if(errors.length)failures.push(version+" Lecture 2 browser errors: "+errors.join("; "));
+      await page.close();
+    }
+  }
+}
+console.log("Lecture 2 layout checks completed:",secondChecks,"/ 642");
+
+
+let classificationChecks=0;
+for(const version of ["static","react"]){
+  const rootUrl="http://127.0.0.1:4179/"+(version==="react"?"dist/":"");
+  for(const [part,count,chapter,start] of [[1,57,"thresholds",35],[2,33,"pruning",26]]){
+    const url=rootUrl+"lecture-3-"+part+"/";
+    for(const size of [{width:1440,height:900},{width:1280,height:720},{width:390,height:844}]){
+      const page=await browser.newPage({viewport:size});
+      const errors=[];
+      page.on("pageerror",err=>errors.push(err.message));
+      const ready=n=>page.waitForFunction(n=>document.querySelector("#experiment")?.dataset.renderedPage===String(n),n);
+      const open=async n=>{await page.evaluate(n=>{location.hash="#p"+n},n);await ready(n);};
+      const facts=()=>page.locator(".lecture-three .ext-facts").innerText();
+      const button=name=>page.getByRole("button",{name,exact:true}).click();
+      try{
+        assert.equal((await page.goto(url)).status(),200);
+        await ready(1);
+        assert.equal(await page.locator(".page-total").innerText(),"/ "+count);
+        assert.equal(await page.locator(".lecture-switch").filter({hasText:/Lecture 3\.3 · 其他分类器/}).count(),1);
+        for(let n=1;n<=count;n++){
+          if(n>1)await open(n);
+          await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+          await checkSlideGeometry(page,size.width);
+          assert.equal(await page.locator(".lecture-three[data-source-page='"+n+"'] .lecture-one-example > .ann-graphic").count(),1);
+          if(captureScreenshots&&size.width===1440){
+            await page.screenshot({path:"test-results/"+version+"-lecture-3-"+part+"-"+String(n).padStart(2,"0")+".png"});
+          }
+          classificationChecks++;
+        }
+
+        if(size.width===1440){
+          assert.equal((await page.goto(url+"chapters/"+chapter+"/")).status(),200);
+          await ready(start);
+          assert(page.url().endsWith("/chapters/"+chapter+"/#p"+start));
+          if(part===1){
+            await jump(page,10);
+            assert.match(await facts(),/待展开/);
+            await button("展开当前路径");
+            assert.match(await facts(),/预测\s+未违约/);
+            assert.match(await facts(),/访问的测试结点\s+2/);
+            await open(14);
+            await button("有房");
+            assert.match(await facts(),/未违约\s+3/);
+            assert.match(await facts(),/违约\s+0/);
+            await open(34);
+            assert.match(await facts(),/加权子结点\s+0.1625/);
+            await open(41);
+            assert.match(await facts(),/97.5 千/);
+            assert.match(await facts(),/加权基尼\s+0.3/);
+            await page.getByRole("slider",{name:"候选阈值序号",exact:true}).press("ArrowLeft");
+            assert.match(await facts(),/92.5 千/);
+            await open(47);
+            await button("运动／其余");
+            assert.match(await facts(),/增益率\s+0.628/);
+          }else{
+            await jump(page,8);
+            const slider=page.getByRole("slider",{name:"分裂结点数",exact:true});
+            await slider.press("End");
+            assert.match(await facts(),/训练误差\s+11.48%/);
+            assert.match(await facts(),/测试误差\s+21.36%/);
+            await open(15);
+            assert.match(await facts(),/至少一人达标\s+93.99%/);
+            await open(22);
+            assert.match(await facts(),/当前选择\s+树乙/);
+            await page.getByRole("slider",{name:"每叶相对代价 Ω",exact:true}).press("Home");
+            assert.match(await facts(),/当前选择\s+树甲/);
+            await open(25);
+            assert.match(await facts(),/不拆分\s+3.521/);
+            assert.match(await facts(),/拆分\s+4.098/);
+            await open(28);
+            assert.match(await facts(),/当前准则建议\s+剪枝/);
+          }
+          await page.locator('.lesson-tools button[title="投影模式 (F)"]').click();
+          await page.waitForFunction(()=>document.fullscreenElement===document.querySelector(".workspace"));
+          await jump(page,part===1?41:15);
+          await page.getByRole("button",{name:"< > Python 代码 ↗",exact:true}).click();
+          const editor=page.getByRole("textbox",{name:"Python 代码编辑器",exact:true});
+          const source=await editor.inputValue();
+          assert(source.includes(part===1?"weighted":"comb"));
+          await editor.fill(source+"\n# Chapter 3 draft\n");
+          assert((await page.locator(".editor-paint").textContent()).includes("Chapter 3 draft"));
+          await page.getByRole("button",{name:"恢复原始代码",exact:true}).click();
+          assert.equal(await editor.inputValue(),source);
+          assert(await page.evaluate(()=>document.fullscreenElement===document.querySelector(".workspace")));
+          await page.evaluate(()=>document.exitFullscreen());
+          await page.getByRole("link",{name:/Lecture 3\.3 · 其他分类器/}).click();
+          await page.locator(".course-source[data-source-page='1']:not(.lecture-three)").waitFor();
+          assert.equal(await page.locator(".page-total").innerText(),"/ 152");
+        }
+      }catch(err){failures.push(version+" Lecture 3."+part+" "+size.width+"x"+size.height+" "+page.url()+": "+err.message)}
+      finally{
+        if(errors.length)failures.push(version+" Lecture 3."+part+" browser errors: "+errors.join("; "));
+        await page.close();
+      }
+    }
+  }
+}
+console.log("Lectures 3.1 and 3.2 layout checks completed:",classificationChecks,"/ 540");
+
+let clusterChecks=0;
+for(const version of ["static","react"]){
+  const rootUrl="http://127.0.0.1:4179/"+(version==="react"?"dist/":"");
+  const url=rootUrl+"lecture-4/";
+  for(const size of [{width:1440,height:900},{width:1280,height:720},{width:390,height:844}]){
+    const page=await browser.newPage({viewport:size});
+    const errors=[];
+    page.on("pageerror",err=>errors.push(err.message));
+    const ready=n=>page.waitForFunction(n=>document.querySelector("#experiment")?.dataset.renderedPage===String(n),n);
+    const open=async n=>{await page.evaluate(n=>{location.hash="#p"+n;},n);await ready(n);};
+    const example=page.locator(".lecture-four .lecture-one-example");
+    const facts=()=>example.locator(".ext-facts").innerText();
+    const feedback=()=>example.locator(".ext-feedback-text").innerText();
+    const button=name=>example.getByRole("button",{name,exact:true}).click();
+    try{
+      assert.equal((await page.goto(url)).status(),200);
+      await ready(1);
+      assert.equal(await page.locator(".page-total").innerText(),"/ 102");
+      for(let n=1;n<=clusterPages.length;n++){
+        if(n>1)await open(n);
+        await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+        await checkSlideGeometry(page,size.width);
+        const topic=page.locator(".lecture-four[data-source-page='"+n+"']");
+        assert.equal(await topic.locator(".lecture-one-example > .ann-graphic > *").count()>0,true,"case board missing on "+n);
+        assert.equal(await topic.locator(".ext-original-text,.chapter-source-scroll").count(),0);
+        if(captureScreenshots&&size.width===1440){
+          await page.screenshot({path:"test-results/"+version+"-lecture-4-"+String(n).padStart(3,"0")+".png"});
+        }
+        clusterChecks++;
+      }
+
+      if(size.width===1440){
+        for(const {slug,start} of clusterChapters){
+          assert.equal((await page.goto(url+"chapters/"+slug+"/")).status(),200);
+          await ready(start);
+          assert(page.url().endsWith("/chapters/"+slug+"/#p"+start));
+        }
+
+        await open(6);
+        assert.equal(await example.locator("tbody tr").count(),6);
+        await button("日用品");
+        assert.match(await facts(),/C、F/);
+        await open(21);
+        assert.equal(await example.locator(".cluster-center-moving").count(),0);
+        await button("下一步 →");
+        const assigned=Number((await facts()).match(/SSE\s+([\d.]+)/)[1]);
+        await button("下一步 →");
+        assert(Number((await facts()).match(/SSE\s+([\d.]+)/)[1])<assigned);
+        assert(await example.locator(".cluster-center-moving").count()>0);
+        await button("上一步");
+        assert.equal(await example.locator(".cluster-center-moving").count(),0);
+        await open(24);
+        assert.match(await facts(),/在第几轮停止\s+8/);
+        await button("变动不超过 1%");
+        assert.match(await facts(),/在第几轮停止\s+6/);
+        await open(29);
+        const high=Number((await facts()).match(/SSE\s+([\d.]+)/)[1]);
+        await button("三个区域各一个");
+        assert(Number((await facts()).match(/SSE\s+([\d.]+)/)[1])<high);
+        await open(30);
+        assert.match(await facts(),/近似概率\s+0.0003629/);
+        await open(35);
+        await button("下一步 →");
+        assert.match(await facts(),/已选中心\s+1/);
+        await open(46);
+        assert.match(await facts(),/当前簇数\s+11/);
+        assert.equal(await example.locator(".cluster-point-changing").count(),0);
+        await button("上一步");
+        assert.match(await facts(),/当前簇数\s+10/);
+        await button("下一步 →");
+        assert(await example.locator(".cluster-point-changing").count()>0);
+
+        await open(68);
+        assert.equal(await example.locator("tbody tr").count(),6);
+        assert.equal(await example.locator("td.cluster-matrix-hl").last().innerText(),"0.11");
+        await button("下一步 →");
+        assert.equal(await example.locator("tbody tr").count(),5);
+        await open(71);
+        assert.match(await feedback(),/同高平局/);
+        await open(79);
+        assert.match(await feedback(),/高度 0.39/);
+        await open(83);
+        assert.match(await feedback(),/高度 0.28/);
+        await open(86);
+        assert.equal(await example.locator(".cluster-panel svg").count(),4);
+
+        await open(92);
+        const pointPicker=example.getByRole("combobox",{name:"观察点",exact:true});
+        assert.match(await feedback(),/A 是核心点/);
+        await pointPicker.selectOption("1");
+        assert.match(await feedback(),/B 是边界点/);
+        await pointPicker.selectOption("2");
+        assert.match(await feedback(),/C 是噪声点/);
+        await open(94);
+        await button("下一步 →");
+        assert.match(await facts(),/核心点\s+\d+/);
+        await button("下一步 →");
+        assert(await example.locator(".motion-edge").count()>0);
+        await open(97);
+        assert.match(await facts(),/噪声点\s+0/);
+        await button("ε = 9.75");
+        assert.match(await facts(),/噪声点\s+10/);
+        await open(100);
+        assert.equal(await example.locator(".cluster-panel svg").count(),4);
+        await open(101);
+        const initial=await facts();
+        await button("三分之一标签重编码");
+        const replaced=await facts();
+        assert.equal(initial.split("加权标签熵")[0],replaced.split("加权标签熵")[0]);
+        assert.notEqual(initial,replaced);
+
+        await page.locator('.lesson-tools button[title="投影模式 (F)"]').click();
+        await page.waitForFunction(()=>document.fullscreenElement===document.querySelector(".workspace"));
+        await jump(page,94);
+        await button("下一步 →");
+        assert.match(await facts(),/核心点\s+\d+/);
+        await page.getByRole("button",{name:"< > Python 代码 ↗",exact:true}).click();
+        const editor=page.getByRole("textbox",{name:"Python 代码编辑器",exact:true});
+        const original=await editor.inputValue();
+        assert(original.includes("min_pts"));
+        await editor.fill(original+"\n# Lecture 4 draft\n");
+        assert((await page.locator(".editor-paint").textContent()).includes("Lecture 4 draft"));
+        await page.getByRole("button",{name:"恢复原始代码",exact:true}).click();
+        assert.equal(await editor.inputValue(),original);
+        assert(await page.evaluate(()=>document.fullscreenElement===document.querySelector(".workspace")));
+        await page.evaluate(()=>document.exitFullscreen());
+
+        await page.getByRole("link",{name:/Lecture 1 · 数据挖掘导论/}).click();
+        await page.locator(".lecture-one[data-source-page='1']").waitFor();
+        await page.getByRole("link",{name:/Lecture 4 · 聚类/}).click();
+        await ready(1);
+      }
+    }catch(err){failures.push(version+" Lecture 4 "+size.width+"x"+size.height+" "+page.url()+": "+err.message);}
+    finally{
+      if(errors.length)failures.push(version+" Lecture 4 browser errors: "+errors.join("; "));
+      await page.close();
+    }
+  }
+}
+console.log("Lecture 4 layout checks completed:",clusterChecks,"/ 612");
 
 }finally{await browser.close();server.close()}
 console.log("Layout checks completed:",checks,"/ 912");

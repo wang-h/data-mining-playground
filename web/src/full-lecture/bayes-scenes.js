@@ -1,5 +1,6 @@
 import {E,stageExt,rangeExt,chooseExt,buttonExt,checkboxExt,stepsExt,svgExt,txtExt,lineExt,circleExt,rectExt,motionLineExt,plotFrameExt,curveExt,tableExt,feedbackExt,fmtExt,formulaExt,seededExt,mathExt as M,paletteExt as C,note,visualTable,sectionIntro} from "./chapter-studio-core.js";
-export const loanData=[[1,"Yes","Single",125,"No"],[2,"No","Married",100,"No"],[3,"No","Single",70,"No"],[4,"Yes","Married",120,"No"],[5,"No","Divorced",95,"Yes"],[6,"No","Married",60,"No"],[7,"Yes","Divorced",220,"No"],[8,"No","Single",85,"Yes"],[9,"No","Married",75,"No"],[10,"No","Single",90,"Yes"]];
+import {loanData} from "../loan-data.js";
+export {loanData};
 function gauss(x,mean,varn){return Math.exp(-((x-mean)**2)/(2*varn))/Math.sqrt(2*Math.PI*varn)}
 function stats(rows){const a=rows.map(v=>v[3]),mu=a.reduce((s,v)=>s+v,0)/a.length;return [mu,Math.max(1e-6,a.reduce((s,v)=>s+(v-mu)**2,0)/Math.max(1,a.length-1))]}
 function bayesFormula(host,page){

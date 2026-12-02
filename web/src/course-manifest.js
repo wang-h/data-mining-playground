@@ -2,6 +2,10 @@
 import {P as legacyPages} from "./content.js";
 import {extendedPages} from "./full-lecture/page-plan.js";
 import {introPages,introChapters} from "./lecture-1/plan.js";
+import {secondPages,secondChapters} from "./lecture-2/plan.js";
+import {treePages,treeChapters} from "./lecture-3-1/plan.js";
+import {fitPages,fitChapters} from "./lecture-3-2/plan.js";
+import {clusterPages,clusterChapters} from "./lecture-4/plan.js";
 const classifierChapters=[
   {
     "slug": "intro",
@@ -53,13 +57,26 @@ const classifierChapters=[
   }
 ];
 const entryPath=location.pathname.replace(/chapters\/[^/]+(?:\/index\.html)?\/?$/,"").replace(/index\.html$/,"").replace(/\/?$/,"/");
-const isIntro=entryPath.endsWith("/lecture-1/");
-const siteRoot=isIntro?entryPath.slice(0,-"lecture-1/".length):entryPath;
-export const LECTURE=isIntro
- ? {number:"1",title:"数据挖掘导论",otherTitle:"Lecture 3.3 · 其他分类器",otherHref:siteRoot}
- : {number:"3.3",title:"其他分类器",otherTitle:"Lecture 1 · 数据挖掘导论",otherHref:siteRoot+"lecture-1/"};
-export const P=isIntro?introPages:[...legacyPages,...extendedPages];
-export const CHAPTERS=isIntro?introChapters:classifierChapters;
+const slug=entryPath.match(/\/(lecture-(?:[124]|3-[12]))\/$/)?.[1]||"";
+const siteRoot=slug?entryPath.slice(0,-(slug.length+1)):entryPath;
+const lectures=[
+  {slug:"lecture-1",number:"1",title:"数据挖掘导论",pages:introPages,chapters:introChapters,load:()=>import("./lecture-1/render.js")},
+  {slug:"lecture-2",number:"2",title:"认识数据与预处理",pages:secondPages,chapters:secondChapters,load:()=>import("./lecture-2/render.js")},
+  {slug:"lecture-3-1",number:"3.1",title:"分类与决策树",pages:treePages,chapters:treeChapters,load:()=>import("./lecture-3-1/render.js")},
+  {slug:"lecture-3-2",number:"3.2",title:"过拟合",pages:fitPages,chapters:fitChapters,load:()=>import("./lecture-3-2/render.js")},
+  {slug:"",number:"3.3",title:"其他分类器",pages:[...legacyPages,...extendedPages],chapters:classifierChapters},
+  {slug:"lecture-4",number:"4",title:"聚类",pages:clusterPages,chapters:clusterChapters,load:()=>import("./lecture-4/render.js")}
+];
+const current=lectures.find(lecture=>lecture.slug===slug);
+export const LECTURE={
+  number:current.number,
+  links:lectures.filter(lecture=>lecture!==current).map(lecture=>({
+    title:`Lecture ${lecture.number} · ${lecture.title}`,
+    href:siteRoot+(lecture.slug?lecture.slug+"/":"")
+  }))
+};
+export const P=current.pages;
+export const CHAPTERS=current.chapters;
 export const TOTAL=P.length;
 export function chapterFor(page){return CHAPTERS.find(c=>page>=c.start&&page<=c.end)||CHAPTERS[0]}
 export function normalizePage(value){return Math.max(1,Math.min(TOTAL,Math.trunc(Number(value)||1)))}
@@ -72,5 +89,5 @@ export function getPage(){
 }
 // Explicit imports let Vite generate separate chunks rather than a 152-page monolith.
 const loaders={intro:()=>import("./chapters/legacy.js"),knn:()=>import("./chapters/legacy.js"),ann:()=>import("./chapters/ann.js"),svm:()=>import("./chapters/svm.js"),bayes:()=>import("./chapters/bayes.js"),ensemble:()=>import("./chapters/ensemble.js"),evaluation:()=>import("./chapters/evaluation.js"),summary:()=>import("./chapters/summary.js")};
-export function loadChapter(page){return isIntro?import("./lecture-1/render.js"):page<30?loaders.intro():loaders[chapterFor(page).slug]()}
-export function defaultCodeVariant(page){return !isIntro&&page===27?"torch-perceptron":!isIntro&&page===29?"train-original":"supplement"}
+export function loadChapter(page){return current.load?current.load():page<30?loaders.intro():loaders[chapterFor(page).slug]()}
+export function defaultCodeVariant(page){return !slug&&page===27?"torch-perceptron":!slug&&page===29?"train-original":"supplement"}

@@ -35,6 +35,10 @@ jobs:
           for chapter in intro knn ann svm bayes ensemble evaluation summary; do
             test -f "dist/chapters/$chapter/index.html"
           done
+          test -f dist/lecture-6/index.html
+          for chapter in system neighborhood factors features metrics ranking rerank frontier; do
+            test -f "dist/lecture-6/chapters/$chapter/index.html"
+          done
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

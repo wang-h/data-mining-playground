@@ -39,7 +39,8 @@ const server=createServer(async(req,res)=>{
     const file=resolve(root,"."+ (path.endsWith("/")?path+"index.html":path));
     if(!file.startsWith(root+"/")){res.writeHead(403).end();return}
     const ext=extname(file);const types={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".svg":"image/svg+xml"};
-    res.writeHead(200,{"Content-Type":types[ext]||"application/octet-stream"});res.end(await readFile(file))
+    const bytes=await readFile(file);
+    res.writeHead(200,{"Content-Type":types[ext]||"application/octet-stream"});res.end(bytes)
   }catch{res.writeHead(404).end()}
 });
 await new Promise(r=>server.listen(4179,"127.0.0.1",r));
@@ -84,7 +85,11 @@ for(const version of ["static","react"]){
         const h0=await page.locator(".dockbody").evaluate(e=>e.getBoundingClientRect().height);
         await page.mouse.move(db.x+db.width/2,db.y+db.height/2);await page.mouse.down();await page.mouse.move(db.x+db.width/2,db.y+db.height/2-75,{steps:8});await page.mouse.up();
         const h1=await page.locator(".dockbody").evaluate(e=>e.getBoundingClientRect().height);assert(h1>h0+40,"dock height did not increase");
-        await page.reload();await page.waitForFunction(()=>parseFloat(getComputedStyle(document.querySelector(".workbench")).getPropertyValue("--sidebar-width"))>280);
+        await page.reload();
+        await page.waitForFunction(()=>{
+          const workbench=document.querySelector(".workbench");
+          return workbench && parseFloat(getComputedStyle(workbench).getPropertyValue("--sidebar-width"))>280;
+        });
         assert(Math.abs(await page.locator(".dockbody").evaluate(e=>e.getBoundingClientRect().height)-h1)<3,"dock height not persisted");
         await side.dblclick();await dock.dblclick();
         // Select menus must be visible, outside slide clipping, and update data.

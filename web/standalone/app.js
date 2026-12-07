@@ -1,5 +1,5 @@
 // The browser-only shell and the Vite entry use the same lesson, code and navigation modules.
-if(location.protocol==="file:"&&/\/lecture-(?:[124]|3-[12])\//.test(location.pathname)){
+if(location.protocol==="file:"&&/\/lecture-(?:[1246]|3-[12])\//.test(location.pathname)){
   document.body.textContent="请通过课程网站打开这讲课件。";
 }else if(location.protocol==="file:"){
   const archive=new URL("../../legacy-30.html",document.currentScript.src);

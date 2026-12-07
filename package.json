@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test:ui": "node tests/ui-regression.mjs"
+    "test:ui": "node tests/ui-regression.mjs && npm run test:recommendation",
+    "test:recommendation": "node tests/recommendation-regression.mjs"
   },
   "dependencies": {
     "@radix-ui/react-slot": "^1.1.0",

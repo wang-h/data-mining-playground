@@ -2,6 +2,8 @@
 
 面向《数据挖掘与知识处理》的交互式教材。V0.5 将前30页改造为 IDE 式授课工作台：课程目录、Slide 画布、底部问题/结论/教师备注 Dock、投影模式。
 
+第六课《推荐系统》共 48 页。课堂上可从系统全景开始，也可直接进入第 34 页的 BPR 与负采样。[打开推荐系统课件](https://wang-h.github.io/data-mining-playground/lecture-6/) · [打开第 34 页](https://wang-h.github.io/data-mining-playground/lecture-6/chapters/ranking/#p34)
+
 ## 开发（Vite + React + TypeScript + Tailwind + shadcn/ui Button）
 
 ```sh
